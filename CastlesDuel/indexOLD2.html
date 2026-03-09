@@ -1,0 +1,4250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Castle Duel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   BASE & RESET
+═══════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --stone:       #c4b99a;
+  --stone-dark:  #8a7d65;
+  --stone-darker:#5c5040;
+  --parchment:   #f4e6c2;
+  --parchment2:  #e8d5a0;
+  --gold:        #d4a017;
+  --gold-bright: #f0c040;
+  --ink:         #2b1d0e;
+  --sky-top:     #1a6ea8;
+  --sky-bot:     #87ceeb;
+  --grass:       #4a8c2a;
+  --earth:       #7a5c30;
+  --red-team:    #c0392b;
+  --blue-team:   #2980b9;
+  --shadow:      rgba(0,0,0,0.35);
+  --glow-gold:   0 0 20px rgba(212,160,23,0.7);
+}
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  font-family: 'Lora', serif;
+  background: #1a1208;
+  color: var(--ink);
+  user-select: none;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCREEN TRANSITIONS
+═══════════════════════════════════════════════════════ */
+.screen {
+  position: absolute; inset: 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: scale(0.98);
+}
+.screen.active {
+  opacity: 1; pointer-events: all; transform: scale(1);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--stone-darker); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+/* ═══════════════════════════════════════════════════════
+   SETUP SCREEN
+═══════════════════════════════════════════════════════ */
+#screen-setup {
+  background: linear-gradient(160deg, #0f0a04 0%, #2a1a08 50%, #1a1005 100%);
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.setup-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(36px, 6vw, 72px);
+  color: var(--gold-bright);
+  text-shadow: 0 0 30px rgba(240,192,64,0.8), 0 4px 8px rgba(0,0,0,0.9);
+  letter-spacing: 4px;
+  text-align: center;
+  animation: titlePulse 3s ease-in-out infinite;
+  line-height: 1.2;
+}
+.setup-subtitle {
+  font-family: 'Cinzel', serif;
+  color: var(--stone);
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-align: center;
+  margin-top: -10px;
+}
+@keyframes titlePulse {
+  0%,100% { text-shadow: 0 0 30px rgba(240,192,64,0.8), 0 4px 8px rgba(0,0,0,0.9); }
+  50%      { text-shadow: 0 0 50px rgba(240,192,64,1), 0 0 80px rgba(240,192,64,0.4), 0 4px 8px rgba(0,0,0,0.9); }
+}
+
+.setup-main {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  max-width: 1200px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Team Panel */
+.team-panel {
+  background: linear-gradient(160deg, rgba(60,40,20,0.95), rgba(40,25,10,0.95));
+  border: 2px solid var(--stone-dark);
+  border-radius: 12px;
+  padding: 18px;
+  flex: 1;
+  min-width: 280px;
+  max-width: 380px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  transition: transform 0.2s;
+}
+.team-panel:hover { transform: translateY(-2px); }
+
+.team-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.team-color-dot {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  cursor: pointer;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.team-color-dot:hover { transform: scale(1.3); }
+
+.team-name-input {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  font-weight: 700;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--stone-dark);
+  color: var(--gold-bright);
+  width: 100%;
+  outline: none;
+  padding: 2px 4px;
+  transition: border-color 0.2s;
+}
+.team-name-input:focus { border-color: var(--gold); }
+
+.team-count {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--stone);
+  flex-shrink: 0;
+}
+
+.add-player-area {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.add-player-input {
+  flex: 1;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--stone-dark);
+  border-radius: 6px;
+  color: var(--parchment);
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.add-player-input:focus { border-color: var(--gold); }
+.add-player-input::placeholder { color: var(--stone-dark); font-style: italic; }
+
+.btn-small {
+  background: linear-gradient(135deg, var(--gold), #a0780f);
+  color: #1a0e00;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-small:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(212,160,23,0.5); }
+.btn-small:active { transform: translateY(1px); }
+
+.players-list {
+  min-height: 80px;
+  border: 2px dashed var(--stone-dark);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: rgba(0,0,0,0.2);
+  transition: border-color 0.2s, background 0.2s;
+}
+.players-list.drag-over {
+  border-color: var(--gold);
+  background: rgba(212,160,23,0.1);
+}
+
+.player-chip {
+  background: linear-gradient(135deg, rgba(196,185,154,0.15), rgba(138,125,101,0.1));
+  border: 1px solid var(--stone-dark);
+  border-radius: 20px;
+  padding: 5px 12px;
+  color: var(--parchment);
+  font-size: 13px;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.2s;
+  animation: chipIn 0.3s ease;
+}
+@keyframes chipIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.player-chip:hover { border-color: var(--gold); transform: translateX(3px); }
+.player-chip.dragging { opacity: 0.4; cursor: grabbing; }
+.player-chip .chip-remove {
+  color: var(--stone-dark);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  transition: color 0.2s;
+  margin-left: 8px;
+}
+.player-chip .chip-remove:hover { color: #e74c3c; }
+
+.team-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+/* Color Picker Panel */
+.color-picker-popup {
+  position: absolute;
+  background: #2a1a08;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 180px;
+  z-index: 100;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+  animation: popIn 0.2s ease;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.color-option {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+}
+.color-option:hover { transform: scale(1.3); border-color: white; }
+.color-option.selected { border-color: white; transform: scale(1.2); }
+
+/* Config Panel */
+.config-panel {
+  background: linear-gradient(160deg, rgba(60,40,20,0.95), rgba(40,25,10,0.95));
+  border: 2px solid var(--stone-dark);
+  border-radius: 12px;
+  padding: 18px;
+  width: 100%;
+  max-width: 780px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.config-panel h3 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  margin-bottom: 14px;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--stone-dark);
+  padding-bottom: 8px;
+}
+
+.config-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.config-label {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--stone);
+  min-width: 140px;
+}
+.config-input {
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--stone-dark);
+  border-radius: 6px;
+  color: var(--parchment);
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  padding: 6px 10px;
+  outline: none;
+  width: 80px;
+  transition: border-color 0.2s;
+}
+.config-input:focus { border-color: var(--gold); }
+
+.theme-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.theme-chip {
+  background: rgba(0,0,0,0.3);
+  border: 2px solid var(--stone-dark);
+  border-radius: 20px;
+  padding: 5px 14px;
+  color: var(--stone);
+  font-size: 12px;
+  font-family: 'Cinzel', serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.theme-chip:hover { border-color: var(--gold-bright); color: var(--gold-bright); }
+.theme-chip.active {
+  background: linear-gradient(135deg, var(--gold), #a0780f);
+  color: #1a0e00;
+  border-color: var(--gold);
+  font-weight: 700;
+}
+
+/* Phrase Manager */
+.phrase-list {
+  max-height: 150px;
+  overflow-y: auto;
+  background: rgba(0,0,0,0.25);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+.phrase-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--parchment);
+  transition: background 0.15s;
+}
+.phrase-item:hover { background: rgba(255,255,255,0.06); }
+.phrase-item .phrase-text { flex: 1; font-style: italic; }
+.phrase-theme-badge {
+  font-size: 10px;
+  font-family: 'Cinzel', serif;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: rgba(212,160,23,0.2);
+  color: var(--gold);
+  white-space: nowrap;
+}
+.phrase-del { color: var(--stone-dark); cursor: pointer; transition: color 0.2s; font-size: 14px; }
+.phrase-del:hover { color: #e74c3c; }
+
+/* Start Button */
+.btn-start {
+  background: linear-gradient(135deg, #d4a017, #a07010, #d4a017);
+  background-size: 200%;
+  color: #1a0e00;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 60px;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 2px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5), 0 0 0 3px rgba(212,160,23,0.3);
+  animation: startBtnPulse 2.5s ease-in-out infinite;
+  text-shadow: 0 1px 2px rgba(255,255,255,0.2);
+}
+.btn-start:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 10px 40px rgba(212,160,23,0.6), 0 0 0 5px rgba(212,160,23,0.2);
+  background-position: right;
+}
+.btn-start:active { transform: translateY(1px) scale(0.98); }
+@keyframes startBtnPulse {
+  0%,100% { box-shadow: 0 6px 24px rgba(0,0,0,0.5), 0 0 0 3px rgba(212,160,23,0.3); }
+  50%      { box-shadow: 0 6px 24px rgba(0,0,0,0.5), 0 0 0 6px rgba(212,160,23,0.5); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   GAME SCREEN
+═══════════════════════════════════════════════════════ */
+#screen-game {
+  display: flex;
+  flex-direction: column;
+  background: #0a0804;
+  overflow: hidden;
+}
+
+/* Game Header */
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, rgba(10,6,2,0.97), rgba(30,18,6,0.97));
+  border-bottom: 2px solid var(--stone-dark);
+  padding: 8px 20px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+.game-header-left, .game-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.turn-indicator {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--stone);
+  letter-spacing: 1px;
+}
+.current-player-name {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 4px 16px;
+  border-radius: 20px;
+  border: 2px solid;
+  animation: playerNameIn 0.4s ease;
+}
+@keyframes playerNameIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.round-display {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--stone);
+}
+
+/* Timer */
+.timer-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.timer-label {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  color: var(--stone-dark);
+  letter-spacing: 2px;
+}
+.timer-display {
+  font-family: 'Cinzel', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold);
+  width: 50px;
+  text-align: center;
+  transition: color 0.3s;
+  line-height: 1;
+}
+.timer-display.warning { color: #e67e22; animation: timerBlink 0.5s ease-in-out infinite; }
+.timer-display.danger  { color: #e74c3c; animation: timerBlink 0.25s ease-in-out infinite; }
+@keyframes timerBlink {
+  0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+}
+.timer-bar-bg {
+  width: 120px; height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.timer-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #27ae60, #f0c040);
+  border-radius: 3px;
+  transition: width 1s linear, background 0.3s;
+  width: 100%;
+}
+.timer-bar-fill.warning { background: linear-gradient(90deg, #e67e22, #e74c3c); }
+
+/* Phrases Area */
+.phrases-area {
+  background: linear-gradient(160deg, rgba(30,18,6,0.98), rgba(20,12,4,0.98));
+  border-bottom: 2px solid var(--stone-dark);
+  padding: 14px 20px;
+  flex-shrink: 0;
+}
+.phrases-title {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: var(--stone-dark);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.phrase-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.3);
+  border: 2px solid var(--stone-darker);
+  border-radius: 8px;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+.phrase-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.phrase-row.flash-correct::before { background: rgba(39,174,96,0.35); opacity: 1; animation: flashFade 0.8s ease forwards; }
+.phrase-row.flash-wrong::before   { background: rgba(231,76,60,0.35);  opacity: 1; animation: flashFade 0.8s ease forwards; }
+@keyframes flashFade { 0% { opacity: 1; } 100% { opacity: 0; } }
+.phrase-row.result-correct { border-color: #27ae60; }
+.phrase-row.result-wrong   { border-color: #e74c3c; }
+
+.phrase-number {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--stone-dark);
+  min-width: 20px;
+}
+.phrase-text-display {
+  flex: 1;
+  font-size: 16px;
+  color: var(--parchment);
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.phrase-word { display: inline; }
+.phrase-blank-input {
+  display: inline-block;
+  background: rgba(212,160,23,0.1);
+  border: none;
+  border-bottom: 2px solid var(--gold);
+  color: var(--gold-bright);
+  font-family: 'Lora', serif;
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+  text-align: center;
+  padding: 1px 6px;
+  min-width: 60px;
+  transition: all 0.2s;
+  background-clip: padding-box;
+}
+.phrase-blank-input:focus {
+  border-bottom-color: var(--gold-bright);
+  background: rgba(212,160,23,0.2);
+  box-shadow: 0 2px 8px rgba(212,160,23,0.3);
+}
+.phrase-blank-input.correct-input { border-bottom-color: #27ae60; color: #2ecc71; }
+.phrase-blank-input.wrong-input   { border-bottom-color: #e74c3c; color: #e74c3c; }
+.phrase-result-icon {
+  font-size: 20px;
+  opacity: 0;
+  transition: all 0.3s;
+}
+.phrase-result-icon.show { opacity: 1; transform: scale(1.2); }
+
+/* Confirm Button */
+.confirm-area {
+  text-align: center;
+  padding: 6px;
+  flex-shrink: 0;
+  background: rgba(10,6,2,0.9);
+}
+.btn-confirm {
+  background: linear-gradient(135deg, #27ae60, #1a8048);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 40px;
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(39,174,96,0.4);
+}
+.btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(39,174,96,0.6); }
+.btn-confirm:active { transform: translateY(1px); }
+.btn-confirm:disabled {
+  background: var(--stone-darker);
+  color: var(--stone-dark);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Battle Scene */
+.battle-scene {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 200px;
+}
+
+/* Sky */
+.sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+}
+
+/* Clouds */
+.cloud {
+  position: absolute;
+  background: rgba(255,255,255,0.85);
+  border-radius: 50px;
+  animation: cloudMove linear infinite;
+}
+.cloud::before, .cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+.cloud::before { width: 60%; height: 160%; top: -40%; left: 10%; }
+.cloud::after  { width: 40%; height: 140%; top: -25%; right: 10%; }
+@keyframes cloudMove {
+  from { transform: translateX(-250px); }
+  to   { transform: translateX(calc(100vw + 250px)); }
+}
+
+/* Ground */
+.ground {
+  position: absolute;
+  bottom: 0;
+  left: 0; right: 0;
+  height: 110px;
+  z-index: 1;
+}
+.ground-grass {
+  height: 28px;
+  background: linear-gradient(180deg, #6ab030 0%, var(--grass) 60%, #3a7018 100%);
+  border-top: 4px solid #8cd040;
+  position: relative;
+}
+/* Grass tufts decoration */
+.ground-grass::before {
+  content: '';
+  position: absolute;
+  top: -6px; left: 0; right: 0;
+  height: 10px;
+  background: repeating-linear-gradient(90deg,
+    transparent 0px, transparent 18px,
+    #6ab030 18px, #6ab030 20px,
+    transparent 20px, transparent 22px,
+    #5a9e28 22px, #5a9e28 23px,
+    transparent 23px, transparent 28px,
+    #7ac040 28px, #7ac040 29px,
+    transparent 29px, transparent 36px);
+  opacity: 0.8;
+}
+.ground-earth {
+  height: 82px;
+  background: linear-gradient(180deg, var(--earth) 0%, #6a4a20 40%, #5a3a18 100%);
+}
+
+/* Castle Containers */
+.castle-side {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+.castle-side.left  { left: 12px; }
+.castle-side.right { right: 12px; }
+
+.castle-svg-wrap {
+  width: clamp(210px, 28vw, 360px);
+  height: clamp(170px, 22vw, 290px);
+  position: relative;
+  margin-bottom: -4px; /* castle sits slightly into grass */
+}
+.castle-svg-wrap svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Castle piece states */
+.castle-piece { transition: filter 0.5s; }
+
+/* Persistent smoke for damaged pieces */
+.smoke-particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: smokeRise var(--dur, 3s) ease forwards;
+  width: var(--sz, 14px);
+  height: var(--sz, 14px);
+  background: radial-gradient(circle, rgba(55,55,55,0.85) 0%, rgba(80,80,80,0.4) 60%, transparent 100%);
+}
+@keyframes smokeRise {
+  0%   { transform: translate(0, 0) scale(0.4); opacity: 0.85; }
+  40%  { opacity: 0.6; }
+  100% { transform: translate(var(--wx, 20px), var(--ry, -80px)) scale(2.8); opacity: 0; }
+}
+
+/* Rubble (destroyed piece remnant) */
+.rubble-group { pointer-events: none; }
+
+/* Catapult */
+.catapult-wrap {
+  position: absolute;
+  bottom: 108px;
+  width: clamp(60px, 8vw, 110px);
+  height: clamp(50px, 7vw, 90px);
+  z-index: 3;
+}
+.catapult-wrap.left  { left: clamp(230px, 27vw, 370px); }
+.catapult-wrap.right { right: clamp(230px, 27vw, 370px); }
+.catapult-wrap.right svg { transform: scaleX(-1); }
+
+/* Projectile */
+#projectile {
+  position: absolute;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #999, #222);
+  box-shadow: 2px 2px 6px rgba(0,0,0,0.7), inset -2px -2px 4px rgba(0,0,0,0.4);
+  display: none;
+  pointer-events: none;
+  z-index: 50;
+  transform: translate(-50%, -50%);
+}
+
+/* Castle Info bars — overlaps ground */
+.castle-info {
+  width: clamp(210px, 28vw, 360px);
+  padding: 7px 10px;
+  background: linear-gradient(180deg, rgba(8,4,0,0.93) 0%, rgba(15,8,2,0.97) 100%);
+  border: 1px solid var(--stone-dark);
+  border-top: 2px solid #7a6a50;
+  border-radius: 0 0 8px 8px;
+  position: relative;
+  z-index: 4;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+.castle-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.castle-team-name {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.castle-level-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  white-space: nowrap;
+}
+.hp-bar-wrap {
+  flex: 1;
+  height: 10px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.hp-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.5s ease, background 0.3s;
+}
+.hp-text {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: var(--stone);
+  white-space: nowrap;
+}
+.gold-display {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.gold-icon { font-size: 14px; }
+.gold-amount {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ACTION POPUP
+═══════════════════════════════════════════════════════ */
+#popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+#popup-overlay.show { display: flex; }
+
+.popup-box {
+  background: linear-gradient(160deg, #2a1a08, #1a1005);
+  border: 3px solid var(--gold);
+  border-radius: 16px;
+  padding: 28px 32px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8), var(--glow-gold);
+  animation: popupIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative;
+}
+@keyframes popupIn {
+  from { opacity: 0; transform: scale(0.6) translateY(30px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.popup-title {
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  text-align: center;
+  margin-bottom: 8px;
+}
+.popup-subtitle {
+  font-family: 'Lora', serif;
+  font-size: 14px;
+  color: var(--stone);
+  text-align: center;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+.popup-result-display {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  padding: 12px;
+}
+.popup-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--parchment);
+}
+.popup-gold-earned {
+  font-family: 'Cinzel', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  text-align: center;
+  margin-bottom: 18px;
+  animation: goldBounce 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes goldBounce {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+.popup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.popup-action-row {
+  display: flex;
+  gap: 10px;
+}
+.btn-action {
+  flex: 1;
+  padding: 12px 8px;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  overflow: hidden;
+}
+.btn-action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.1);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.btn-action:hover::after { opacity: 1; }
+.btn-action:hover { transform: translateY(-2px); }
+.btn-action:active { transform: translateY(1px); }
+.btn-action:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+.btn-attack { background: linear-gradient(135deg, #c0392b, #8b1a1a); color: #ffd0d0; }
+.btn-repair { background: linear-gradient(135deg, #27ae60, #1a6e40); color: #d0ffd8; }
+.btn-upgrade { background: linear-gradient(135deg, #2980b9, #1a5a8a); color: #d0e8ff; }
+.btn-skip    { background: linear-gradient(135deg, #5a4a30, #3a2e1a); color: var(--stone); }
+
+.btn-action .action-icon { font-size: 20px; }
+.btn-action .action-label { font-size: 12px; letter-spacing: 1px; }
+.btn-action .action-cost { font-size: 10px; opacity: 0.8; }
+
+/* ═══════════════════════════════════════════════════════
+   VICTORY SCREEN
+═══════════════════════════════════════════════════════ */
+#screen-victory {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #2a1a00, #0a0600 70%);
+  overflow-y: auto;
+  padding: 30px;
+  gap: 24px;
+}
+
+.victory-fireworks {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.firework {
+  position: absolute;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  animation: fireworkFly 1.5s ease forwards;
+}
+@keyframes fireworkFly {
+  0%   { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+}
+
+.victory-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(32px, 6vw, 64px);
+  color: var(--gold-bright);
+  text-shadow: 0 0 40px var(--gold), 0 4px 8px rgba(0,0,0,0.9);
+  text-align: center;
+  animation: victoryTitle 1s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative; z-index: 1;
+}
+@keyframes victoryTitle {
+  from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.victory-banner {
+  width: clamp(200px, 35vw, 400px);
+  aspect-ratio: 3/2;
+  border-radius: 12px;
+  border: 4px solid var(--gold);
+  box-shadow: 0 0 50px rgba(212,160,23,0.6), 0 10px 40px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: bannerWave 2s ease-in-out infinite, bannerIn 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+  position: relative; z-index: 1;
+}
+@keyframes bannerWave {
+  0%,100% { transform: rotate(-1.5deg) scale(1); }
+  50%      { transform: rotate(1.5deg) scale(1.01); }
+}
+@keyframes bannerIn {
+  from { transform: scale(0) translateY(-50px); }
+  to   { transform: scale(1) translateY(0); }
+}
+.victory-team-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(18px, 3vw, 32px);
+  color: white;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+  text-align: center;
+  padding: 20px;
+}
+
+.victory-subtitle {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  color: var(--stone);
+  letter-spacing: 3px;
+  text-align: center;
+  position: relative; z-index: 1;
+}
+
+.score-table-wrap {
+  width: 100%;
+  max-width: 600px;
+  position: relative; z-index: 1;
+}
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(0,0,0,0.4);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--stone-dark);
+}
+.score-table th {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 2px solid var(--stone-dark);
+  background: rgba(0,0,0,0.3);
+}
+.score-table td {
+  padding: 8px 14px;
+  font-size: 14px;
+  color: var(--parchment);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.score-table tr:last-child td { border-bottom: none; }
+.score-table tr:hover td { background: rgba(255,255,255,0.03); }
+.score-rank { font-family: 'Cinzel', serif; color: var(--stone-dark); }
+.score-player { font-weight: 600; }
+.score-team-badge {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.score-correct { color: #2ecc71; font-family: 'Cinzel', serif; text-align: center; }
+
+.btn-play-again {
+  background: linear-gradient(135deg, var(--gold), #a07010);
+  color: #1a0e00;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 50px;
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: all 0.2s;
+  position: relative; z-index: 1;
+  box-shadow: 0 4px 20px rgba(212,160,23,0.4);
+}
+.btn-play-again:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(212,160,23,0.6); }
+
+/* ═══════════════════════════════════════════════════════
+   NOTIFICATION TOAST
+═══════════════════════════════════════════════════════ */
+#toast-container {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: rgba(30,18,6,0.95);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  color: var(--gold-bright);
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  animation: toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1), toastOut 0.4s ease 2s forwards;
+}
+@keyframes toastIn  { from { opacity:0; transform:translateY(-20px) scale(0.8); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateY(-20px); } }
+
+/* ═══════════════════════════════════════════════════════
+   DAMAGE & EXPLOSION EFFECTS
+═══════════════════════════════════════════════════════ */
+.impact-flash {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,200,50,0.9), transparent 70%);
+  pointer-events: none;
+  animation: impactFlash 0.5s ease forwards;
+  transform: translate(-50%, -50%);
+  z-index: 40;
+}
+@keyframes impactFlash {
+  0%   { width:10px; height:10px; opacity:1; }
+  100% { width:80px; height:80px; opacity:0; }
+}
+
+.debris-particle {
+  position: absolute;
+  width: 6px; height: 6px;
+  background: var(--stone);
+  border-radius: 1px;
+  pointer-events: none;
+  animation: debrisFly 1s ease forwards;
+  z-index: 41;
+}
+@keyframes debrisFly {
+  0%   { transform: translate(0,0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--dr)); opacity: 0; }
+}
+
+/* collapse animation */
+@keyframes pieceCollapse {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  30%  { transform: translateY(-10px) rotate(var(--rot)); opacity: 1; }
+  100% { transform: translateY(60px) rotate(var(--rot)); opacity: 0; }
+}
+.collapsing {
+  animation: pieceCollapse 1s ease forwards;
+}
+
+/* Repair pulse */
+@keyframes repairPulse {
+  0%,100% { filter: brightness(1); }
+  50%      { filter: brightness(1.8) drop-shadow(0 0 8px #2ecc71); }
+}
+.repairing, [style*="repairing"] { animation: repairPulse 0.6s ease 3 !important; }
+
+/* Upgrade glow */
+@keyframes upgradeGlow {
+  0%,100% { filter: brightness(1); }
+  50%      { filter: brightness(2) drop-shadow(0 0 12px #3498db); }
+}
+.upgrading { animation: upgradeGlow 0.6s ease 3; }
+
+/* Misc util */
+.hidden { display: none !important; }
+.gold-text  { color: var(--gold-bright); font-weight: 700; }
+.green-text { color: #2ecc71; }
+.red-text   { color: #e74c3c; }
+.sep { opacity:0.3; margin: 0 4px; }
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  .setup-main { flex-direction: column; }
+  .team-panel  { max-width: 100%; min-width: unset; }
+  .game-header { padding: 6px 10px; }
+  .phrases-area { padding: 8px; }
+  .phrase-row { padding: 7px 10px; }
+  .phrase-text-display { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ SETUP SCREEN ═══════════════════════════ -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-title">⚔ Castle Duel ⚔</div>
+  <div class="setup-subtitle">◆ ENGLISH LEARNING BATTLEFIELD ◆</div>
+
+  <div class="setup-main">
+    <!-- TEAM 1 -->
+    <div class="team-panel" id="team-panel-0">
+      <div class="team-header">
+        <div class="team-color-dot" id="team-dot-0" onclick="openColorPicker(0, this)"></div>
+        <input type="text" class="team-name-input" id="team-name-0" value="Team Alpha" oninput="updateTeamCount()">
+        <span class="team-count" id="team-count-0">(0)</span>
+      </div>
+      <div class="add-player-area">
+        <input type="text" class="add-player-input" id="player-input-0"
+          placeholder="Name or paste list (comma/enter)..."
+          onkeydown="if(event.key==='Enter') addPlayerFromInput(0)"
+          oninput="handleMultiPaste(0, this)">
+        <button class="btn-small" onclick="addPlayerFromInput(0)">+ Add</button>
+      </div>
+      <div class="players-list" id="players-list-0"
+        ondragover="handleDragOver(event, 0)"
+        ondragleave="handleDragLeave(0)"
+        ondrop="handleDrop(event, 0)">
+        <div style="color:var(--stone-dark);font-size:12px;text-align:center;padding:8px;font-style:italic">
+          Add players above or drag from other team
+        </div>
+      </div>
+      <div class="team-actions">
+        <button class="btn-small" onclick="exportTeam(0)" title="Export team">⬇ Export</button>
+        <button class="btn-small" onclick="importTeam(0)" title="Import team">⬆ Import</button>
+        <button class="btn-small" onclick="clearTeam(0)" title="Clear team" style="background:linear-gradient(135deg,#8b1a1a,#5a1010);color:#ffd0d0">✕ Clear</button>
+      </div>
+    </div>
+
+    <!-- CONFIG PANEL -->
+    <div style="display:flex; flex-direction:column; gap:14px; flex:1; min-width:260px; max-width:400px;">
+      <div class="config-panel">
+        <h3>⚙ Game Settings</h3>
+        <div class="config-row">
+          <span class="config-label">⏱ Timer (seconds)</span>
+          <input type="number" class="config-input" id="config-timer" value="20" min="5" max="120">
+        </div>
+        <div class="config-row">
+          <span class="config-label">📜 Phrases per turn</span>
+          <input type="number" class="config-input" id="config-phrases" value="3" min="1" max="5">
+        </div>
+      </div>
+
+      <div class="config-panel">
+        <h3>📚 Phrase Themes</h3>
+        <div class="theme-chips" id="theme-chips"></div>
+        <div style="margin-top:12px;">
+          <div class="config-row" style="margin-bottom:8px;">
+            <span class="config-label" style="min-width:auto">Add custom phrase:</span>
+          </div>
+          <div class="add-player-area">
+            <input type="text" class="add-player-input" id="new-phrase-input"
+              placeholder='He [[has]] a brown dog.' style="font-size:12px">
+            <select class="config-input" id="new-phrase-theme" style="width:auto;font-size:11px;padding:6px 6px">
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button class="btn-small" onclick="addCustomPhrase()">+ Add Phrase</button>
+            <button class="btn-small" onclick="togglePhraseList()" id="show-phrases-btn">▼ View Phrases</button>
+          </div>
+          <div class="phrase-list hidden" id="phrase-list-preview"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEAM 2 -->
+    <div class="team-panel" id="team-panel-1">
+      <div class="team-header">
+        <div class="team-color-dot" id="team-dot-1" onclick="openColorPicker(1, this)"></div>
+        <input type="text" class="team-name-input" id="team-name-1" value="Team Omega" oninput="updateTeamCount()">
+        <span class="team-count" id="team-count-1">(0)</span>
+      </div>
+      <div class="add-player-area">
+        <input type="text" class="add-player-input" id="player-input-1"
+          placeholder="Name or paste list (comma/enter)..."
+          onkeydown="if(event.key==='Enter') addPlayerFromInput(1)"
+          oninput="handleMultiPaste(1, this)">
+        <button class="btn-small" onclick="addPlayerFromInput(1)">+ Add</button>
+      </div>
+      <div class="players-list" id="players-list-1"
+        ondragover="handleDragOver(event, 1)"
+        ondragleave="handleDragLeave(1)"
+        ondrop="handleDrop(event, 1)">
+        <div style="color:var(--stone-dark);font-size:12px;text-align:center;padding:8px;font-style:italic">
+          Add players above or drag from other team
+        </div>
+      </div>
+      <div class="team-actions">
+        <button class="btn-small" onclick="exportTeam(1)" title="Export team">⬇ Export</button>
+        <button class="btn-small" onclick="importTeam(1)" title="Import team">⬆ Import</button>
+        <button class="btn-small" onclick="clearTeam(1)" title="Clear team" style="background:linear-gradient(135deg,#8b1a1a,#5a1010);color:#ffd0d0">✕ Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startGame()">⚔ BEGIN THE DUEL ⚔</button>
+  <div id="color-picker-popup" class="color-picker-popup hidden"></div>
+</div>
+
+<!-- ═══════════════════════════ GAME SCREEN ═══════════════════════════ -->
+<div id="screen-game" class="screen">
+  <!-- Header -->
+  <div class="game-header">
+    <div class="game-header-left">
+      <div>
+        <div class="turn-indicator" id="turn-indicator">TEAM'S TURN</div>
+        <div class="current-player-name" id="current-player-name">Player</div>
+      </div>
+      <div class="round-display" id="round-display">Round 1</div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-label">TIME LEFT</div>
+      <div class="timer-display" id="timer-display">20</div>
+      <div class="timer-bar-bg"><div class="timer-bar-fill" id="timer-bar"></div></div>
+    </div>
+    <div class="game-header-right">
+      <button class="btn-small" onclick="pauseGame()" id="pause-btn">⏸ Pause</button>
+      <button class="btn-small" onclick="goToSetup()" style="background:linear-gradient(135deg,#5a3a1a,#3a2010);color:var(--stone)">✕ End</button>
+    </div>
+  </div>
+
+  <!-- Phrases -->
+  <div class="phrases-area">
+    <div class="phrases-title">◆ Complete the sentences ◆</div>
+    <div id="phrases-container"></div>
+  </div>
+
+  <!-- Confirm -->
+  <div class="confirm-area">
+    <button class="btn-confirm" id="confirm-btn" onclick="confirmAnswers()">✔ Confirm Answers</button>
+  </div>
+
+  <!-- Battle Scene -->
+  <div class="battle-scene" id="battle-scene">
+    <div class="sky" id="sky-bg">
+      <!-- clouds injected by JS -->
+    </div>
+    <div class="ground">
+      <div class="ground-grass"></div>
+      <div class="ground-earth"></div>
+    </div>
+
+    <!-- LEFT CASTLE -->
+    <div class="castle-side left" id="castle-side-0">
+      <div class="castle-svg-wrap" id="castle-wrap-0"></div>
+      <div class="castle-info" id="castle-info-0">
+        <div class="castle-info-row">
+          <span class="castle-team-name" id="info-team-name-0">Team Alpha</span>
+          <span class="castle-level-badge" id="info-level-0">Lv.1</span>
+        </div>
+        <div class="castle-info-row">
+          <div class="hp-bar-wrap"><div class="hp-bar-fill" id="hp-bar-0"></div></div>
+          <span class="hp-text" id="hp-text-0">100/100</span>
+        </div>
+        <div class="castle-info-row">
+          <div class="gold-display">
+            <span class="gold-icon">🟡</span>
+            <span class="gold-amount" id="gold-display-0">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT CASTLE -->
+    <div class="castle-side right" id="castle-side-1">
+      <div class="castle-svg-wrap" id="castle-wrap-1"></div>
+      <div class="castle-info" id="castle-info-1">
+        <div class="castle-info-row">
+          <span class="castle-team-name" id="info-team-name-1">Team Omega</span>
+          <span class="castle-level-badge" id="info-level-1">Lv.1</span>
+        </div>
+        <div class="castle-info-row">
+          <div class="hp-bar-wrap"><div class="hp-bar-fill" id="hp-bar-1"></div></div>
+          <span class="hp-text" id="hp-text-1">100/100</span>
+        </div>
+        <div class="castle-info-row">
+          <div class="gold-display">
+            <span class="gold-icon">🟡</span>
+            <span class="gold-amount" id="gold-display-1">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATAPULTS -->
+    <div class="catapult-wrap left" id="catapult-0"></div>
+    <div class="catapult-wrap right" id="catapult-1"></div>
+
+    <!-- PROJECTILE -->
+    <div id="projectile"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ ACTION POPUP ═══════════════════════════ -->
+<div id="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-title" id="popup-title">Turn Result</div>
+    <div class="popup-subtitle" id="popup-subtitle">Good work, warrior!</div>
+    <div class="popup-result-display" id="popup-results"></div>
+    <div class="popup-gold-earned" id="popup-gold-earned">🟡 +0 Gold</div>
+    <div class="popup-actions" id="popup-actions"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ VICTORY SCREEN ═══════════════════════════ -->
+<div id="screen-victory" class="screen">
+  <div class="victory-fireworks" id="fireworks-container"></div>
+  <div class="victory-title" id="victory-title">Victory!</div>
+  <div class="victory-banner" id="victory-banner">
+    <div class="victory-team-name" id="victory-team-name">Team Alpha</div>
+  </div>
+  <div class="victory-subtitle">⚔ THE CASTLE HAS FALLEN ⚔</div>
+  <div class="score-table-wrap">
+    <table class="score-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Team</th>
+          <th style="text-align:center">✓ Correct</th>
+        </tr>
+      </thead>
+      <tbody id="score-tbody"></tbody>
+    </table>
+  </div>
+  <button class="btn-play-again" onclick="goToSetup()">↩ Play Again</button>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     JAVASCRIPT SOURCE
+═══════════════════════════════════════════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+// CASTLE DUEL — v1.0.0
+// ═══════════════════════════════════════════════════════════════════════════════
+// PURPOSE:
+//   Two-team English fill-in-the-blank game with castle siege mechanics.
+//   Players answer sentences to earn gold, then use gold to attack/repair
+//   castles. The team that destroys the opponent's castle wins.
+//
+// HOW IT WORKS:
+//   1. Setup: Add players to two teams, choose themes and timer.
+//   2. Game: Each turn shows 3 fill-in-the-blank sentences.
+//   3. Correct answers earn 10 gold each.
+//   4. Gold is spent on: Attack (20g), Repair (30g), Upgrade castle (30g).
+//   5. Castle damage: each hit removes 10 HP from a piece (20 HP total).
+//      After 2 hits a piece is destroyed. Central keep is hit last.
+//   6. Victory: Destroy all enemy castle pieces.
+//
+// PHRASE FORMAT:
+//   "He [[has]] a brown dog."
+//   Words in [[double brackets]] become blank input fields.
+//
+// TO ADD PHRASES: Add to PHRASE_DATA below following the same format.
+// TO CHANGE DEFAULTS: Edit CONFIG at top of JS.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ── SECTION 1: CONSTANTS & CONFIG ──────────────────────────────────────────────
+
+/** Default configuration values (can be overridden in setup UI) */
+const CONFIG = {
+  DEFAULT_TIMER:       20,   // seconds per turn
+  DEFAULT_PHRASES:     3,    // phrases shown per turn
+  GOLD_PER_CORRECT:    10,   // gold earned per correct phrase
+  ATTACK_COST:         20,   // gold to attack enemy castle
+  REPAIR_COST:         30,   // gold to repair own castle
+  UPGRADE_COST:        30,   // gold to upgrade castle level
+  PIECE_MAX_HP:        20,   // HP per castle structural piece
+  HIT_DAMAGE:          10,   // damage per projectile hit
+  PROJECTILE_DURATION: 2200, // ms for projectile to travel
+  MAX_CASTLE_LEVEL:    3,    // maximum castle upgrade level
+};
+
+/** Available team colors with display name */
+const TEAM_COLORS = [
+  '#e74c3c','#3498db','#2ecc71','#e67e22','#9b59b6',
+  '#e91e63','#00bcd4','#8bc34a','#795548','#607d8b'
+];
+
+// ── SECTION 2: PHRASE DATA ──────────────────────────────────────────────────────
+
+/** 
+ * All game phrases organized by theme.
+ * Words in [[double brackets]] become blank input fields.
+ * The bracketed word is the expected answer (case-insensitive).
+ */
+const PHRASE_DATA = {
+  'Present Simple': [
+    "She [[goes]] to school every day.",
+    "He [[has]] two brothers and a sister.",
+    "They [[live]] in a big city.",
+    "The cat [[drinks]] milk every morning.",
+    "We [[like]] playing football on weekends.",
+    "My father [[works]] at a hospital.",
+    "The sun [[rises]] in the east.",
+    "Dogs [[bark]] when they are scared.",
+    "She [[speaks]] three languages fluently.",
+    "He always [[reads]] before going to sleep.",
+    "Water [[boils]] at one hundred degrees.",
+    "The store [[opens]] at nine in the morning.",
+    "Birds [[fly]] south in the winter.",
+    "My mother [[cooks]] dinner every evening.",
+    "He [[plays]] the guitar very well.",
+  ],
+  'Present Continuous': [
+    "She [[is]] running in the park right now.",
+    "They [[are]] watching television at the moment.",
+    "I [[am]] studying English this semester.",
+    "The children [[are]] playing in the garden.",
+    "He [[is]] writing a letter to his friend.",
+    "We [[are]] waiting for the bus to arrive.",
+    "It [[is]] raining outside right now.",
+    "She [[is]] cooking dinner at the moment.",
+    "The students [[are]] listening to the teacher.",
+    "He [[is]] talking on the phone right now.",
+  ],
+  'Past Simple': [
+    "He [[went]] to the store yesterday.",
+    "She [[ate]] a big sandwich for lunch.",
+    "We [[played]] football last Saturday.",
+    "They [[watched]] a movie together last night.",
+    "She [[wrote]] a letter to her grandmother.",
+    "He [[ran]] five kilometers in the morning.",
+    "We [[visited]] the museum last weekend.",
+    "She [[bought]] a new dress at the mall.",
+    "The team [[won]] the championship last year.",
+    "I [[saw]] a beautiful rainbow after the rain.",
+    "He [[gave]] flowers to his mother.",
+    "She [[found]] a golden coin on the street.",
+  ],
+  'Vocabulary': [
+    "We use an [[umbrella]] when it rains outside.",
+    "A [[doctor]] helps sick people get better.",
+    "The [[library]] is full of books to read.",
+    "We sleep in a [[bedroom]] at night.",
+    "A [[dictionary]] helps you find word meanings.",
+    "The [[dentist]] checks and cleans your teeth.",
+    "We cook food in the [[kitchen]] of our house.",
+    "A [[bridge]] is built over a river or road.",
+    "We buy food at the [[supermarket]] or grocery.",
+    "A [[calendar]] shows the days and months of the year.",
+    "The [[police]] help keep our streets safe.",
+    "A [[pilot]] flies an airplane through the sky.",
+    "We keep money in a [[wallet]] in our pocket.",
+    "A [[thermometer]] measures the temperature of something.",
+  ],
+  'Questions': [
+    "[[Where]] do you live and what is your address?",
+    "[[What]] is your favorite subject at school?",
+    "[[How]] are you feeling today, my friend?",
+    "[[Who]] is your best friend at school?",
+    "[[When]] is your birthday this year?",
+    "[[Why]] are you smiling so much today?",
+    "[[Which]] color do you like the most?",
+    "[[Whose]] bag is on the teacher's desk?",
+    "[[How many]] people are in your family?",
+    "[[How often]] do you exercise during the week?",
+  ],
+  'Adjectives': [
+    "The elephant is [[bigger]] than the horse.",
+    "Today is [[hotter]] than yesterday was.",
+    "She is the [[smartest]] student in the class.",
+    "This movie is more [[interesting]] than the last one.",
+    "He runs [[faster]] than his older brother.",
+    "The mountain is [[higher]] than the hill nearby.",
+    "This is the [[most]] beautiful painting I have ever seen.",
+    "She is [[taller]] than all her friends at school.",
+  ],
+};
+
+// ── SECTION 3: GAME STATE ──────────────────────────────────────────────────────
+
+/**
+ * Master game state object.
+ * All mutable game data lives here.
+ */
+const GS = {
+  // Team data: names, colors, player lists, current player index
+  teams: [
+    { name: 'Team Alpha', color: TEAM_COLORS[0], players: [], currentIdx: 0, score: {} },
+    { name: 'Team Omega', color: TEAM_COLORS[1], players: [], currentIdx: 0, score: {} },
+  ],
+
+  // Castle data for each team
+  castles: [
+    { level: 1, gold: 0, pieces: [] },
+    { level: 1, gold: 0, pieces: [] },
+  ],
+
+  // Turn state
+  currentTeam: 0,     // 0 or 1 — which team is currently playing
+  round: 1,           // current round number
+  turnPhase: 'play',  // 'play' | 'result' | 'action'
+
+  // Phrase state for current turn
+  activePhrases: [],        // array of parsed phrase objects
+  phraseResults: [],        // boolean array — correct/incorrect per phrase
+
+  // Timer state
+  timerMax: 20,
+  timerLeft: 20,
+  timerInterval: null,
+  timerPaused: false,
+  timerTyping: false,
+
+  // Config
+  phrasesPerTurn: 3,
+  activeThemes: ['Present Simple'],
+  customPhrases: [],
+
+  // All available phrases (assembled at game start)
+  phrasePool: [],
+  phraseDeck: [],   // shuffled deck for minimal repeats
+  deckPos: 0,       // current position in deck
+  usedPhraseIndices: new Set(),
+
+  // Smoke interval registry: key = "teamIdx-pieceId" → intervalId
+  smokeIntervals: {},
+
+  // Animation state
+  animating: false,
+  paused: false,
+};
+
+// ── SECTION 4: AUDIO SYSTEM ────────────────────────────────────────────────────
+
+/**
+ * Audio context and sound generation.
+ * Tries to load MP3 files from assets/audio/sfx/ and assets/audio/music/.
+ * Falls back to Web Audio API procedural sounds if files not found.
+ */
+const AUDIO = {
+  ctx: null,
+  musicIndex: 0,
+  musicPlaying: false,
+  musicQueue: ['track1','track2','track3','track4'],
+  volume: 0.4,
+
+  /** Initialize Web Audio Context */
+  init() {
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch(e) {
+      console.warn('Web Audio not supported:', e);
+    }
+  },
+
+  /** Resume context after user interaction (browser policy) */
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  /**
+   * Play a short procedural sound effect.
+   * @param {string} type - Sound type key
+   */
+  play(type) {
+    if (!this.ctx) return;
+    this.resume();
+
+    // Try loading from file first, fall back to procedural
+    const sfxPath = `assets/audio/sfx/${type}.mp3`;
+    const audio = new Audio(sfxPath);
+    audio.volume = this.volume;
+    const playPromise = audio.play();
+    if (playPromise) {
+      playPromise.catch(() => this.playProcedural(type));
+    }
+  },
+
+  /**
+   * Generate procedural sound using Web Audio API oscillators.
+   * @param {string} type - Sound type key
+   */
+  playProcedural(type) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    switch(type) {
+      case 'correct':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now+0.1);
+        osc.frequency.setValueAtTime(784, now+0.2);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.5);
+        osc.start(now); osc.stop(now+0.5);
+        break;
+
+      case 'wrong':
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.setValueAtTime(150, now+0.15);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.3);
+        osc.start(now); osc.stop(now+0.3);
+        break;
+
+      case 'gold':
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1100, now+0.07);
+        osc.frequency.setValueAtTime(1320, now+0.14);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.4);
+        osc.start(now); osc.stop(now+0.4);
+        break;
+
+      case 'launch':
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(60, now+0.4);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.4);
+        osc.start(now); osc.stop(now+0.4);
+        break;
+
+      case 'hit':
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.setValueAtTime(80, now+0.1);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.4);
+        osc.start(now); osc.stop(now+0.4);
+        break;
+
+      case 'collapse':
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.exponentialRampToValueAtTime(30, now+1);
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+1);
+        osc.start(now); osc.stop(now+1);
+        break;
+
+      case 'victory':
+        const notes = [523,659,784,1047];
+        notes.forEach((freq, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sine';
+          o.frequency.value = freq;
+          g.gain.setValueAtTime(0, now+i*0.15);
+          g.gain.linearRampToValueAtTime(0.3, now+i*0.15+0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, now+i*0.15+0.5);
+          o.start(now+i*0.15); o.stop(now+i*0.15+0.5);
+        });
+        return;
+
+      case 'click':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, now);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.05);
+        osc.start(now); osc.stop(now+0.05);
+        break;
+
+      case 'repair':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(550, now+0.1);
+        osc.frequency.setValueAtTime(660, now+0.2);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.4);
+        osc.start(now); osc.stop(now+0.4);
+        break;
+
+      case 'upgrade':
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(660, now+0.1);
+        osc.frequency.setValueAtTime(880, now+0.2);
+        osc.frequency.setValueAtTime(1100, now+0.3);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.6);
+        osc.start(now); osc.stop(now+0.6);
+        break;
+
+      case 'timer-warn':
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now+0.15);
+        osc.start(now); osc.stop(now+0.15);
+        break;
+    }
+  },
+
+  /** Start background music (tries files, falls back to silence) */
+  startMusic() {
+    this.musicPlaying = true;
+    this.playNextTrack();
+  },
+
+  playNextTrack() {
+    if (!this.musicPlaying) return;
+    const shuffled = [...this.musicQueue].sort(() => Math.random() - 0.5);
+    const track = shuffled[0];
+    const audio = new Audio(`assets/audio/music/${track}.mp3`);
+    audio.volume = this.volume * 0.4;
+    const p = audio.play();
+    if (p) {
+      p.catch(() => {}); // Silently fail if no music files
+    }
+    audio.onended = () => this.playNextTrack();
+  },
+
+  stopMusic() {
+    this.musicPlaying = false;
+  }
+};
+
+// ── SECTION 5: CASTLE SYSTEM ────────────────────────────────────────────────────
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/**
+ * Build or rebuild the SVG for a castle.
+ * Towers have conical/pointed roofs. Central keep has rook-style wide battlements.
+ * All buildings are grounded at GROUND line. Destroyed pieces show rubble.
+ * @param {number} teamIdx - 0 or 1
+ * @param {boolean} animate - if true, plays upgrade animation
+ */
+function buildCastleSVG(teamIdx, animate=false) {
+  const castle = GS.castles[teamIdx];
+  const team   = GS.teams[teamIdx];
+  const wrap   = document.getElementById(`castle-wrap-${teamIdx}`);
+  if (!wrap) return;
+
+  const W = 320, H = 240;
+  const GROUND = 215; // y-coordinate of ground surface in SVG space
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', '100%');
+  svg.setAttribute('height', '100%');
+  svg.setAttribute('overflow', 'visible');
+  svg.id = `castle-svg-${teamIdx}`;
+
+  // ── SVG Defs ─────────────────────────────────────────────────────
+  const defs = document.createElementNS(SVG_NS, 'defs');
+
+  // Drop shadow filter
+  const dropShadow = document.createElementNS(SVG_NS, 'filter');
+  dropShadow.setAttribute('id', `ds-${teamIdx}`);
+  dropShadow.setAttribute('x','-15%'); dropShadow.setAttribute('y','-15%');
+  dropShadow.setAttribute('width','130%'); dropShadow.setAttribute('height','140%');
+  const feDS = document.createElementNS(SVG_NS, 'feDropShadow');
+  feDS.setAttribute('dx','2'); feDS.setAttribute('dy','4');
+  feDS.setAttribute('stdDeviation','4'); feDS.setAttribute('flood-color','rgba(0,0,0,0.55)');
+  dropShadow.appendChild(feDS); defs.appendChild(dropShadow);
+
+  // Stone gradient (normal towers)
+  function makeGrad(id, c1, c2) {
+    const g = document.createElementNS(SVG_NS, 'linearGradient');
+    g.setAttribute('id', id); g.setAttribute('x1','0%'); g.setAttribute('y1','0%');
+    g.setAttribute('x2','8%'); g.setAttribute('y2','100%');
+    const s1 = document.createElementNS(SVG_NS, 'stop');
+    s1.setAttribute('offset','0%'); s1.setAttribute('stop-color', c1);
+    const s2 = document.createElementNS(SVG_NS, 'stop');
+    s2.setAttribute('offset','100%'); s2.setAttribute('stop-color', c2);
+    g.appendChild(s1); g.appendChild(s2); defs.appendChild(g);
+  }
+  makeGrad(`stoneGrad-${teamIdx}`,  '#aca090', '#7a7060');
+  makeGrad(`keepGrad-${teamIdx}`,   '#5a5875', '#38364a');
+  makeGrad(`wallGrad-${teamIdx}`,   '#9a9282', '#6e6858');
+  makeGrad(`roofGrad-${teamIdx}`,   '#9e2020', '#5a0808');
+
+  svg.appendChild(defs);
+
+  // ── Piece layout configuration ──────────────────────────────────────
+  // Each piece: { id, bodyX, bodyW, bodyH, isCenter, minLevel, hasPointyRoof, roofH, roofOverhang }
+  // bodyH = height of rectangular body (from GROUND upward)
+  // Centered in 320px viewBox
+
+  const lvl = castle.level;
+
+  // Core 5 pieces (level 1)
+  // Total core width: 36+3+34+3+60+3+34+3+36 = 212, centered → startX=54
+  const PIECES_CONFIG = [
+    // Level 1
+    { id:'lt',  bodyX:54,  bodyW:36, bodyH:88,  isCenter:false, minLevel:1, hasPointyRoof:true,  roofH:42, roofOvr:6 },
+    { id:'lit', bodyX:93,  bodyW:34, bodyH:112, isCenter:false, minLevel:1, hasPointyRoof:true,  roofH:38, roofOvr:5 },
+    { id:'ck',  bodyX:130, bodyW:60, bodyH:150, isCenter:true,  minLevel:1, hasPointyRoof:false, roofH:0,  roofOvr:0 },
+    { id:'rit', bodyX:193, bodyW:34, bodyH:112, isCenter:false, minLevel:1, hasPointyRoof:true,  roofH:38, roofOvr:5 },
+    { id:'rt',  bodyX:230, bodyW:36, bodyH:88,  isCenter:false, minLevel:1, hasPointyRoof:true,  roofH:42, roofOvr:6 },
+    // Level 2 — far flanking towers
+    { id:'flt', bodyX:16,  bodyW:32, bodyH:76,  isCenter:false, minLevel:2, hasPointyRoof:true,  roofH:36, roofOvr:5 },
+    { id:'frt', bodyX:270, bodyW:32, bodyH:76,  isCenter:false, minLevel:2, hasPointyRoof:true,  roofH:36, roofOvr:5 },
+    // Level 3 — outer wall and rear towers
+    { id:'ow',  bodyX:8,   bodyW:304,bodyH:38,  isCenter:false, minLevel:3, hasPointyRoof:false, roofH:0,  roofOvr:0, isWall:true },
+    { id:'blt', bodyX:102, bodyW:30, bodyH:90,  isCenter:false, minLevel:3, hasPointyRoof:true,  roofH:34, roofOvr:4, isBack:true },
+    { id:'brt', bodyX:188, bodyW:30, bodyH:90,  isCenter:false, minLevel:3, hasPointyRoof:true,  roofH:34, roofOvr:4, isBack:true },
+  ];
+
+  const activePCs = PIECES_CONFIG.filter(p => p.minLevel <= lvl);
+
+  // Sync castle.pieces array (add new pieces for upgraded levels)
+  activePCs.forEach(pc => {
+    if (!castle.pieces.find(p => p.id === pc.id)) {
+      castle.pieces.push({
+        id: pc.id, label: pc.id, isCenter: !!pc.isCenter,
+        hp: CONFIG.PIECE_MAX_HP, maxHp: CONFIG.PIECE_MAX_HP,
+        svgX: pc.bodyX, svgY: GROUND - pc.bodyH, svgW: pc.bodyW, svgH: pc.bodyH,
+        element: null,
+      });
+    } else {
+      const p = castle.pieces.find(p => p.id === pc.id);
+      p.svgX = pc.bodyX; p.svgY = GROUND - pc.bodyH;
+      p.svgW = pc.bodyW; p.svgH = pc.bodyH;
+    }
+  });
+
+  // ── Helper drawing functions ────────────────────────────────────────
+
+  /**
+   * Draw horizontal stone course lines to simulate masonry texture.
+   * @param {SVGElement} parent - parent SVG element
+   * @param {number} x,y,w,h   - bounds of the stone face
+   * @param {number} courseH   - height of each stone course
+   * @param {string} mortarColor - mortar line color
+   */
+  function drawStoneTexture(parent, x, y, w, h, courseH=9, mortarColor='rgba(30,25,15,0.35)') {
+    const numCourses = Math.floor(h / courseH);
+    for (let row = 0; row <= numCourses; row++) {
+      const ry = y + row * courseH;
+      // Horizontal mortar line
+      const hline = document.createElementNS(SVG_NS, 'line');
+      hline.setAttribute('x1', x); hline.setAttribute('y1', ry);
+      hline.setAttribute('x2', x+w); hline.setAttribute('y2', ry);
+      hline.setAttribute('stroke', mortarColor); hline.setAttribute('stroke-width', '1');
+      parent.appendChild(hline);
+      // Alternating vertical joints (brick bond)
+      const offset = (row % 2 === 0) ? 0 : courseH * 0.75;
+      const stoneW = courseH * 1.8;
+      let sx = x + offset;
+      while (sx < x + w) {
+        const vline = document.createElementNS(SVG_NS, 'line');
+        vline.setAttribute('x1', sx); vline.setAttribute('y1', ry);
+        vline.setAttribute('x2', sx); vline.setAttribute('y2', Math.min(ry + courseH, y + h));
+        vline.setAttribute('stroke', mortarColor); vline.setAttribute('stroke-width', '0.7');
+        parent.appendChild(vline);
+        sx += stoneW + (Math.random()*2);
+      }
+    }
+  }
+
+  /**
+   * Draw tower-style battlements (crenellations) — evenly spaced merlons.
+   * @param {SVGElement} parent
+   * @param {number} x,y,w  - top edge of wall
+   * @param {number} mH     - merlon height
+   * @param {number} count  - number of merlons
+   * @param {string} fill
+   */
+  function drawBattlements(parent, x, y, w, mH=13, count=0, fill='#8a8070') {
+    const n = count || Math.max(2, Math.round(w / 14));
+    const mW = Math.max(4, Math.floor(w * 0.45 / n));
+    const gap = (w - mW * n) / (n + 1);
+    for (let i = 0; i < n; i++) {
+      const mx = x + gap + i * (mW + gap);
+      const r = document.createElementNS(SVG_NS, 'rect');
+      r.setAttribute('x', mx); r.setAttribute('y', y - mH);
+      r.setAttribute('width', mW); r.setAttribute('height', mH);
+      r.setAttribute('fill', fill); r.setAttribute('rx', '1');
+      parent.appendChild(r);
+      // Arrow slit in each merlon
+      const slit = document.createElementNS(SVG_NS, 'rect');
+      slit.setAttribute('x', mx + mW*0.35); slit.setAttribute('y', y - mH + 2);
+      slit.setAttribute('width', mW*0.3); slit.setAttribute('height', mH*0.55);
+      slit.setAttribute('fill', 'rgba(10,10,15,0.8)'); slit.setAttribute('rx', '1');
+      parent.appendChild(slit);
+    }
+  }
+
+  /**
+   * Draw wide rook-style battlements for central keep.
+   * @param {SVGElement} parent
+   * @param {number} x,y,w
+   */
+  function drawRookBattlements(parent, x, y, w) {
+    const mH = 16;
+    const n = 4;
+    const mW = Math.floor(w * 0.18);
+    const gap = (w - mW * n) / (n + 1);
+    // Base line
+    const base = document.createElementNS(SVG_NS, 'rect');
+    base.setAttribute('x', x-1); base.setAttribute('y', y-2);
+    base.setAttribute('width', w+2); base.setAttribute('height', 4);
+    base.setAttribute('fill', '#5a5875');
+    parent.appendChild(base);
+    for (let i = 0; i < n; i++) {
+      const mx = x + gap + i * (mW + gap);
+      const r = document.createElementNS(SVG_NS, 'rect');
+      r.setAttribute('x', mx); r.setAttribute('y', y - mH);
+      r.setAttribute('width', mW); r.setAttribute('height', mH + 2);
+      r.setAttribute('fill', '#4e4c68');
+      r.setAttribute('stroke', '#35334a'); r.setAttribute('stroke-width', '1');
+      r.setAttribute('rx', '1');
+      parent.appendChild(r);
+      // Slit
+      const slit = document.createElementNS(SVG_NS, 'rect');
+      slit.setAttribute('x', mx + mW*0.3); slit.setAttribute('y', y - mH + 3);
+      slit.setAttribute('width', mW*0.4); slit.setAttribute('height', mH*0.55);
+      slit.setAttribute('fill', 'rgba(5,5,15,0.9)'); slit.setAttribute('rx', '1');
+      parent.appendChild(slit);
+    }
+  }
+
+  /**
+   * Draw an arched gateway/doorway.
+   * @param {SVGElement} parent
+   * @param {number} cx,cy - bottom center of arch
+   * @param {number} w,h
+   */
+  function drawArch(parent, cx, cy, w=16, h=22) {
+    const archY = cy - h;
+    const p = document.createElementNS(SVG_NS, 'path');
+    const d = `M${cx-w/2},${cy} L${cx-w/2},${archY+h*0.45} `
+            + `Q${cx-w/2},${archY} ${cx},${archY} `
+            + `Q${cx+w/2},${archY} ${cx+w/2},${archY+h*0.45} `
+            + `L${cx+w/2},${cy} Z`;
+    p.setAttribute('d', d); p.setAttribute('fill', '#0d1219');
+    parent.appendChild(p);
+    // Arch keystone
+    const ks = document.createElementNS(SVG_NS, 'polygon');
+    ks.setAttribute('points', `${cx},${archY} ${cx-4},${archY+7} ${cx+4},${archY+7}`);
+    ks.setAttribute('fill', '#6a6050');
+    parent.appendChild(ks);
+  }
+
+  /**
+   * Draw a pointed window (Gothic style).
+   * @param {SVGElement} parent
+   * @param {number} cx,cy - center
+   * @param {number} w,h
+   */
+  function drawWindow(parent, cx, cy, w=7, h=11) {
+    const p = document.createElementNS(SVG_NS, 'path');
+    const d = `M${cx-w/2},${cy+h/2} L${cx-w/2},${cy-h*0.2} `
+            + `Q${cx-w/2},${cy-h/2} ${cx},${cy-h/2} `
+            + `Q${cx+w/2},${cy-h/2} ${cx+w/2},${cy-h*0.2} `
+            + `L${cx+w/2},${cy+h/2} Z`;
+    p.setAttribute('d', d); p.setAttribute('fill', '#0e1c2a');
+    parent.appendChild(p);
+    // Glow (light from inside)
+    const glow = document.createElementNS(SVG_NS, 'ellipse');
+    glow.setAttribute('cx', cx); glow.setAttribute('cy', cy+1);
+    glow.setAttribute('rx', w*0.25); glow.setAttribute('ry', h*0.2);
+    glow.setAttribute('fill', 'rgba(255,200,80,0.12)');
+    parent.appendChild(glow);
+  }
+
+  /**
+   * Draw a conical pointed roof (Hogwarts style).
+   * @param {SVGElement} parent
+   * @param {number} x,y  - top-left of tower body
+   * @param {number} w    - tower body width
+   * @param {number} roofH - cone height
+   * @param {number} ovr   - overhang on each side
+   * @param {string} gradId - gradient id for fill
+   */
+  function drawConicalRoof(parent, x, y, w, roofH, ovr, gradId) {
+    const cx = x + w/2;
+    // Main cone
+    const cone = document.createElementNS(SVG_NS, 'polygon');
+    cone.setAttribute('points', `${cx},${y-roofH} ${x-ovr},${y} ${x+w+ovr},${y}`);
+    cone.setAttribute('fill', `url(#${gradId})`);
+    cone.setAttribute('stroke', '#3a0808'); cone.setAttribute('stroke-width', '1.5');
+    parent.appendChild(cone);
+    // Roof shadow (right face)
+    const shadow = document.createElementNS(SVG_NS, 'polygon');
+    shadow.setAttribute('points', `${cx},${y-roofH} ${cx},${y} ${x+w+ovr},${y}`);
+    shadow.setAttribute('fill', 'rgba(0,0,0,0.22)');
+    parent.appendChild(shadow);
+    // Ridge cap
+    const cap = document.createElementNS(SVG_NS, 'circle');
+    cap.setAttribute('cx', cx); cap.setAttribute('cy', y-roofH);
+    cap.setAttribute('r', '2.5'); cap.setAttribute('fill', '#c0c0a0');
+    parent.appendChild(cap);
+  }
+
+  /**
+   * Draw flag pole and animated flag.
+   * @param {SVGElement} parent
+   * @param {number} x,y  - base of pole
+   * @param {string} color - flag color
+   * @param {number} poleH - pole height (default 55)
+   */
+  function drawFlag(parent, x, y, color, poleH=55) {
+    const pole = document.createElementNS(SVG_NS, 'line');
+    pole.setAttribute('x1', x); pole.setAttribute('y1', y);
+    pole.setAttribute('x2', x); pole.setAttribute('y2', y - poleH);
+    pole.setAttribute('stroke', '#8a7060'); pole.setAttribute('stroke-width', '2.5');
+    parent.appendChild(pole);
+    // Ball finial
+    const ball = document.createElementNS(SVG_NS, 'circle');
+    ball.setAttribute('cx', x); ball.setAttribute('cy', y - poleH);
+    ball.setAttribute('r', '3'); ball.setAttribute('fill', '#d4a017');
+    parent.appendChild(ball);
+    // Flag body
+    const flag = document.createElementNS(SVG_NS, 'polygon');
+    const fy = y - poleH;
+    flag.setAttribute('points', `${x},${fy} ${x+22},${fy+8} ${x},${fy+16}`);
+    flag.setAttribute('fill', color);
+    flag.setAttribute('stroke', 'rgba(0,0,0,0.4)'); flag.setAttribute('stroke-width', '0.5');
+    parent.appendChild(flag);
+    // Flag sway animation
+    const anim = document.createElementNS(SVG_NS, 'animateTransform');
+    anim.setAttribute('attributeName', 'transform'); anim.setAttribute('type', 'skewX');
+    anim.setAttribute('values', '0;4;-2;3;0'); anim.setAttribute('dur', '4s');
+    anim.setAttribute('repeatCount', 'indefinite');
+    flag.appendChild(anim);
+  }
+
+  /**
+   * Draw a rubble pile for a destroyed piece.
+   * @param {SVGElement} parent
+   * @param {number} x,y,w  - position and width at ground
+   */
+  function drawRubble(parent, x, y, w) {
+    const rubbleGroup = document.createElementNS(SVG_NS, 'g');
+    rubbleGroup.classList.add('rubble-group');
+    rubbleGroup.id = `rubble-${teamIdx}-${x}`;
+
+    const colors = ['#7a7060','#6a6050','#8a8070','#5a5040','#9a9080'];
+    // Dust cloud base
+    const dust = document.createElementNS(SVG_NS, 'ellipse');
+    dust.setAttribute('cx', x + w/2); dust.setAttribute('cy', y + 4);
+    dust.setAttribute('rx', w*0.55); dust.setAttribute('ry', 8);
+    dust.setAttribute('fill', 'rgba(100,90,70,0.3)');
+    rubbleGroup.appendChild(dust);
+
+    // Scattered stone blocks
+    const blocks = [
+      { ox:0.08, oy:-6,  bw:14, bh:8,  rot:-15 },
+      { ox:0.25, oy:-3,  bw:18, bh:7,  rot:8  },
+      { ox:0.50, oy:-8,  bw:12, bh:9,  rot:-5 },
+      { ox:0.65, oy:-4,  bw:16, bh:6,  rot:20 },
+      { ox:0.80, oy:-2,  bw:10, bh:7,  rot:-10},
+      { ox:0.15, oy:-12, bw:8,  bh:6,  rot:30 },
+      { ox:0.55, oy:-14, bw:10, bh:5,  rot:-20},
+      { ox:0.38, oy:-5,  bw:14, bh:8,  rot:5  },
+    ];
+    blocks.forEach((b, i) => {
+      const bx = x + b.ox * w;
+      const by = y + b.oy;
+      const rect = document.createElementNS(SVG_NS, 'rect');
+      rect.setAttribute('x', bx - b.bw/2); rect.setAttribute('y', by - b.bh/2);
+      rect.setAttribute('width', b.bw); rect.setAttribute('height', b.bh);
+      rect.setAttribute('fill', colors[i % colors.length]);
+      rect.setAttribute('stroke', 'rgba(0,0,0,0.4)'); rect.setAttribute('stroke-width', '0.7');
+      rect.setAttribute('transform', `rotate(${b.rot} ${bx} ${by})`);
+      rect.setAttribute('rx', '1');
+      rubbleGroup.appendChild(rect);
+    });
+
+    // Broken wall stump (partially standing)
+    if (w > 30) {
+      const stump = document.createElementNS(SVG_NS, 'rect');
+      const stumpH = 10 + Math.random() * 15;
+      stump.setAttribute('x', x + w*0.3); stump.setAttribute('y', y - stumpH);
+      stump.setAttribute('width', w*0.22); stump.setAttribute('height', stumpH);
+      stump.setAttribute('fill', `url(#stoneGrad-${teamIdx})`);
+      stump.setAttribute('stroke', '#4a4030'); stump.setAttribute('stroke-width', '1');
+      rubbleGroup.appendChild(stump);
+      // Jagged top
+      const jag = document.createElementNS(SVG_NS, 'polygon');
+      const sx = x + w*0.3, sw = w*0.22, sy = y - stumpH;
+      jag.setAttribute('points', `${sx},${sy} ${sx+sw*0.2},${sy-5} ${sx+sw*0.4},${sy-2} ${sx+sw*0.6},${sy-8} ${sx+sw*0.8},${sy-3} ${sx+sw},${sy}`);
+      jag.setAttribute('fill', colors[1]);
+      rubbleGroup.appendChild(jag);
+    }
+
+    parent.appendChild(rubbleGroup);
+  }
+
+  // ── Draw order: back → wall → front towers ──────────────────────────
+  const drawQueue = [
+    ...activePCs.filter(p => p.isBack),
+    ...activePCs.filter(p => p.isWall),
+    ...activePCs.filter(p => !p.isBack && !p.isWall),
+  ];
+
+  // Decorative connector walls between main towers (visual, not pieces)
+  function drawConnector(parent, x, y, w, h) {
+    const r = document.createElementNS(SVG_NS, 'rect');
+    r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', w); r.setAttribute('height', h);
+    r.setAttribute('fill', `url(#wallGrad-${teamIdx})`);
+    r.setAttribute('stroke', '#5a5040'); r.setAttribute('stroke-width', '1');
+    parent.appendChild(r);
+    drawStoneTexture(parent, x, y, w, h, 8);
+  }
+
+  // Draw connectors first (behind towers)
+  if (lvl >= 1) {
+    drawConnector(svg, 90,  GROUND-36, 3,  36);  // lt ↔ lit
+    drawConnector(svg, 127, GROUND-44, 3,  44);  // lit ↔ ck
+    drawConnector(svg, 190, GROUND-44, 3,  44);  // ck ↔ rit
+    drawConnector(svg, 227, GROUND-36, 3,  36);  // rit ↔ rt
+  }
+  if (lvl >= 2) {
+    drawConnector(svg, 48,  GROUND-28, 6,  28);  // flt ↔ lt
+    drawConnector(svg, 266, GROUND-28, 6,  28);  // rt ↔ frt
+  }
+
+  drawQueue.forEach(pc => {
+    const piece = castle.pieces.find(p => p.id === pc.id);
+    if (!piece) return;
+
+    const x = pc.bodyX, w = pc.bodyW, h = pc.bodyH;
+    const bodyY = GROUND - h;
+
+    // Show rubble if destroyed
+    if (piece.hp <= 0) {
+      drawRubble(svg, x, GROUND, w);
+      return;
+    }
+
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.id = `piece-${teamIdx}-${pc.id}`;
+    g.setAttribute('filter', `url(#ds-${teamIdx})`);
+    piece.element = g;
+
+    const isKeep  = pc.isCenter;
+    const gradId  = isKeep ? `keepGrad-${teamIdx}` : pc.isWall ? `wallGrad-${teamIdx}` : `stoneGrad-${teamIdx}`;
+    const mortarC = isKeep ? 'rgba(20,20,35,0.4)' : 'rgba(30,25,15,0.35)';
+
+    if (pc.isWall) {
+      // ── Outer wall ─────────────────────────────────────────
+      const body = document.createElementNS(SVG_NS, 'rect');
+      body.setAttribute('x', x); body.setAttribute('y', bodyY);
+      body.setAttribute('width', w); body.setAttribute('height', h);
+      body.setAttribute('fill', `url(#${gradId})`);
+      body.setAttribute('stroke', '#5a5040'); body.setAttribute('stroke-width', '1.5');
+      g.appendChild(body);
+      drawStoneTexture(g, x, bodyY, w, h, 10, mortarC);
+      drawBattlements(g, x, bodyY, w, 11, 0, '#8a8070');
+      // Wall gateway opening
+      drawArch(g, x + w/2, GROUND, 20, 24);
+
+    } else if (isKeep) {
+      // ── Central Keep (rook style) ────────────────────────────
+      const body = document.createElementNS(SVG_NS, 'rect');
+      body.setAttribute('x', x); body.setAttribute('y', bodyY);
+      body.setAttribute('width', w); body.setAttribute('height', h);
+      body.setAttribute('fill', `url(#${gradId})`);
+      body.setAttribute('stroke', '#35334a'); body.setAttribute('stroke-width', '2');
+      body.setAttribute('rx', '1');
+      g.appendChild(body);
+      drawStoneTexture(g, x, bodyY, w, h, 10, mortarC);
+      // Right shadow strip
+      const rShad = document.createElementNS(SVG_NS, 'rect');
+      rShad.setAttribute('x', x+w-8); rShad.setAttribute('y', bodyY);
+      rShad.setAttribute('width', 8); rShad.setAttribute('height', h);
+      rShad.setAttribute('fill', 'rgba(0,0,0,0.18)');
+      g.appendChild(rShad);
+      // Windows (2 rows)
+      [0.3, 0.6].forEach(rowFrac => {
+        for (let i = 1; i <= 3; i++) {
+          drawWindow(g, x + w * (i/4), bodyY + h * rowFrac, 8, 14);
+        }
+      });
+      // Keep entrance arch
+      drawArch(g, x + w/2, GROUND, 16, 24);
+      // Wide rook battlements
+      drawRookBattlements(g, x, bodyY, w);
+      // Belt course (decorative horizontal band mid-height)
+      const belt = document.createElementNS(SVG_NS, 'rect');
+      belt.setAttribute('x', x-2); belt.setAttribute('y', bodyY + h*0.48);
+      belt.setAttribute('width', w+4); belt.setAttribute('height', 5);
+      belt.setAttribute('fill', '#4a4865'); belt.setAttribute('stroke', '#35334a');
+      belt.setAttribute('stroke-width', '0.5');
+      g.appendChild(belt);
+      // Flag on central keep
+      drawFlag(g, x + w/2, bodyY, team.color, 58);
+
+    } else {
+      // ── Regular Tower ─────────────────────────────────────────
+      const body = document.createElementNS(SVG_NS, 'rect');
+      body.setAttribute('x', x); body.setAttribute('y', bodyY);
+      body.setAttribute('width', w); body.setAttribute('height', h);
+      body.setAttribute('fill', `url(#${gradId})`);
+      body.setAttribute('stroke', '#5a5040'); body.setAttribute('stroke-width', '1.5');
+      body.setAttribute('rx', '1');
+      g.appendChild(body);
+      drawStoneTexture(g, x, bodyY, w, h, 8, mortarC);
+      // Right shadow
+      const rShad = document.createElementNS(SVG_NS, 'rect');
+      rShad.setAttribute('x', x+w-5); rShad.setAttribute('y', bodyY);
+      rShad.setAttribute('width', 5); rShad.setAttribute('height', h);
+      rShad.setAttribute('fill', 'rgba(0,0,0,0.15)');
+      g.appendChild(rShad);
+      // Base plinth
+      const plinth = document.createElementNS(SVG_NS, 'rect');
+      plinth.setAttribute('x', x-2); plinth.setAttribute('y', GROUND-5);
+      plinth.setAttribute('width', w+4); plinth.setAttribute('height', 6);
+      plinth.setAttribute('fill', '#6a6050');
+      g.appendChild(plinth);
+      // Windows
+      const numW = Math.max(1, Math.floor(w / 18));
+      for (let i = 0; i < numW; i++) {
+        const wx = x + w * ((i+1)/(numW+1));
+        drawWindow(g, wx, bodyY + h * 0.38, 6, 10);
+        if (h > 90) drawWindow(g, wx, bodyY + h * 0.65, 6, 10);
+      }
+      // Battlements
+      drawBattlements(g, x, bodyY, w, 12, 0, '#8a8070');
+      // Conical roof
+      drawConicalRoof(g, x, bodyY, w, pc.roofH, pc.roofOvr, `roofGrad-${teamIdx}`);
+    }
+
+    // Overlay damage cracks if damaged
+    if (piece.hp < piece.maxHp) {
+      drawDamageCracks(g, x, bodyY, w, h, piece.hp / piece.maxHp);
+    }
+
+    svg.appendChild(g);
+  });
+
+  // ── Replace wrap content ─────────────────────────────────────────────
+  wrap.innerHTML = '';
+  wrap.appendChild(svg);
+
+  if (animate) {
+    svg.style.animation = 'upgradeGlow 0.6s ease 3';
+  }
+}
+
+/**
+ * Update castle HP bar and gold display in the UI.
+ * @param {number} teamIdx - 0 or 1
+ */
+function updateCastleInfo(teamIdx) {
+  const castle = GS.castles[teamIdx];
+  const team   = GS.teams[teamIdx];
+
+  // HP calculations
+  const totalMaxHp = castle.pieces.length * CONFIG.PIECE_MAX_HP;
+  const totalHp    = castle.pieces.reduce((sum, p) => sum + Math.max(0, p.hp), 0);
+  const hpPct      = totalMaxHp > 0 ? (totalHp / totalMaxHp) * 100 : 0;
+
+  const bar   = document.getElementById(`hp-bar-${teamIdx}`);
+  const hpTxt = document.getElementById(`hp-text-${teamIdx}`);
+  const goldD = document.getElementById(`gold-display-${teamIdx}`);
+  const lvlD  = document.getElementById(`info-level-${teamIdx}`);
+  const nameD = document.getElementById(`info-team-name-${teamIdx}`);
+
+  if (bar) {
+    bar.style.width = `${hpPct}%`;
+    if (hpPct > 60)       bar.style.background = 'linear-gradient(90deg, #27ae60, #2ecc71)';
+    else if (hpPct > 30)  bar.style.background = 'linear-gradient(90deg, #e67e22, #f39c12)';
+    else                  bar.style.background = 'linear-gradient(90deg, #c0392b, #e74c3c)';
+  }
+  if (hpTxt) hpTxt.textContent = `${totalHp}/${totalMaxHp}`;
+  if (goldD) goldD.textContent = castle.gold;
+  if (lvlD)  lvlD.textContent  = `Lv.${castle.level}`;
+  if (nameD) { nameD.textContent = team.name; nameD.style.color = team.color; }
+}
+
+/**
+ * Compute world (page) position of a castle piece for projectile targeting.
+ * @param {number} teamIdx - castle team index
+ * @param {string} pieceId - piece id
+ * @returns {{x: number, y: number}} page coordinates of piece center
+ */
+function getPieceWorldPos(teamIdx, pieceId) {
+  const svg  = document.getElementById(`castle-svg-${teamIdx}`);
+  const wrap = document.getElementById(`castle-wrap-${teamIdx}`);
+  if (!svg || !wrap) return { x: 0, y: 0 };
+
+  const piece = GS.castles[teamIdx].pieces.find(p => p.id === pieceId);
+  if (!piece) return { x: 0, y: 0 };
+
+  const wrapRect = wrap.getBoundingClientRect();
+  const svgEl    = svg;
+  const vbW = 320, vbH = 220;
+  const scaleX = wrapRect.width  / vbW;
+  const scaleY = wrapRect.height / vbH;
+
+  return {
+    x: wrapRect.left + (piece.svgX + piece.svgW / 2) * scaleX,
+    y: wrapRect.top  + (piece.svgY + piece.svgH / 2) * scaleY,
+  };
+}
+
+// ── SECTION 6: CATAPULT SYSTEM ─────────────────────────────────────────────────
+
+/** 
+ * Build trebuchet SVG and insert into catapult wrap element.
+ * @param {number} teamIdx - 0 or 1
+ */
+function buildCatapultSVG(teamIdx) {
+  const wrap = document.getElementById(`catapult-${teamIdx}`);
+  if (!wrap) return;
+
+  const W = 110, H = 90;
+  const PIVOT_X = 55, PIVOT_Y = 40;
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', '100%');
+  svg.setAttribute('height', '100%');
+  svg.id = `catapult-svg-${teamIdx}`;
+
+  const WOOD = '#8B4513';
+  const WOOD_DARK = '#5a2d0c';
+
+  // Ground base
+  const gbase = document.createElementNS(SVG_NS, 'rect');
+  gbase.setAttribute('x','5'); gbase.setAttribute('y','75');
+  gbase.setAttribute('width','100'); gbase.setAttribute('height','8');
+  gbase.setAttribute('fill', WOOD); gbase.setAttribute('rx','3');
+  svg.appendChild(gbase);
+
+  // Wheels
+  [20, 85].forEach(cx => {
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('cx', cx); circle.setAttribute('cy', '78');
+    circle.setAttribute('r', '9');
+    circle.setAttribute('fill', WOOD_DARK);
+    circle.setAttribute('stroke', '#3a1a06'); circle.setAttribute('stroke-width', '2');
+    svg.appendChild(circle);
+    // Spokes
+    [0,60,120].forEach(angle => {
+      const rad = angle * Math.PI / 180;
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', cx); line.setAttribute('y1', 78);
+      line.setAttribute('x2', cx + Math.cos(rad)*7); line.setAttribute('y2', 78 + Math.sin(rad)*7);
+      line.setAttribute('stroke', WOOD); line.setAttribute('stroke-width', '1.5');
+      svg.appendChild(line);
+    });
+  });
+
+  // Frame left post
+  const lpost = document.createElementNS(SVG_NS, 'rect');
+  lpost.setAttribute('x','32'); lpost.setAttribute('y','35');
+  lpost.setAttribute('width','7'); lpost.setAttribute('height','42');
+  lpost.setAttribute('fill', WOOD); lpost.setAttribute('rx','2');
+  svg.appendChild(lpost);
+
+  // Frame right post
+  const rpost = document.createElementNS(SVG_NS, 'rect');
+  rpost.setAttribute('x','71'); rpost.setAttribute('y','35');
+  rpost.setAttribute('width','7'); rpost.setAttribute('height','42');
+  rpost.setAttribute('fill', WOOD); rpost.setAttribute('rx','2');
+  svg.appendChild(rpost);
+
+  // Cross brace
+  const cbrace = document.createElementNS(SVG_NS, 'line');
+  cbrace.setAttribute('x1','32'); cbrace.setAttribute('y1','75');
+  cbrace.setAttribute('x2','78'); cbrace.setAttribute('y2','35');
+  cbrace.setAttribute('stroke', WOOD_DARK); cbrace.setAttribute('stroke-width','4');
+  svg.appendChild(cbrace);
+
+  // Arm group (rotates around pivot)
+  const armGroup = document.createElementNS(SVG_NS, 'g');
+  armGroup.id = `catapult-arm-${teamIdx}`;
+  armGroup.setAttribute('transform-origin', `${PIVOT_X} ${PIVOT_Y}`);
+
+  // Arm body
+  const arm = document.createElementNS(SVG_NS, 'rect');
+  arm.setAttribute('x','20'); arm.setAttribute('y', PIVOT_Y - 2);
+  arm.setAttribute('width','70'); arm.setAttribute('height','5');
+  arm.setAttribute('fill', WOOD_DARK); arm.setAttribute('rx','2');
+  arm.setAttribute('transform-origin', `${PIVOT_X} ${PIVOT_Y}`);
+  armGroup.appendChild(arm);
+
+  // Pivot pin
+  const pin = document.createElementNS(SVG_NS, 'circle');
+  pin.setAttribute('cx', PIVOT_X); pin.setAttribute('cy', PIVOT_Y);
+  pin.setAttribute('r','5'); pin.setAttribute('fill','#888');
+  pin.setAttribute('stroke','#555'); pin.setAttribute('stroke-width','1');
+  armGroup.appendChild(pin);
+
+  // Counterweight (short end of arm = left side)
+  const cw = document.createElementNS(SVG_NS, 'circle');
+  cw.setAttribute('cx','23'); cw.setAttribute('cy', PIVOT_Y);
+  cw.setAttribute('r','11'); cw.setAttribute('fill','#555');
+  cw.setAttribute('stroke','#333'); cw.setAttribute('stroke-width','1.5');
+  armGroup.appendChild(cw);
+
+  // Sling rope (from throwing tip = right side)
+  const sling = document.createElementNS(SVG_NS, 'line');
+  sling.id = `catapult-sling-${teamIdx}`;
+  sling.setAttribute('x1','90'); sling.setAttribute('y1', PIVOT_Y);
+  sling.setAttribute('x2','90'); sling.setAttribute('y2', PIVOT_Y+16);
+  sling.setAttribute('stroke', WOOD); sling.setAttribute('stroke-width','1.5');
+  armGroup.appendChild(sling);
+
+  svg.appendChild(armGroup);
+
+  // Rest position: arm tilted (throwing end up, counterweight down)
+  armGroup.style.transform = `rotate(-40deg)`;
+  armGroup.style.transformOrigin = `${PIVOT_X}px ${PIVOT_Y}px`;
+  armGroup.style.transition = 'transform 0.3s ease';
+
+  wrap.innerHTML = '';
+  wrap.appendChild(svg);
+}
+
+/**
+ * Animate catapult launch and projectile flight.
+ * @param {number} attackTeam  - index of attacking team's catapult
+ * @param {number} targetTeam  - index of team being attacked
+ * @param {string} targetPieceId - id of piece being targeted
+ * @param {Function} onHit - callback when projectile hits
+ */
+function animateCatapultAndProjectile(attackTeam, targetTeam, targetPieceId, onHit) {
+  const armEl = document.getElementById(`catapult-arm-${attackTeam}`);
+  if (!armEl) { onHit(); return; }
+
+  AUDIO.play('launch');
+
+  const PIVOT_X = 55, PIVOT_Y = 40;
+
+  // 1. Load animation: arm swings back
+  armEl.style.transition = 'transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94)';
+  armEl.style.transform = `rotate(-50deg)`;
+  armEl.style.transformOrigin = `${PIVOT_X}px ${PIVOT_Y}px`;
+
+  setTimeout(() => {
+    // 2. Release: arm swings forward rapidly
+    armEl.style.transition = 'transform 0.35s cubic-bezier(0.55,0,1,0.45)';
+    armEl.style.transform = `rotate(110deg)`;
+
+    // 3. Projectile launches
+    setTimeout(() => {
+      launchProjectile(attackTeam, targetTeam, targetPieceId, onHit);
+
+      // 4. Arm returns to rest
+      setTimeout(() => {
+        armEl.style.transition = 'transform 0.6s ease';
+        armEl.style.transform = `rotate(-40deg)`;
+      }, 600);
+    }, 200);
+  }, 400);
+}
+
+/**
+ * Animate the projectile flying from catapult to target.
+ * @param {number} attackTeam
+ * @param {number} targetTeam
+ * @param {string} targetPieceId
+ * @param {Function} onHit
+ */
+function launchProjectile(attackTeam, targetTeam, targetPieceId, onHit) {
+  const projectile = document.getElementById('projectile');
+  const scene = document.getElementById('battle-scene');
+  if (!projectile || !scene) { onHit(); return; }
+
+  // Get catapult tip world position
+  const catWrap = document.getElementById(`catapult-${attackTeam}`);
+  const catRect = catWrap.getBoundingClientRect();
+  const sceneRect = scene.getBoundingClientRect();
+
+  const fromX = catRect.left - sceneRect.left + catRect.width * (attackTeam === 0 ? 0.85 : 0.15);
+  const fromY = catRect.top  - sceneRect.top  + catRect.height * 0.35;
+
+  // Get target piece world position
+  const tpos = getPieceWorldPos(targetTeam, targetPieceId);
+  const toX = tpos.x - sceneRect.left;
+  const toY = tpos.y - sceneRect.top;
+
+  // Show projectile at start
+  projectile.style.display = 'block';
+  projectile.style.left = fromX + 'px';
+  projectile.style.top  = fromY + 'px';
+
+  // Quadratic bezier arc
+  const DURATION = CONFIG.PROJECTILE_DURATION;
+  const startTime = performance.now();
+
+  // Control point for arc
+  const cpX = (fromX + toX) / 2;
+  const cpY = Math.min(fromY, toY) - 180;
+
+  function step(now) {
+    const t = Math.min((now - startTime) / DURATION, 1);
+    const mt = 1 - t;
+    // Quadratic Bezier
+    const x = mt*mt*fromX + 2*mt*t*cpX + t*t*toX;
+    const y = mt*mt*fromY + 2*mt*t*cpY + t*t*toY;
+
+    projectile.style.left = x + 'px';
+    projectile.style.top  = y + 'px';
+
+    // Spin the projectile
+    projectile.style.transform = `translate(-50%, -50%) rotate(${t * 720}deg)`;
+
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      projectile.style.display = 'none';
+      spawnImpactEffect(toX + sceneRect.left, toY + sceneRect.top);
+      onHit();
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+/**
+ * Spawn visual impact effect at screen position.
+ * @param {number} x - screen X
+ * @param {number} y - screen Y
+ */
+function spawnImpactEffect(x, y) {
+  const scene = document.getElementById('battle-scene');
+  const sceneRect = scene.getBoundingClientRect();
+  const lx = x - sceneRect.left;
+  const ly = y - sceneRect.top;
+
+  // Flash
+  const flash = document.createElement('div');
+  flash.className = 'impact-flash';
+  flash.style.left = lx + 'px';
+  flash.style.top  = ly + 'px';
+  scene.appendChild(flash);
+  setTimeout(() => flash.remove(), 600);
+
+  // Debris
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'debris-particle';
+    d.style.left = lx + 'px';
+    d.style.top  = ly + 'px';
+    const angle = (i / 8) * Math.PI * 2;
+    const dist  = 30 + Math.random() * 40;
+    d.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    d.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
+    d.style.setProperty('--dr', `${(Math.random()-0.5)*180}deg`);
+    scene.appendChild(d);
+    setTimeout(() => d.remove(), 1200);
+  }
+
+  AUDIO.play('hit');
+}
+
+// ── SECTION 7: PHRASE ENGINE ───────────────────────────────────────────────────
+
+/**
+ * Parse a raw phrase string into structured object.
+ * @param {string} raw - e.g. "He [[has]] a dog."
+ * @returns {{ raw: string, segments: Array, answers: string[], theme: string }}
+ */
+function parsePhrase(raw, theme='') {
+  const segments = [];
+  const answers  = [];
+  let remaining = raw;
+  const regex = /\[\[(.+?)\]\]/g;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = regex.exec(raw)) !== null) {
+    if (match.index > lastIndex) {
+      segments.push({ type: 'text', value: raw.slice(lastIndex, match.index) });
+    }
+    segments.push({ type: 'blank', answer: match[1].toLowerCase() });
+    answers.push(match[1].toLowerCase());
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < raw.length) {
+    segments.push({ type: 'text', value: raw.slice(lastIndex) });
+  }
+  return { raw, segments, answers, theme };
+}
+
+/**
+ * Build the complete phrase pool from active themes + custom phrases.
+ * Also resets and shuffles the phrase deck for minimal repetition.
+ */
+function buildPhrasePool() {
+  GS.phrasePool = [];
+  GS.phraseDeck = [];
+  GS.deckPos = 0;
+
+  GS.activeThemes.forEach(theme => {
+    const phrases = PHRASE_DATA[theme] || [];
+    phrases.forEach(raw => {
+      GS.phrasePool.push(parsePhrase(raw, theme));
+    });
+  });
+
+  // Add custom phrases
+  GS.customPhrases.forEach(p => {
+    GS.phrasePool.push(parsePhrase(p.raw, p.theme));
+  });
+
+  shufflePhraseDeck();
+}
+
+/**
+ * Fisher-Yates shuffle of the phrase pool indices into GS.phraseDeck.
+ * Creates a full-cycle deck so every phrase is shown before any repeat.
+ */
+function shufflePhraseDeck() {
+  GS.phraseDeck = GS.phrasePool.map((_, i) => i);
+  for (let i = GS.phraseDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [GS.phraseDeck[i], GS.phraseDeck[j]] = [GS.phraseDeck[j], GS.phraseDeck[i]];
+  }
+  GS.deckPos = 0;
+}
+
+/**
+ * Select N phrases from the deck.
+ * Draws sequentially from the shuffled deck, reshuffling only when exhausted.
+ * Guarantees all phrases are used before any can repeat.
+ * @param {number} n - number of phrases to pick
+ * @returns {Array} array of parsed phrase objects
+ */
+function pickPhrases(n) {
+  if (GS.phrasePool.length === 0) return [];
+  if (GS.phrasePool.length < n) n = GS.phrasePool.length;
+
+  // Reshuffle if we'd run out
+  if (GS.deckPos + n > GS.phraseDeck.length) {
+    shufflePhraseDeck();
+    // Ensure we don't immediately repeat the phrases just shown
+    // by doing a small rotation of first n elements
+    if (GS.lastPickedIndices && GS.lastPickedIndices.length > 0) {
+      const avoid = new Set(GS.lastPickedIndices);
+      let swapCount = 0;
+      for (let i = 0; i < Math.min(n, GS.phraseDeck.length) && swapCount < n; i++) {
+        if (avoid.has(GS.phraseDeck[i])) {
+          // Find a swap candidate not in avoid set
+          for (let j = n; j < GS.phraseDeck.length; j++) {
+            if (!avoid.has(GS.phraseDeck[j])) {
+              [GS.phraseDeck[i], GS.phraseDeck[j]] = [GS.phraseDeck[j], GS.phraseDeck[i]];
+              swapCount++;
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const chosen = GS.phraseDeck.slice(GS.deckPos, GS.deckPos + n);
+  GS.deckPos += n;
+  GS.lastPickedIndices = [...chosen];
+
+  return chosen.map(i => ({ ...GS.phrasePool[i], blankValues: [] }));
+}
+
+/**
+ * Render phrases into the phrases container with input fields for blanks.
+ */
+function renderPhrases() {
+  const container = document.getElementById('phrases-container');
+  container.innerHTML = '';
+
+  GS.activePhrases.forEach((phrase, idx) => {
+    const row = document.createElement('div');
+    row.className = 'phrase-row';
+    row.id = `phrase-row-${idx}`;
+
+    // Number
+    const num = document.createElement('div');
+    num.className = 'phrase-number';
+    num.textContent = idx + 1;
+    row.appendChild(num);
+
+    // Text display
+    const display = document.createElement('div');
+    display.className = 'phrase-text-display';
+
+    phrase.segments.forEach((seg, segIdx) => {
+      if (seg.type === 'text') {
+        // Split by spaces and render word spans
+        seg.value.split(' ').forEach((word, wi) => {
+          if (!word) return;
+          const span = document.createElement('span');
+          span.className = 'phrase-word';
+          span.textContent = word + (wi < seg.value.split(' ').length - 1 ? ' ' : '');
+          display.appendChild(span);
+        });
+      } else {
+        // Blank input
+        const blankIdx = phrase.segments.slice(0, segIdx).filter(s => s.type === 'blank').length;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'phrase-blank-input';
+        input.id = `blank-${idx}-${blankIdx}`;
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocorrect', 'off');
+        input.setAttribute('spellcheck', 'false');
+        input.placeholder = '___';
+        input.size = Math.max(5, seg.answer.length + 2);
+
+        // Pause timer while typing
+        input.addEventListener('focus', () => {
+          GS.timerTyping = true;
+        });
+        input.addEventListener('blur', () => {
+          GS.timerTyping = false;
+        });
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') confirmAnswers();
+        });
+        display.appendChild(input);
+        display.appendChild(document.createTextNode(' '));
+      }
+    });
+
+    row.appendChild(display);
+
+    // Result icon
+    const icon = document.createElement('div');
+    icon.className = 'phrase-result-icon';
+    icon.id = `result-icon-${idx}`;
+    row.appendChild(icon);
+
+    container.appendChild(row);
+  });
+}
+
+// ── SECTION 8: TIMER SYSTEM ────────────────────────────────────────────────────
+
+/** Start the countdown timer for the current turn. */
+function startTimer() {
+  stopTimer();
+  GS.timerLeft  = GS.timerMax;
+  GS.timerPaused = false;
+  updateTimerDisplay();
+
+  GS.timerInterval = setInterval(() => {
+    if (GS.paused || GS.timerPaused || GS.timerTyping) return;
+    GS.timerLeft--;
+    updateTimerDisplay();
+
+    // Warning sounds
+    if (GS.timerLeft === 10 || GS.timerLeft === 5) AUDIO.play('timer-warn');
+
+    if (GS.timerLeft <= 0) {
+      stopTimer();
+      confirmAnswers(true); // Auto-confirm on timeout
+    }
+  }, 1000);
+}
+
+/** Stop the timer interval. */
+function stopTimer() {
+  if (GS.timerInterval) {
+    clearInterval(GS.timerInterval);
+    GS.timerInterval = null;
+  }
+}
+
+/** Refresh the timer display elements. */
+function updateTimerDisplay() {
+  const display = document.getElementById('timer-display');
+  const bar     = document.getElementById('timer-bar');
+
+  if (!display) return;
+  display.textContent = GS.timerLeft;
+
+  const pct = (GS.timerLeft / GS.timerMax) * 100;
+  if (bar) bar.style.width = pct + '%';
+
+  display.className = 'timer-display';
+  if (bar) bar.className = 'timer-bar-fill';
+  if (GS.timerLeft <= 5) {
+    display.classList.add('danger');
+    if (bar) bar.classList.add('warning');
+  } else if (GS.timerLeft <= 10) {
+    display.classList.add('warning');
+  }
+}
+
+// ── SECTION 9: TURN MANAGEMENT ─────────────────────────────────────────────────
+
+/**
+ * Begin a new game turn for the given team.
+ * @param {number} teamIdx - 0 or 1
+ */
+function startTurn(teamIdx) {
+  GS.currentTeam = teamIdx;
+  GS.turnPhase   = 'play';
+  GS.animating   = false;
+
+  const team   = GS.teams[teamIdx];
+  const player = team.players[team.currentIdx] || 'Player';
+
+  // Update header
+  const indicator = document.getElementById('turn-indicator');
+  const nameDisp  = document.getElementById('current-player-name');
+  const roundDisp = document.getElementById('round-display');
+
+  if (indicator) indicator.textContent = `${team.name.toUpperCase()}'S TURN`;
+  if (nameDisp) {
+    nameDisp.textContent = player;
+    nameDisp.style.borderColor = team.color;
+    nameDisp.style.color       = team.color;
+    nameDisp.style.animation   = 'none';
+    void nameDisp.offsetWidth; // Reflow to restart animation
+    nameDisp.style.animation   = 'playerNameIn 0.4s ease';
+  }
+  if (roundDisp) roundDisp.textContent = `Round ${GS.round}`;
+
+  // Pick phrases
+  GS.activePhrases = pickPhrases(GS.phrasesPerTurn);
+  GS.phraseResults = new Array(GS.activePhrases.length).fill(null);
+
+  renderPhrases();
+  enableConfirmButton();
+  startTimer();
+
+  showToast(`${player}'s turn! (${team.name})`, 2000);
+}
+
+/**
+ * Confirm the player's answers, evaluate, show results.
+ * @param {boolean} isTimeout - true if called by timer timeout
+ */
+function confirmAnswers(isTimeout = false) {
+  if (GS.turnPhase !== 'play' || GS.animating) return;
+  stopTimer();
+  GS.turnPhase = 'result';
+  disableConfirmButton();
+  AUDIO.resume();
+
+  const team   = GS.teams[GS.currentTeam];
+  const player = team.players[team.currentIdx] || 'Player';
+  let goldEarned = 0;
+  let correct = 0;
+
+  // Evaluate each phrase
+  GS.activePhrases.forEach((phrase, idx) => {
+    const answers    = phrase.answers;
+    let allCorrect   = true;
+    let blankIndex   = 0;
+
+    phrase.segments.forEach((seg, segIdx) => {
+      if (seg.type !== 'blank') return;
+      const input = document.getElementById(`blank-${idx}-${blankIndex}`);
+      const userVal = input ? input.value.trim().toLowerCase() : '';
+      const expected = answers[blankIndex];
+
+      if (userVal === expected) {
+        if (input) input.classList.add('correct-input');
+      } else {
+        allCorrect = false;
+        if (input) {
+          input.classList.add('wrong-input');
+          input.value = input.value || expected; // Show correct answer
+          if (input.value !== expected && !isTimeout) {
+            input.placeholder = expected;
+          }
+        }
+      }
+      blankIndex++;
+    });
+
+    GS.phraseResults[idx] = allCorrect;
+
+    const row  = document.getElementById(`phrase-row-${idx}`);
+    const icon = document.getElementById(`result-icon-${idx}`);
+
+    if (allCorrect) {
+      correct++;
+      goldEarned += CONFIG.GOLD_PER_CORRECT;
+      if (row) row.classList.add('flash-correct', 'result-correct');
+      if (icon) { icon.textContent = '✅'; icon.classList.add('show'); }
+      AUDIO.play('correct');
+    } else {
+      if (row) row.classList.add('flash-wrong', 'result-wrong');
+      if (icon) { icon.textContent = '❌'; icon.classList.add('show'); }
+      AUDIO.play('wrong');
+    }
+  });
+
+  // Track player score
+  if (!team.score[player]) team.score[player] = 0;
+  team.score[player] += correct;
+
+  // Add gold
+  GS.castles[GS.currentTeam].gold += goldEarned;
+  if (goldEarned > 0) {
+    setTimeout(() => AUDIO.play('gold'), 400);
+  }
+  updateCastleInfo(GS.currentTeam);
+
+  // Show action popup after delay
+  setTimeout(() => showActionPopup(goldEarned, correct), 1200);
+}
+
+/** Enable the confirm button */
+function enableConfirmButton() {
+  const btn = document.getElementById('confirm-btn');
+  if (btn) { btn.disabled = false; btn.textContent = '✔ Confirm Answers'; }
+}
+
+/** Disable the confirm button */
+function disableConfirmButton() {
+  const btn = document.getElementById('confirm-btn');
+  if (btn) btn.disabled = true;
+}
+
+/**
+ * Show the action popup after answering phrases.
+ * @param {number} goldEarned - gold earned this turn
+ * @param {number} correct    - number of correct phrases
+ */
+function showActionPopup(goldEarned, correct) {
+  const overlay  = document.getElementById('popup-overlay');
+  const title    = document.getElementById('popup-title');
+  const subtitle = document.getElementById('popup-subtitle');
+  const results  = document.getElementById('popup-results');
+  const goldDisp = document.getElementById('popup-gold-earned');
+  const actions  = document.getElementById('popup-actions');
+
+  const team   = GS.teams[GS.currentTeam];
+  const castle = GS.castles[GS.currentTeam];
+  const enemyCastle = GS.castles[1 - GS.currentTeam];
+
+  if (title)    title.textContent = `${team.name} — Results`;
+  if (subtitle) subtitle.textContent = correct === 0 ? 'No correct answers this round.' :
+                                       correct === GS.activePhrases.length ? 'Perfect round! Well done!' :
+                                       `${correct} of ${GS.activePhrases.length} correct!`;
+
+  // Results list
+  if (results) {
+    results.innerHTML = '';
+    GS.activePhrases.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'popup-result-row';
+      const answers = p.answers.join(', ');
+      row.innerHTML = `<span>${i+1}. "${answers}"</span><span>${GS.phraseResults[i] ? '<span class="green-text">✓ Correct</span>' : '<span class="red-text">✗ Wrong</span>'}</span>`;
+      results.appendChild(row);
+    });
+  }
+
+  if (goldDisp) goldDisp.innerHTML = `🟡 +${goldEarned} Gold earned! (Total: ${castle.gold})`;
+
+  // Action buttons
+  if (actions) {
+    actions.innerHTML = '';
+
+    const canAttack  = castle.gold >= CONFIG.ATTACK_COST;
+    const canRepair  = castle.gold >= CONFIG.REPAIR_COST && hasDamagedPieces(GS.currentTeam);
+    const canUpgrade = castle.gold >= CONFIG.UPGRADE_COST && castle.level < CONFIG.MAX_CASTLE_LEVEL;
+
+    const row1 = document.createElement('div');
+    row1.className = 'popup-action-row';
+
+    const btnAttack = document.createElement('button');
+    btnAttack.className = 'btn-action btn-attack';
+    btnAttack.innerHTML = `<span class="action-icon">⚔️</span><span class="action-label">ATTACK</span><span class="action-cost">🟡 ${CONFIG.ATTACK_COST} Gold</span>`;
+    btnAttack.disabled = !canAttack;
+    btnAttack.onclick = () => performAttack();
+    row1.appendChild(btnAttack);
+
+    const btnRepair = document.createElement('button');
+    btnRepair.className = 'btn-action btn-repair';
+    btnRepair.innerHTML = `<span class="action-icon">🔧</span><span class="action-label">REPAIR</span><span class="action-cost">🟡 ${CONFIG.REPAIR_COST} Gold</span>`;
+    btnRepair.disabled = !canRepair;
+    btnRepair.onclick = () => performRepair();
+    row1.appendChild(btnRepair);
+
+    actions.appendChild(row1);
+
+    const row2 = document.createElement('div');
+    row2.className = 'popup-action-row';
+
+    const btnUpgrade = document.createElement('button');
+    btnUpgrade.className = 'btn-action btn-upgrade';
+    btnUpgrade.innerHTML = `<span class="action-icon">🏰</span><span class="action-label">UPGRADE</span><span class="action-cost">🟡 ${CONFIG.UPGRADE_COST} Gold</span>`;
+    btnUpgrade.disabled = !canUpgrade;
+    btnUpgrade.onclick = () => performUpgrade();
+    row2.appendChild(btnUpgrade);
+
+    const btnSkip = document.createElement('button');
+    btnSkip.className = 'btn-action btn-skip';
+    btnSkip.innerHTML = `<span class="action-icon">⏭</span><span class="action-label">SKIP</span><span class="action-cost">No cost</span>`;
+    btnSkip.onclick = () => closePopupAndAdvance();
+    row2.appendChild(btnSkip);
+
+    actions.appendChild(row2);
+  }
+
+  if (overlay) overlay.classList.add('show');
+  AUDIO.resume();
+}
+
+/** Check if a team's castle has any damaged pieces. */
+function hasDamagedPieces(teamIdx) {
+  return GS.castles[teamIdx].pieces.some(p => p.hp > 0 && p.hp < p.maxHp);
+}
+
+// ── SECTION 10: GAME ACTIONS ────────────────────────────────────────────────────
+
+/**
+ * Perform attack action: spend gold, shoot projectile at enemy castle.
+ */
+function performAttack() {
+  const attackTeam = GS.currentTeam;
+  const defendTeam = 1 - GS.currentTeam;
+  const castle     = GS.castles[attackTeam];
+
+  if (castle.gold < CONFIG.ATTACK_COST) return;
+  castle.gold -= CONFIG.ATTACK_COST;
+  updateCastleInfo(attackTeam);
+
+  closePopup();
+  GS.animating = true;
+
+  // Select target piece
+  const target = selectAttackTarget(defendTeam);
+  if (!target) {
+    GS.animating = false;
+    advanceTurn();
+    return;
+  }
+
+  animateCatapultAndProjectile(attackTeam, defendTeam, target.id, () => {
+    // Apply damage
+    target.hp -= CONFIG.HIT_DAMAGE;
+
+    if (target.hp <= 0) {
+      // Piece destroyed
+      target.hp = 0;
+      AUDIO.play('collapse');
+      stopPersistentSmoke(defendTeam, target.id);
+      destroyPiece(defendTeam, target.id);
+    } else {
+      // Piece damaged — show cracks and start smoke
+      AUDIO.play('hit');
+      markPieceDamaged(defendTeam, target.id);
+    }
+
+    updateCastleInfo(defendTeam);
+
+    // Check victory
+    setTimeout(() => {
+      if (checkVictory(attackTeam)) {
+        GS.animating = false;
+        showVictoryScreen(attackTeam);
+      } else {
+        GS.animating = false;
+        advanceTurn();
+      }
+    }, 1000);
+  });
+}
+
+/**
+ * Select the best attack target from the enemy castle.
+ * Prioritizes already-damaged pieces. Central keep is last.
+ * @param {number} teamIdx - enemy team
+ * @returns {Object|null} piece object or null
+ */
+function selectAttackTarget(teamIdx) {
+  const pieces = GS.castles[teamIdx].pieces.filter(p => p.hp > 0);
+  if (pieces.length === 0) return null;
+
+  const nonCenter = pieces.filter(p => !p.isCenter);
+  const damaged   = nonCenter.filter(p => p.hp < p.maxHp);
+
+  if (damaged.length > 0) {
+    return damaged[Math.floor(Math.random() * damaged.length)];
+  }
+  if (nonCenter.length > 0) {
+    return nonCenter[Math.floor(Math.random() * nonCenter.length)];
+  }
+  // Only center left
+  return pieces.find(p => p.isCenter) || null;
+}
+
+/**
+ * Draw realistic spiderweb damage cracks on a castle piece face.
+ * @param {SVGElement} parent - parent SVG group
+ * @param {number} x,y,w,h   - bounds of the building face
+ * @param {number} hpFraction - hp/maxHp (0=destroyed, 1=full)
+ */
+function drawDamageCracks(parent, x, y, w, h, hpFraction) {
+  const dmg = 1 - hpFraction; // 0=fresh, 1=almost destroyed
+  const cx = x + w * (0.3 + Math.random() * 0.4);
+  const cy = y + h * (0.2 + Math.random() * 0.5);
+
+  function crackPath(ox, oy, angle, length, jitter=3) {
+    let px = cx + ox, py = cy + oy;
+    let d = `M${px},${py}`;
+    const steps = Math.floor(length / 6);
+    for (let i = 0; i < steps; i++) {
+      const jx = (Math.random()-0.5) * jitter;
+      const jy = (Math.random()-0.5) * jitter;
+      px += Math.cos(angle)*6 + jx;
+      py += Math.sin(angle)*6 + jy;
+      d += ` L${px},${py}`;
+    }
+    return d;
+  }
+
+  const crackGroup = document.createElementNS(SVG_NS, 'g');
+  crackGroup.id = `crack-${parent.id}`;
+
+  const numCracks = dmg > 0.5 ? 5 : 3;
+  const angles = [0, 0.6, -0.6, 1.2, -1.2, 2.0, -2.0, 2.8];
+  for (let i = 0; i < numCracks; i++) {
+    const baseAngle = angles[i % angles.length];
+    const len = 12 + dmg * 20 + Math.random() * 10;
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', crackPath(0, 0, baseAngle, len));
+    path.setAttribute('stroke', 'rgba(10,8,5,0.8)');
+    path.setAttribute('stroke-width', dmg > 0.5 ? '1.8' : '1.2');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke-linecap', 'round');
+    crackGroup.appendChild(path);
+    // Branch off main crack
+    if (dmg > 0.3) {
+      const branch = document.createElementNS(SVG_NS, 'path');
+      const branchAngle = baseAngle + (Math.random()-0.5) * 1.5;
+      branch.setAttribute('d', crackPath(Math.cos(baseAngle)*len*0.4, Math.sin(baseAngle)*len*0.4, branchAngle, len*0.5));
+      branch.setAttribute('stroke', 'rgba(10,8,5,0.55)');
+      branch.setAttribute('stroke-width', '0.9');
+      branch.setAttribute('fill', 'none');
+      crackGroup.appendChild(branch);
+    }
+  }
+
+  // Dark damage shadow overlay (subtle)
+  if (dmg > 0.4) {
+    const overlay = document.createElementNS(SVG_NS, 'rect');
+    overlay.setAttribute('x', x); overlay.setAttribute('y', y);
+    overlay.setAttribute('width', w); overlay.setAttribute('height', h);
+    overlay.setAttribute('fill', `rgba(0,0,0,${dmg * 0.25})`);
+    crackGroup.appendChild(overlay);
+  }
+
+  parent.appendChild(crackGroup);
+}
+
+/**
+ * Visually mark a castle piece as damaged — better spiderweb cracks.
+ * @param {number} teamIdx
+ * @param {string} pieceId
+ */
+function markPieceDamaged(teamIdx, pieceId) {
+  const piece = GS.castles[teamIdx].pieces.find(p => p.id === pieceId);
+  if (!piece) return;
+  const el = document.getElementById(`piece-${teamIdx}-${pieceId}`);
+  if (!el) return;
+
+  // Remove old cracks
+  const oldCrack = document.getElementById(`crack-piece-${teamIdx}-${pieceId}`);
+  if (oldCrack) oldCrack.remove();
+
+  // Draw new cracks based on current HP
+  drawDamageCracks(el, piece.svgX, piece.svgY, piece.svgW, piece.svgH, piece.hp / piece.maxHp);
+
+  startPersistentSmoke(teamIdx, pieceId);
+}
+
+/**
+ * Start persistent rising dark smoke from a damaged/burning building piece.
+ * Smoke continuously rises diagonally until the piece is repaired or destroyed.
+ * @param {number} teamIdx
+ * @param {string} pieceId
+ */
+function startPersistentSmoke(teamIdx, pieceId) {
+  const key = `${teamIdx}-${pieceId}`;
+  if (GS.smokeIntervals[key]) return; // already running
+
+  function emitSmoke() {
+    const piece = GS.castles[teamIdx].pieces.find(p => p.id === pieceId);
+    if (!piece || piece.hp <= 0) { stopPersistentSmoke(teamIdx, pieceId); return; }
+
+    const wrap = document.getElementById(`castle-wrap-${teamIdx}`);
+    const scene = document.getElementById('battle-scene');
+    if (!wrap || !scene) return;
+
+    const wrapRect  = wrap.getBoundingClientRect();
+    const sceneRect = scene.getBoundingClientRect();
+    const scaleX = wrapRect.width  / 320;
+    const scaleY = wrapRect.height / 240;
+
+    for (let i = 0; i < 2; i++) {
+      const puff = document.createElement('div');
+      puff.className = 'smoke-particle';
+      const ox = piece.svgX + piece.svgW * (0.2 + Math.random() * 0.6);
+      const oy = piece.svgY + piece.svgH * (Math.random() * 0.4);
+      const px = wrapRect.left - sceneRect.left + ox * scaleX;
+      const py = wrapRect.top  - sceneRect.top  + oy * scaleY;
+      puff.style.left = px + 'px';
+      puff.style.top  = py + 'px';
+      const sz = 10 + Math.random() * 10;
+      puff.style.setProperty('--sz',  sz + 'px');
+      puff.style.setProperty('--dur', (2.5 + Math.random() * 1.5) + 's');
+      puff.style.setProperty('--wx',  (18 + Math.random() * 25) + 'px');  // wind drift
+      puff.style.setProperty('--ry',  -(55 + Math.random() * 45) + 'px'); // rise
+      puff.style.animationDelay = (i * 0.3) + 's';
+      scene.appendChild(puff);
+      setTimeout(() => puff.remove(), 4500);
+    }
+  }
+
+  emitSmoke();
+  GS.smokeIntervals[key] = setInterval(emitSmoke, 900);
+}
+
+/**
+ * Stop persistent smoke for a piece (when repaired or destroyed).
+ * @param {number} teamIdx
+ * @param {string} pieceId
+ */
+function stopPersistentSmoke(teamIdx, pieceId) {
+  const key = `${teamIdx}-${pieceId}`;
+  if (GS.smokeIntervals[key]) {
+    clearInterval(GS.smokeIntervals[key]);
+    delete GS.smokeIntervals[key];
+  }
+}
+
+/**
+ * Visually destroy a castle piece — collapse animation then show rubble remnant.
+ * @param {number} teamIdx
+ * @param {string} pieceId
+ */
+function destroyPiece(teamIdx, pieceId) {
+  const el = document.getElementById(`piece-${teamIdx}-${pieceId}`);
+  const svg = document.getElementById(`castle-svg-${teamIdx}`);
+  const piece = GS.castles[teamIdx].pieces.find(p => p.id === pieceId);
+  if (!el || !svg || !piece) return;
+
+  const rot = (Math.random() - 0.5) * 28;
+  el.style.setProperty('--rot', rot + 'deg');
+  el.style.animation = 'pieceCollapse 0.9s ease forwards';
+
+  // Spawn several smoke puffs during collapse
+  stopPersistentSmoke(teamIdx, pieceId); // stop interval first
+  for (let i = 0; i < 6; i++) {
+    setTimeout(() => {
+      const wrap = document.getElementById(`castle-wrap-${teamIdx}`);
+      const scene = document.getElementById('battle-scene');
+      if (!wrap || !scene) return;
+      const wrapRect  = wrap.getBoundingClientRect();
+      const sceneRect = scene.getBoundingClientRect();
+      const scaleX = wrapRect.width / 320;
+      const scaleY = wrapRect.height / 240;
+      const puff = document.createElement('div');
+      puff.className = 'smoke-particle';
+      const ox = piece.svgX + piece.svgW * Math.random();
+      const oy = piece.svgY + piece.svgH * Math.random();
+      const px = wrapRect.left - sceneRect.left + ox * scaleX;
+      const py = wrapRect.top  - sceneRect.top  + oy * scaleY;
+      puff.style.left = px + 'px'; puff.style.top = py + 'px';
+      const sz = 16 + Math.random() * 18;
+      puff.style.setProperty('--sz', sz + 'px');
+      puff.style.setProperty('--dur', '3s');
+      puff.style.setProperty('--wx', (10 + Math.random() * 30) + 'px');
+      puff.style.setProperty('--ry', -(60 + Math.random() * 50) + 'px');
+      scene.appendChild(puff);
+      setTimeout(() => puff.remove(), 3500);
+    }, i * 120);
+  }
+
+  setTimeout(() => {
+    // Hide the piece element
+    if (el) el.style.display = 'none';
+    // Draw rubble in its place (inline function from buildCastleSVG scope won't be available, so redraw)
+    if (svg && piece) {
+      const rubble = document.createElementNS(SVG_NS, 'g');
+      rubble.id = `rubble-piece-${teamIdx}-${pieceId}`;
+      const GROUND = 215;
+      const rx = piece.svgX, rw = piece.svgW;
+      const colors = ['#7a7060','#6a6050','#8a8070','#5a5040','#9a9080'];
+      // Dust base
+      const dust = document.createElementNS(SVG_NS, 'ellipse');
+      dust.setAttribute('cx', rx + rw/2); dust.setAttribute('cy', GROUND + 4);
+      dust.setAttribute('rx', rw*0.6); dust.setAttribute('ry', 9);
+      dust.setAttribute('fill', 'rgba(90,80,55,0.35)');
+      rubble.appendChild(dust);
+      // Scattered blocks
+      const blocks = [
+        {ox:0.07,oy:-7, bw:13,bh:7, rot:-18},
+        {ox:0.25,oy:-4, bw:17,bh:6, rot:10},
+        {ox:0.48,oy:-9, bw:11,bh:8, rot:-6},
+        {ox:0.65,oy:-3, bw:15,bh:5, rot:22},
+        {ox:0.82,oy:-5, bw:9, bh:6, rot:-12},
+        {ox:0.18,oy:-14,bw:7, bh:5, rot:32},
+        {ox:0.58,oy:-13,bw:9, bh:4, rot:-24},
+      ];
+      blocks.forEach((b,i) => {
+        const bx = rx + b.ox * rw, by = GROUND + b.oy;
+        const rect = document.createElementNS(SVG_NS, 'rect');
+        rect.setAttribute('x', bx-b.bw/2); rect.setAttribute('y', by-b.bh/2);
+        rect.setAttribute('width', b.bw); rect.setAttribute('height', b.bh);
+        rect.setAttribute('fill', colors[i%colors.length]);
+        rect.setAttribute('stroke','rgba(0,0,0,0.4)'); rect.setAttribute('stroke-width','0.7');
+        rect.setAttribute('transform', `rotate(${b.rot} ${bx} ${by})`);
+        rect.setAttribute('rx','1'); rubble.appendChild(rect);
+      });
+      // Stump
+      if (rw > 25) {
+        const stumpH = 8 + Math.random()*12;
+        const st = document.createElementNS(SVG_NS, 'rect');
+        st.setAttribute('x', rx+rw*0.28); st.setAttribute('y', GROUND-stumpH);
+        st.setAttribute('width', rw*0.24); st.setAttribute('height', stumpH);
+        st.setAttribute('fill', '#7a7060');
+        st.setAttribute('stroke','#4a4030'); st.setAttribute('stroke-width','1');
+        rubble.appendChild(st);
+        // Jagged top edge
+        const sx = rx+rw*0.28, sw = rw*0.24, sy = GROUND-stumpH;
+        const jag = document.createElementNS(SVG_NS, 'polygon');
+        jag.setAttribute('points', `${sx},${sy} ${sx+sw*0.2},${sy-4} ${sx+sw*0.4},${sy-2} ${sx+sw*0.65},${sy-7} ${sx+sw*0.85},${sy-3} ${sx+sw},${sy}`);
+        jag.setAttribute('fill','#6a6050');
+        rubble.appendChild(jag);
+      }
+      svg.appendChild(rubble);
+    }
+  }, 900);
+}
+
+/**
+ * Perform repair action: spend gold, restore most-damaged piece.
+ * Stops smoke, removes cracks, rebuilds castle visual.
+ */
+function performRepair() {
+  const teamIdx = GS.currentTeam;
+  const castle  = GS.castles[teamIdx];
+
+  if (castle.gold < CONFIG.REPAIR_COST) return;
+  if (!hasDamagedPieces(teamIdx)) return;
+
+  castle.gold -= CONFIG.REPAIR_COST;
+
+  // Find most damaged piece
+  const damaged = castle.pieces.filter(p => p.hp > 0 && p.hp < p.maxHp);
+  damaged.sort((a, b) => a.hp - b.hp);
+  const target = damaged[0];
+
+  target.hp = Math.min(target.maxHp, target.hp + CONFIG.HIT_DAMAGE);
+
+  // Stop smoke for this piece
+  stopPersistentSmoke(teamIdx, target.id);
+
+  // Rebuild castle SVG to reflect repaired state (removes cracks, restores appearance)
+  buildCastleSVG(teamIdx);
+  // Animate repair glow
+  const el = document.getElementById(`piece-${teamIdx}-${target.id}`);
+  if (el) {
+    el.style.animation = 'repairing 0.6s ease 3';
+    setTimeout(() => { if (el) el.style.animation = ''; }, 2000);
+  }
+
+  AUDIO.play('repair');
+  updateCastleInfo(teamIdx);
+
+  showToast(`Castle repaired! +${CONFIG.HIT_DAMAGE} HP`, 2000);
+  closePopupAndAdvance();
+}
+
+/**
+ * Perform upgrade action: spend gold, increase castle level.
+ */
+function performUpgrade() {
+  const teamIdx = GS.currentTeam;
+  const castle  = GS.castles[teamIdx];
+
+  if (castle.gold < CONFIG.UPGRADE_COST) return;
+  if (castle.level >= CONFIG.MAX_CASTLE_LEVEL) return;
+
+  castle.gold -= CONFIG.UPGRADE_COST;
+  castle.level++;
+
+  AUDIO.play('upgrade');
+  showToast(`Castle upgraded to Level ${castle.level}!`, 2000);
+
+  // Rebuild castle SVG with new pieces
+  buildCastleSVG(teamIdx, true);
+  updateCastleInfo(teamIdx);
+
+  closePopupAndAdvance();
+}
+
+/**
+ * Check if a team has won (destroyed all enemy castle pieces).
+ * @param {number} attackTeam
+ * @returns {boolean}
+ */
+function checkVictory(attackTeam) {
+  const enemyTeam   = 1 - attackTeam;
+  const enemyCastle = GS.castles[enemyTeam];
+  const allDestroyed = enemyCastle.pieces.every(p => p.hp <= 0);
+  return allDestroyed;
+}
+
+// ── SECTION 11: TURN ADVANCE ────────────────────────────────────────────────────
+
+/** Close popup and advance to next player's turn. */
+function closePopupAndAdvance() {
+  closePopup();
+  setTimeout(() => advanceTurn(), 300);
+}
+
+/** Close the action popup. */
+function closePopup() {
+  const overlay = document.getElementById('popup-overlay');
+  if (overlay) overlay.classList.remove('show');
+}
+
+/**
+ * Advance to the next player's turn.
+ * Alternates between teams; within each team follows alphabetical order.
+ */
+function advanceTurn() {
+  const team = GS.teams[GS.currentTeam];
+
+  // Advance player index within current team
+  if (team.players.length > 0) {
+    team.currentIdx = (team.currentIdx + 1) % team.players.length;
+  }
+
+  // Switch to other team
+  const nextTeam = 1 - GS.currentTeam;
+
+  // Increment round when we complete a full cycle (both teams played)
+  if (nextTeam === 0 && GS.currentTeam === 1) {
+    GS.round++;
+  }
+
+  startTurn(nextTeam);
+}
+
+// ── SECTION 12: VICTORY SCREEN ─────────────────────────────────────────────────
+
+/**
+ * Show the victory screen for the winning team.
+ * @param {number} winTeam - index of winning team
+ */
+function showVictoryScreen(winTeam) {
+  stopTimer();
+  AUDIO.play('victory');
+
+  const team = GS.teams[winTeam];
+
+  const titleEl  = document.getElementById('victory-title');
+  const bannerEl = document.getElementById('victory-banner');
+  const nameEl   = document.getElementById('victory-team-name');
+  const tbody    = document.getElementById('score-tbody');
+
+  if (titleEl) titleEl.textContent = '🏆 Victory! 🏆';
+  if (bannerEl) bannerEl.style.background = `radial-gradient(circle, ${team.color}dd, ${team.color}88)`;
+  if (nameEl)  nameEl.textContent = team.name;
+
+  // Build score table: all players from both teams
+  if (tbody) {
+    tbody.innerHTML = '';
+    const allPlayers = [];
+    GS.teams.forEach((t, ti) => {
+      t.players.forEach(p => {
+        allPlayers.push({ name: p, team: t, teamIdx: ti, correct: t.score[p] || 0 });
+      });
+    });
+    allPlayers.sort((a, b) => b.correct - a.correct);
+    allPlayers.forEach((p, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="score-rank">${i+1}</td>
+        <td class="score-player">${p.name}</td>
+        <td><span class="score-team-badge" style="background:${p.team.color}"></span>${p.team.name}</td>
+        <td class="score-correct">${p.correct}</td>
+      `;
+      if (p.teamIdx === winTeam) tr.style.background = `rgba(${hexToRgb(p.team.color)}, 0.1)`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  showScreen('victory');
+
+  // Fireworks
+  setTimeout(() => spawnFireworks(team.color), 500);
+  setTimeout(() => spawnFireworks(team.color), 1200);
+  setTimeout(() => spawnFireworks('#f0c040'), 1800);
+}
+
+/**
+ * Spawn fireworks celebration effect.
+ * @param {string} color - primary firework color
+ */
+function spawnFireworks(color) {
+  const container = document.getElementById('fireworks-container');
+  if (!container) return;
+
+  for (let i = 0; i < 20; i++) {
+    const fw = document.createElement('div');
+    fw.className = 'firework';
+    const startX = 20 + Math.random() * 80;
+    const startY = 20 + Math.random() * 60;
+    const angle  = Math.random() * Math.PI * 2;
+    const dist   = 80 + Math.random() * 120;
+    fw.style.left = startX + '%';
+    fw.style.top  = startY + '%';
+    fw.style.background = Math.random() > 0.5 ? color : '#f0c040';
+    fw.style.setProperty('--tx', `${Math.cos(angle)*dist}px`);
+    fw.style.setProperty('--ty', `${Math.sin(angle)*dist}px`);
+    fw.style.animationDelay = `${Math.random() * 0.5}s`;
+    fw.style.animationDuration = `${1 + Math.random()}s`;
+    container.appendChild(fw);
+    setTimeout(() => fw.remove(), 2500);
+  }
+}
+
+// ── SECTION 13: SETUP SCREEN FUNCTIONS ────────────────────────────────────────
+
+/** Currently dragged player info */
+let dragState = { playerName: null, fromTeam: null };
+
+/**
+ * Add a single player to a team.
+ * @param {number} teamIdx - 0 or 1
+ * @param {string} name - player name
+ */
+function addPlayer(teamIdx, name) {
+  name = name.trim();
+  if (!name) return;
+
+  // Check for duplicates across both teams
+  const allPlayers = [...GS.teams[0].players, ...GS.teams[1].players];
+  if (allPlayers.includes(name)) {
+    showToast(`"${name}" is already in a team!`, 2000);
+    return;
+  }
+
+  GS.teams[teamIdx].players.push(name);
+  GS.teams[teamIdx].players.sort();
+  GS.teams[teamIdx].score[name] = 0;
+  renderPlayerList(teamIdx);
+  updateTeamCount();
+}
+
+/**
+ * Handle the add player button or Enter key.
+ * @param {number} teamIdx
+ */
+function addPlayerFromInput(teamIdx) {
+  const input = document.getElementById(`player-input-${teamIdx}`);
+  if (!input) return;
+  const value = input.value.trim();
+  if (!value) return;
+
+  // Split by commas or newlines
+  const names = value.split(/[,\n]+/).map(n => n.trim()).filter(n => n.length > 0);
+  names.forEach(n => addPlayer(teamIdx, n));
+  input.value = '';
+  AUDIO.play('click');
+}
+
+/**
+ * Handle multi-paste detection: if input contains comma or newline, auto-add.
+ * @param {number} teamIdx
+ * @param {HTMLInputElement} inputEl
+ */
+function handleMultiPaste(teamIdx, inputEl) {
+  const val = inputEl.value;
+  if (val.includes(',') || val.includes('\n')) {
+    const names = val.split(/[,\n]+/).map(n => n.trim()).filter(n => n.length > 0);
+    if (names.length > 1) {
+      names.forEach(n => addPlayer(teamIdx, n));
+      inputEl.value = '';
+    }
+  }
+}
+
+/**
+ * Remove a player from a team.
+ * @param {number} teamIdx
+ * @param {string} name
+ */
+function removePlayer(teamIdx, name) {
+  const idx = GS.teams[teamIdx].players.indexOf(name);
+  if (idx !== -1) {
+    GS.teams[teamIdx].players.splice(idx, 1);
+    delete GS.teams[teamIdx].score[name];
+    renderPlayerList(teamIdx);
+    updateTeamCount();
+    AUDIO.play('click');
+  }
+}
+
+/**
+ * Re-render the player list for a team.
+ * @param {number} teamIdx
+ */
+function renderPlayerList(teamIdx) {
+  const list = document.getElementById(`players-list-${teamIdx}`);
+  if (!list) return;
+  list.innerHTML = '';
+
+  if (GS.teams[teamIdx].players.length === 0) {
+    list.innerHTML = '<div style="color:var(--stone-dark);font-size:12px;text-align:center;padding:8px;font-style:italic">No players yet</div>';
+    return;
+  }
+
+  GS.teams[teamIdx].players.forEach(name => {
+    const chip = document.createElement('div');
+    chip.className = 'player-chip';
+    chip.draggable = true;
+    chip.dataset.player = name;
+    chip.dataset.team   = teamIdx;
+
+    chip.innerHTML = `<span>${name}</span><span class="chip-remove" onclick="removePlayer(${teamIdx}, '${name.replace(/'/g,"\\'")}')">×</span>`;
+
+    chip.addEventListener('dragstart', e => {
+      dragState.playerName = name;
+      dragState.fromTeam   = teamIdx;
+      chip.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    chip.addEventListener('dragend', () => chip.classList.remove('dragging'));
+
+    list.appendChild(chip);
+  });
+}
+
+/** Handle drag over a team drop zone. */
+function handleDragOver(e, teamIdx) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const list = document.getElementById(`players-list-${teamIdx}`);
+  if (list) list.classList.add('drag-over');
+}
+
+/** Handle drag leave. */
+function handleDragLeave(teamIdx) {
+  const list = document.getElementById(`players-list-${teamIdx}`);
+  if (list) list.classList.remove('drag-over');
+}
+
+/** Handle drop: move player between teams. */
+function handleDrop(e, toTeam) {
+  e.preventDefault();
+  const list = document.getElementById(`players-list-${toTeam}`);
+  if (list) list.classList.remove('drag-over');
+
+  if (dragState.playerName && dragState.fromTeam !== toTeam) {
+    const name = dragState.playerName;
+    const from = dragState.fromTeam;
+    removePlayer(from, name);
+    addPlayer(toTeam, name);
+    AUDIO.play('click');
+  }
+  dragState = { playerName: null, fromTeam: null };
+}
+
+/** Update player count badges. */
+function updateTeamCount() {
+  [0, 1].forEach(i => {
+    const badge = document.getElementById(`team-count-${i}`);
+    if (badge) badge.textContent = `(${GS.teams[i].players.length})`;
+
+    // Also update team name from input
+    const nameInput = document.getElementById(`team-name-${i}`);
+    if (nameInput) GS.teams[i].name = nameInput.value || `Team ${i+1}`;
+  });
+}
+
+// ── Color picker ──────────────────────────────────────────────────────
+
+let colorPickerTarget = null;
+
+/**
+ * Open the color picker popup for a team.
+ * @param {number} teamIdx
+ * @param {HTMLElement} anchor
+ */
+function openColorPicker(teamIdx, anchor) {
+  colorPickerTarget = teamIdx;
+  AUDIO.play('click');
+
+  const popup = document.getElementById('color-picker-popup');
+  if (!popup) return;
+
+  popup.innerHTML = '';
+  TEAM_COLORS.forEach(color => {
+    const opt = document.createElement('div');
+    opt.className = 'color-option';
+    opt.style.background = color;
+    if (color === GS.teams[teamIdx].color) opt.classList.add('selected');
+    opt.onclick = () => {
+      GS.teams[teamIdx].color = color;
+      document.getElementById(`team-dot-${teamIdx}`).style.background = color;
+      popup.classList.add('hidden');
+      AUDIO.play('click');
+    };
+    popup.appendChild(opt);
+  });
+
+  const rect = anchor.getBoundingClientRect();
+  popup.style.top  = (anchor.offsetTop + anchor.offsetHeight + 4) + 'px';
+  popup.style.left = anchor.offsetLeft + 'px';
+  popup.classList.remove('hidden');
+}
+
+// Close color picker on outside click
+document.addEventListener('click', e => {
+  const popup = document.getElementById('color-picker-popup');
+  if (popup && !popup.classList.contains('hidden')) {
+    if (!popup.contains(e.target) && !e.target.classList.contains('team-color-dot')) {
+      popup.classList.add('hidden');
+    }
+  }
+});
+
+// ── Import / Export ──────────────────────────────────────────────────
+
+/**
+ * Export team as JSON string (downloads a file or shows alert).
+ * @param {number} teamIdx
+ */
+function exportTeam(teamIdx) {
+  const data = {
+    name: GS.teams[teamIdx].name,
+    color: GS.teams[teamIdx].color,
+    players: [...GS.teams[teamIdx].players],
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = `${GS.teams[teamIdx].name.replace(/\s+/g,'_')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  AUDIO.play('click');
+}
+
+/**
+ * Import team from a JSON file.
+ * @param {number} teamIdx
+ */
+function importTeam(teamIdx) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,.txt';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.name)    {
+          GS.teams[teamIdx].name = data.name;
+          const inp = document.getElementById(`team-name-${teamIdx}`);
+          if (inp) inp.value = data.name;
+        }
+        if (data.color)   {
+          GS.teams[teamIdx].color = data.color;
+          const dot = document.getElementById(`team-dot-${teamIdx}`);
+          if (dot) dot.style.background = data.color;
+        }
+        if (data.players) {
+          GS.teams[teamIdx].players = [];
+          data.players.forEach(p => addPlayer(teamIdx, p));
+        }
+        showToast('Team imported!', 2000);
+        AUDIO.play('click');
+      } catch(err) {
+        showToast('Import failed. Invalid file.', 2000);
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+/**
+ * Clear all players from a team.
+ * @param {number} teamIdx
+ */
+function clearTeam(teamIdx) {
+  GS.teams[teamIdx].players = [];
+  GS.teams[teamIdx].score   = {};
+  renderPlayerList(teamIdx);
+  updateTeamCount();
+  AUDIO.play('click');
+}
+
+// ── Phrase management ────────────────────────────────────────────────
+
+/** Render theme chips in setup screen. */
+function renderThemeChips() {
+  const container = document.getElementById('theme-chips');
+  const select    = document.getElementById('new-phrase-theme');
+  if (!container) return;
+
+  container.innerHTML = '';
+  const themes = Object.keys(PHRASE_DATA).concat(['custom']);
+
+  themes.forEach(theme => {
+    const chip = document.createElement('div');
+    chip.className = 'theme-chip' + (GS.activeThemes.includes(theme) ? ' active' : '');
+    chip.textContent = theme;
+    chip.onclick = () => {
+      const idx = GS.activeThemes.indexOf(theme);
+      if (idx !== -1) {
+        if (GS.activeThemes.length > 1) GS.activeThemes.splice(idx, 1);
+      } else {
+        GS.activeThemes.push(theme);
+      }
+      renderThemeChips();
+      AUDIO.play('click');
+    };
+    container.appendChild(chip);
+
+    if (select) {
+      const opt = document.createElement('option');
+      opt.value = theme;
+      opt.textContent = theme;
+      select.appendChild(opt);
+    }
+  });
+}
+
+/** Add a custom phrase from the input field. */
+function addCustomPhrase() {
+  const input    = document.getElementById('new-phrase-input');
+  const themeEl  = document.getElementById('new-phrase-theme');
+  if (!input) return;
+
+  const raw   = input.value.trim();
+  const theme = themeEl ? themeEl.value : 'custom';
+
+  if (!raw) { showToast('Please enter a phrase!', 2000); return; }
+  if (!raw.includes('[[') || !raw.includes(']]')) {
+    showToast('Wrap the answer word in [[double brackets]]!', 2500);
+    return;
+  }
+
+  GS.customPhrases.push({ raw, theme });
+  // Also add to PHRASE_DATA for persistence
+  if (!PHRASE_DATA[theme]) PHRASE_DATA[theme] = [];
+  PHRASE_DATA[theme].push(raw);
+
+  input.value = '';
+  renderPhraseListPreview();
+  showToast('Phrase added!', 1500);
+  AUDIO.play('click');
+}
+
+/** Toggle phrase list preview. */
+function togglePhraseList() {
+  const list = document.getElementById('phrase-list-preview');
+  const btn  = document.getElementById('show-phrases-btn');
+  if (!list) return;
+  const hidden = list.classList.toggle('hidden');
+  if (btn) btn.textContent = hidden ? '▼ View Phrases' : '▲ Hide Phrases';
+  if (!hidden) renderPhraseListPreview();
+  AUDIO.play('click');
+}
+
+/** Render all available phrases in preview list. */
+function renderPhraseListPreview() {
+  const list = document.getElementById('phrase-list-preview');
+  if (!list) return;
+  list.innerHTML = '';
+
+  Object.entries(PHRASE_DATA).forEach(([theme, phrases]) => {
+    phrases.forEach((raw, idx) => {
+      const item = document.createElement('div');
+      item.className = 'phrase-item';
+      const display = raw.replace(/\[\[(.+?)\]\]/g, '<strong style="color:var(--gold)">[$1]</strong>');
+      item.innerHTML = `
+        <span class="phrase-text">${display}</span>
+        <span class="phrase-theme-badge">${theme}</span>
+        <span class="phrase-del" onclick="removePhrase('${theme}', ${idx})">×</span>
+      `;
+      list.appendChild(item);
+    });
+  });
+}
+
+/**
+ * Remove a phrase from PHRASE_DATA.
+ * @param {string} theme
+ * @param {number} idx
+ */
+function removePhrase(theme, idx) {
+  if (PHRASE_DATA[theme]) {
+    PHRASE_DATA[theme].splice(idx, 1);
+    renderPhraseListPreview();
+    AUDIO.play('click');
+  }
+}
+
+// ── SECTION 14: GAME START & NAVIGATION ────────────────────────────────────────
+
+/** Start the game from the setup screen. */
+function startGame() {
+  AUDIO.resume();
+  AUDIO.init();
+
+  // Validate: need at least 1 player per team
+  if (GS.teams[0].players.length === 0 && GS.teams[1].players.length === 0) {
+    showToast('Add at least one player to each team!', 3000);
+    return;
+  }
+  if (GS.teams[0].players.length === 0) {
+    showToast('Add players to Team 1!', 2500);
+    return;
+  }
+  if (GS.teams[1].players.length === 0) {
+    showToast('Add players to Team 2!', 2500);
+    return;
+  }
+  if (GS.activeThemes.length === 0) {
+    showToast('Select at least one phrase theme!', 2500);
+    return;
+  }
+
+  AUDIO.play('click');
+
+  // Read config values
+  const timerInput   = document.getElementById('config-timer');
+  const phrasesInput = document.getElementById('config-phrases');
+  GS.timerMax      = parseInt(timerInput?.value || 20);
+  GS.phrasesPerTurn= parseInt(phrasesInput?.value || 3);
+
+  // Reset game state
+  GS.round  = 1;
+  GS.castles[0] = { level: 1, gold: 0, pieces: [] };
+  GS.castles[1] = { level: 1, gold: 0, pieces: [] };
+  GS.teams[0].currentIdx = 0;
+  GS.teams[1].currentIdx = 0;
+  GS.teams.forEach(t => { t.score = {}; t.players.forEach(p => t.score[p] = 0); });
+
+  // Sort players alphabetically
+  GS.teams.forEach(t => t.players.sort());
+
+  // Build phrase pool
+  buildPhrasePool();
+  if (GS.phrasePool.length < GS.phrasesPerTurn) {
+    showToast('Not enough phrases! Add more or select more themes.', 3000);
+    return;
+  }
+
+  // Initialize team UI colors
+  [0,1].forEach(i => {
+    const dot = document.getElementById(`team-dot-${i}`);
+    if (dot) dot.style.background = GS.teams[i].color;
+  });
+
+  // Go to game screen
+  showScreen('game');
+
+  // Build scene
+  setTimeout(() => {
+    createClouds();
+    buildCastleSVG(0);
+    buildCastleSVG(1);
+    buildCatapultSVG(0);
+    buildCatapultSVG(1);
+    updateCastleInfo(0);
+    updateCastleInfo(1);
+
+    // Randomize who goes first
+    const firstTeam = Math.random() < 0.5 ? 0 : 1;
+    showToast(`${GS.teams[firstTeam].name} goes first!`, 2500);
+
+    setTimeout(() => startTurn(firstTeam), 1000);
+    AUDIO.startMusic();
+  }, 300);
+}
+
+/** Return to setup screen and reset game. */
+function goToSetup() {
+  stopTimer();
+  AUDIO.stopMusic();
+  closePopup();
+
+  // Stop all persistent smoke
+  Object.keys(GS.smokeIntervals).forEach(key => clearInterval(GS.smokeIntervals[key]));
+  GS.smokeIntervals = {};
+
+  // Reset castles (preserving team data)
+  GS.castles[0] = { level: 1, gold: 0, pieces: [] };
+  GS.castles[1] = { level: 1, gold: 0, pieces: [] };
+
+  showScreen('setup');
+}
+
+/** Toggle game pause. */
+function pauseGame() {
+  GS.paused = !GS.paused;
+  const btn = document.getElementById('pause-btn');
+  if (btn) btn.textContent = GS.paused ? '▶ Resume' : '⏸ Pause';
+  showToast(GS.paused ? 'Game Paused' : 'Game Resumed', 1500);
+  AUDIO.play('click');
+}
+
+/**
+ * Show a specific screen by name.
+ * @param {string} name - 'setup' | 'game' | 'victory'
+ */
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const screen = document.getElementById(`screen-${name}`);
+  if (screen) screen.classList.add('active');
+}
+
+// ── SECTION 15: CLOUDS ─────────────────────────────────────────────────────────
+
+/** Create animated background clouds. */
+function createClouds() {
+  const sky = document.getElementById('sky-bg');
+  if (!sky) return;
+  // Remove existing clouds
+  sky.querySelectorAll('.cloud').forEach(c => c.remove());
+
+  const cloudCount = 5;
+  for (let i = 0; i < cloudCount; i++) {
+    const cloud = document.createElement('div');
+    cloud.className = 'cloud';
+    const w = 60 + Math.random() * 100;
+    const h = 20 + Math.random() * 25;
+    const top = 5 + Math.random() * 40;
+    const duration = 30 + Math.random() * 40;
+    const delay    = -Math.random() * duration;
+
+    cloud.style.width    = w + 'px';
+    cloud.style.height   = h + 'px';
+    cloud.style.top      = top + '%';
+    cloud.style.opacity  = (0.5 + Math.random() * 0.4).toString();
+    cloud.style.animationDuration = duration + 's';
+    cloud.style.animationDelay   = delay + 's';
+
+    sky.appendChild(cloud);
+  }
+}
+
+// ── SECTION 16: TOAST NOTIFICATIONS ───────────────────────────────────────────
+
+/**
+ * Show a brief notification toast.
+ * @param {string} message
+ * @param {number} duration - ms to show
+ */
+function showToast(message, duration=2500) {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  container.appendChild(toast);
+
+  setTimeout(() => toast.remove(), duration + 400);
+}
+
+// ── SECTION 17: UTILITY FUNCTIONS ─────────────────────────────────────────────
+
+/**
+ * Convert hex color to RGB string for rgba() use.
+ * @param {string} hex - e.g. '#e74c3c'
+ * @returns {string} - e.g. '231,76,60'
+ */
+function hexToRgb(hex) {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!result) return '128,128,128';
+  return `${parseInt(result[1],16)},${parseInt(result[2],16)},${parseInt(result[3],16)}`;
+}
+
+// ── SECTION 18: INITIALIZATION ────────────────────────────────────────────────
+
+/** Initialize everything when the page loads. */
+function init() {
+  // Set initial team colors
+  [0, 1].forEach(i => {
+    const dot = document.getElementById(`team-dot-${i}`);
+    if (dot) dot.style.background = GS.teams[i].color;
+  });
+
+  // Initialize Audio on first user interaction
+  document.addEventListener('click', () => AUDIO.init(), { once: true });
+
+  // Render initial UI
+  renderThemeChips();
+  renderPlayerList(0);
+  renderPlayerList(1);
+  updateTeamCount();
+
+  // Show setup screen
+  showScreen('setup');
+
+  // ── CHEAT CODE: Type 139446 during game to grant 1000 gold ──────────
+  // Useful for testing. Silently listens for key sequence at any time.
+  let cheatBuffer = '';
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('screen-game').classList.contains('active')) {
+      cheatBuffer = ''; return;
+    }
+    // Only accumulate digits
+    if (e.key >= '0' && e.key <= '9') {
+      cheatBuffer += e.key;
+      if (cheatBuffer.length > 6) cheatBuffer = cheatBuffer.slice(-6);
+      if (cheatBuffer === '139446') {
+        cheatBuffer = '';
+        GS.castles[GS.currentTeam].gold += 1000;
+        updateCastleInfo(GS.currentTeam);
+        showToast('🎮 CHEAT! +1000 Gold activated!', 3000);
+        AUDIO.play('gold');
+      }
+    } else {
+      cheatBuffer = '';
+    }
+  });
+
+  console.log('Castle Duel initialized! 🏰⚔️');
+}
+
+// Run on load
+window.addEventListener('load', init);
+
+// Handle window resize: rebuild castles and catapults
+window.addEventListener('resize', () => {
+  if (document.getElementById('screen-game').classList.contains('active')) {
+    buildCastleSVG(0);
+    buildCastleSVG(1);
+    buildCatapultSVG(0);
+    buildCatapultSVG(1);
+  }
+});
+</script>
+</body>
+</html>
