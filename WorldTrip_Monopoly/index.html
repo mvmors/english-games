@@ -451,16 +451,16 @@ body {
   background: rgba(0,0,0,.78);
   text-align: center;
   font-family: var(--font-body);
-  font-size: .58rem;
+  font-size: .72rem;
   font-weight: 700;
-  padding: 1px 2px;
+  padding: 2px 3px;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   color: #fff;
   flex-shrink: 0;
-  letter-spacing: -.2px;
+  letter-spacing: -.1px;
 }
 .cell.blue-cell .cell-label { color: #b0d4ff; }
 .cell.red-cell  .cell-label { color: #ffb0b0; }
@@ -559,40 +559,46 @@ body {
 
 /* ── SIDE PANEL ── */
 .side-panel {
-  width: 230px;
+  width: 320px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 6px 5px;
+  padding: 8px 7px;
   overflow-y: auto;
 }
 
 .score-card {
   background: var(--card-bg);
-  border-radius: 11px;
-  border: 1.5px solid rgba(255,255,255,.1);
-  padding: 11px;
+  border-radius: 14px;
+  border: 2px solid rgba(255,255,255,.1);
+  padding: 14px;
   transition: border-color .3s;
 }
-.score-card.active-team { border-color: var(--accent1); box-shadow: 0 0 12px rgba(245,197,24,.2); }
-.score-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
-.score-logo { font-size: 1.5rem; }
-.score-team-name { font-family: var(--font-main); font-size: .9rem; font-weight: 800; flex: 1; }
-.score-points { font-family: var(--font-title); font-size: 1.2rem; color: var(--accent1); }
-.score-members { display: flex; flex-direction: column; gap: 3px; }
+.score-card.active-team { border-color: var(--accent1); box-shadow: 0 0 16px rgba(245,197,24,.25); }
+.score-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.score-logo { font-size: 2.4rem; }
+.score-team-name { font-family: var(--font-main); font-size: 1.4rem; font-weight: 800; flex: 1; }
+.score-points { font-family: var(--font-title); font-size: 1.9rem; color: var(--accent1); }
+.score-members { display: flex; flex-direction: column; gap: 5px; }
 .score-member {
   display: flex; align-items: center; justify-content: space-between;
-  font-family: var(--font-body); font-size: .78rem;
-  padding: 3px 7px; border-radius: 7px;
+  font-family: var(--font-body); font-size: 1.1rem;
+  padding: 5px 10px; border-radius: 9px;
   background: rgba(255,255,255,.04);
 }
 .score-member.active-member { background: rgba(245,197,24,.12); color: var(--accent1); font-weight: 700; }
-.member-stamps { display: flex; gap: 2px; flex-wrap: wrap; }
+.member-stamps { display: flex; gap: 3px; flex-wrap: wrap; }
 .stamp {
-  font-size: .52rem; background: var(--accent3); color: #001a0e;
-  border-radius: 3px; padding: 1px 3px; font-weight: 700;
+  font-size: .8rem; background: var(--accent3); color: #001a0e;
+  border-radius: 4px; padding: 2px 5px; font-weight: 700;
   animation: stampIn .3s ease;
+}
+.member-briefcase {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: var(--accent1); color: #1a1000;
+  border-radius: 4px; padding: 1px 5px;
+  font-size: .8rem; font-weight: 800;
 }
 @keyframes stampIn {
   from { transform: scale(0) rotate(-20deg); opacity:0; }
@@ -785,7 +791,7 @@ body {
   font-family: var(--font-body);
   font-size: 1rem;
   cursor: pointer;
-  transition: all .2s;
+  transition: all .2s, background .3s;
   min-height: 44px;
   display: flex; align-items: center;
   text-align: center;
@@ -793,8 +799,9 @@ body {
   line-height: 1.3;
 }
 .connect-item:hover { background: rgba(255,255,255,.15); border-color: var(--accent1); }
-.connect-item.selected { border-color: var(--accent1); background: rgba(245,197,24,.15); }
-.connect-item.connected { opacity: .6; pointer-events: none; }
+.connect-item.selected { border-color: var(--accent1); background: rgba(245,197,24,.18); box-shadow: 0 0 12px rgba(245,197,24,.4); }
+/* connected: background tinted with the connection color (set inline via JS) */
+.connect-item.connected { opacity: .9; pointer-events: none; }
 .connect-canvas-wrap { position: relative; }
 
 /* Challenge B: Wrong word */
@@ -890,6 +897,78 @@ body {
   overflow: visible;
   z-index: 10;
 }
+
+
+/* ── CHALLENGE TIMER ── */
+.challenge-timer {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+  margin: 8px 0 16px;
+}
+.timer-bar-wrap {
+  flex: 1; height: 10px;
+  background: rgba(255,255,255,.12);
+  border-radius: 5px; overflow: hidden;
+}
+.timer-bar {
+  height: 100%; border-radius: 5px;
+  background: var(--accent3);
+  transition: width .1s linear, background .3s;
+}
+.timer-bar.warning { background: var(--accent1); }
+.timer-bar.danger  { background: var(--accent2); }
+.timer-countdown {
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  min-width: 2.5rem;
+  text-align: center;
+  color: var(--accent1);
+}
+.timer-countdown.danger { color: var(--accent2); }
+
+/* ── ANSWER ICON OVERLAY ── */
+.answer-icon-overlay {
+  position: fixed; inset: 0;
+  z-index: 9998;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  animation: answerIconPop 1s ease forwards;
+}
+.answer-icon-overlay .icon-bubble {
+  font-size: 8rem;
+  filter: drop-shadow(0 0 40px rgba(0,0,0,.8));
+  animation: iconBounce .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes answerIconPop {
+  0%  { opacity:0; }
+  15% { opacity:1; }
+  80% { opacity:1; }
+  100%{ opacity:0; }
+}
+@keyframes iconBounce {
+  from { transform: scale(0) rotate(-20deg); }
+  to   { transform: scale(1) rotate(0deg); }
+}
+
+/* ── BRIEFCASE ── */
+.briefcase-transfer-overlay {
+  position: fixed; inset: 0;
+  z-index: 9997;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.7);
+  pointer-events: none;
+}
+.briefcase-transfer-box {
+  background: linear-gradient(145deg, #1b2e6a, #0d1b3e);
+  border: 2px solid var(--accent1);
+  border-radius: 24px;
+  padding: 32px 48px;
+  text-align: center;
+  font-family: var(--font-title);
+  animation: modalIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+.briefcase-icon { font-size: 5rem; }
+.briefcase-arrow { font-size: 3rem; color: var(--accent1); margin: 8px 0; }
 
 /* ── FLASH OVERLAY ── */
 #flash-overlay {
@@ -1332,6 +1411,15 @@ img.dest-banner[src=""] { display: none; }
 
 /** Versão do formato de arquivo salvo */
 const SAVE_VERSION = '1.0';
+
+/** CONFIG: mostrar emojis nas casas do tabuleiro (false = ocultar) */
+const SHOW_CELL_EMOJIS = true;
+
+/** CONFIG: timer de desafio em segundos */
+const CHALLENGE_TIMER_SECONDS = 10;
+
+/** CONFIG: número de malas premiadas para segunda tela de vitória */
+const BRIEFCASES_ENABLED = true;
 
 /** Número total de casas no tabuleiro */
 const TOTAL_CELLS = 40;
@@ -2307,22 +2395,24 @@ function renderBoard() {
     if (cell.type === 'destination' && dest) {
       if (idx === 0) {
         // START cell
+        const startEmoji = SHOW_CELL_EMOJIS ? '🏠' : '';
         inner.innerHTML = `
-          <div class="cell-emoji-fallback" style="font-size:1.2rem;">🏠</div>
+          <div class="cell-emoji-fallback" style="font-size:1.2rem;">${startEmoji}</div>
           <div class="cell-label" style="color:var(--accent1);">START</div>
         `;
       } else {
+        const fallbackDisplay = SHOW_CELL_EMOJIS ? 'none' : 'none';
         inner.innerHTML = `
           <img src="${IMAGE_BASE}${dest.image}" alt="${dest.name}"
                onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-          <div class="cell-emoji-fallback" style="display:none;">${dest.emoji}</div>
+          <div class="cell-emoji-fallback" style="display:${SHOW_CELL_EMOJIS ? 'none' : 'none'};">${SHOW_CELL_EMOJIS ? dest.emoji : ''}</div>
           <div class="cell-label">${dest.name}</div>
         `;
       }
     } else if (cell.type === 'blue') {
       inner.innerHTML = `
         <div class="cell-special-icon">
-          <div class="big-face">😊</div>
+          <div class="big-face">${SHOW_CELL_EMOJIS ? '😊' : ''}</div>
           <div class="small-lbl" style="color:#7ac8ff;">Sorte</div>
         </div>
         <div class="cell-label">Carta Azul</div>
@@ -2330,7 +2420,7 @@ function renderBoard() {
     } else if (cell.type === 'red') {
       inner.innerHTML = `
         <div class="cell-special-icon">
-          <div class="big-face">😢</div>
+          <div class="big-face">${SHOW_CELL_EMOJIS ? '😢' : ''}</div>
           <div class="small-lbl" style="color:#ff9090;">Azar</div>
         </div>
         <div class="cell-label">Carta Vermelha</div>
@@ -2353,19 +2443,23 @@ function sizeBoardContainer() {
   if (!wrapper || !container) return;
 
   const wRect = wrapper.getBoundingClientRect();
-  const avW = wRect.width  - 16;
-  const avH = wRect.height - 16;
+  // FIX 10: Use 96% of available space, biased toward height to avoid cutoff
+  const avW = wRect.width  - 12;
+  const avH = wRect.height - 12;
   const size = Math.max(300, Math.min(avW, avH));
 
   container.style.width  = size + 'px';
   container.style.height = size + 'px';
 
-  // Posiciona o centro (área do dado)
+  // Center the container explicitly
+  container.style.margin = 'auto';
+
+  // Position dice center area inside the inner square
   const cellSize = getCellSize(size, TOTAL_CELLS);
   const center = document.getElementById('board-center-area');
   if (center) {
-    const inner = size - 2 * cellSize;
-    const offset = cellSize;
+    const inner = size - 2 * cellSize - 4;
+    const offset = cellSize + 2;
     center.style.left   = offset + 'px';
     center.style.top    = offset + 'px';
     center.style.width  = inner + 'px';
@@ -2381,9 +2475,9 @@ function sizeBoardContainer() {
 function getCellSize(boardSize, N) {
   const perSide = Math.floor(N / 4); // 10
   const gap = 2; // px entre células
-  // Cada lado tem (perSide + 1) células (inclui o canto)
   const slots = perSide + 1; // 11 slots por lado
-  return Math.floor((boardSize - gap * (slots)) / (slots + 1));
+  // FIX 10: scale cells to fill board edge tightly (160% equivalent)
+  return Math.floor((boardSize - gap * slots) / slots);
 }
 
 /**
@@ -2503,6 +2597,7 @@ function initGameState() {
       name: m,
       stamps: [],
       blockedRounds: 0,
+      briefcases: 0,
     })),
     points: 0,
   }));
@@ -2657,7 +2752,12 @@ function movePawn(steps) {
       return;
     }
 
+    const prevCell = pawn.cellIdx;
     pawn.cellIdx = (pawn.cellIdx + 1) % TOTAL_CELLS;
+    // FIX 8: Award briefcase when passing/landing START
+    if (pawn.cellIdx === 0 && prevCell !== 0) {
+      awardBriefcase(pawn.teamIdx);
+    }
     playSfx('move');
     renderPawns();
     stepsLeft--;
@@ -2742,6 +2842,9 @@ function nextTurn() {
 
   updateUI();
   diceBtn.disabled = false;
+  // FIX 3: Clear dice result on new turn
+  const resultEl = document.getElementById('dice-result-display');
+  if (resultEl) resultEl.textContent = '🎲';
 
   const team = gameState.teams[newTIdx];
   const member = team.members[newMIdx];
@@ -2753,6 +2856,8 @@ function nextTurn() {
 // ─────────────────────────────────────────────
 
 /**
+ * openBlueCard – abre o painel de carta azul com animação
+ */
 function openBlueCard() {
   const modal = document.getElementById('challenge-modal');
   modal.innerHTML = `
@@ -2804,11 +2909,22 @@ function renderBlueCardChoices() {
   const row = document.getElementById('blue-cards-row');
   const cards = row.querySelectorAll('.choice-card');
 
+  // Check if any player (other than current) has a briefcase
+  const tIdx = gameState.currentTeamIdx;
+  const mIdx = gameState.currentMemberIdx[tIdx];
+  const anyoneHasBriefcase = gameState.teams.some((t, ti) =>
+    t.members.some((m, mi) => {
+      if (ti === tIdx && mi === mIdx) return false;
+      return (m.briefcases || 0) > 0;
+    })
+  );
+
   const roll = Math.random();
   let result;
-  if      (roll < 0.40) result = 'a';
-  else if (roll < 0.70) result = 'b';
-  else if (roll < 0.90) result = 'c';
+  if (anyoneHasBriefcase && roll < 0.05) result = 'e'; // 5% steal briefcase
+  else if (roll < 0.38) result = 'a';
+  else if (roll < 0.66) result = 'b';
+  else if (roll < 0.85) result = 'c';
   else                  result = 'd';
 
   cards.forEach((card) => {
@@ -2876,11 +2992,15 @@ function applyBlueCard(result) {
         <button class="btn btn-blue btn-md" onclick="activateChooseDestinationMode()">Escolher Destino</button>
       </div>
     `;
+  } else if (result === 'e') {
+    // Roubar mala premiada de outro jogador
+    stealBriefcase(modal, team, member);
   }
 }
 
 /** closeBlueRedModal – fecha o painel de carta azul/vermelha */
 function closeBlueRedModal() {
+  clearChallengeTimer();
   document.getElementById('challenge-overlay').classList.add('inactive');
   if (!gameState.extraTurn) {
     nextTurn();
@@ -2982,11 +3102,18 @@ function renderRedCardChoices() {
   const row = document.getElementById('red-cards-row');
   const cards = row.querySelectorAll('.choice-card');
 
+  // Red 'e': lose briefcase – only if current player has at least one
+  const tIdx = gameState.currentTeamIdx;
+  const mIdx = gameState.currentMemberIdx[tIdx];
+  const member = gameState.teams[tIdx].members[mIdx];
+  const hasBriefcase = (member.briefcases || 0) > 0;
+
   const roll = Math.random();
   let result;
-  if      (roll < 0.40) result = 'a';
-  else if (roll < 0.70) result = 'b';
-  else if (roll < 0.90) result = 'c';
+  if (hasBriefcase && roll < 0.25) result = 'e'; // 25% lose briefcase if has one
+  else if (roll < 0.40) result = 'a';
+  else if (roll < 0.68) result = 'b';
+  else if (roll < 0.87) result = 'c';
   else                  result = 'd';
 
   cards.forEach((card) => {
@@ -3075,11 +3202,14 @@ function applyRedCard(result) {
     `;
   }
 
-  playSfx('wrong');
-  updateUI();
+  if (result !== 'e') {
+    playSfx('wrong');
+    updateUI();
+  }
 }
 
 function closeRedModal() {
+  clearChallengeTimer();
   document.getElementById('challenge-overlay').classList.add('inactive');
   nextTurn();
 }
@@ -3152,13 +3282,15 @@ function renderDestinationCardChoices(dest) {
   const types = ['a','b','c'];
   const shuffledTypes = shuffle([...types]);
 
+  const typeIcons = { a: '🔗', b: '🔤', c: '📝' };
+  const typeLabels = { a: 'Conectar', b: 'Palavra', c: 'Completar' };
   cards.forEach((card, i) => {
     const type = shuffledTypes[i];
-    const labels = ['Conectar','Palavra','Completar'];
     card.onclick = () => {
       card.classList.remove('card-back');
       card.classList.add('selected');
-      card.innerHTML = `<div class="card-face" style="font-size:2rem;">${['🔗','🔤','📝'][i]}</div><div class="card-face-label">${labels[i]}</div>`;
+      // FIX 7: icon matches the type drawn, not position
+      card.innerHTML = `<div class="card-face" style="font-size:2rem;">${typeIcons[type]}</div><div class="card-face-label">${typeLabels[type]}</div>`;
       setTimeout(() => startChallenge(dest, type, challData), 600);
     };
   });
@@ -3222,9 +3354,10 @@ function renderChallengeA(dest, challData, member, team) {
   const modal = document.getElementById('challenge-modal');
   modal.innerHTML = `
     <div class="modal-title">🔗 Conecte as Frases!</div>
-    <div class="modal-subtitle" style="margin-bottom:20px;">
+    <div class="modal-subtitle" style="margin-bottom:8px;">
       Conecte cada início com o fim correto — ${member.name} (${team.logo} ${team.name})
     </div>
+    ${getTimerHtml()}
     <div class="challenge-area">
       <div class="connect-grid">
         <div class="connect-col" id="connect-left">
@@ -3251,6 +3384,7 @@ function renderChallengeA(dest, challData, member, team) {
       <button class="btn btn-gold btn-lg" onclick="confirmChallengeA('${dest.id}')">✅ Confirmar</button>
     </div>
   `;
+  startChallengeTimer(() => { clearChallengeTimer(); evaluateChallenge(false, dest.id); });
 }
 
 function selectConnectLeft(idx) {
@@ -3277,8 +3411,10 @@ function selectConnectRight(idx) {
   // Marca como conectados
   const lEl = document.getElementById(`cl-${connectState.selectedLeft}`);
   const rEl = document.getElementById(`cr-${idx}`);
-  if (lEl) { lEl.classList.add('connected'); lEl.classList.remove('selected'); lEl.style.borderColor = connectState.colors[colorIdx]; }
-  if (rEl) { rEl.classList.add('connected'); rEl.style.borderColor = connectState.colors[colorIdx]; }
+  const cc = connectState.colors[colorIdx];
+  const bg = cc + '33'; // 20% alpha tint
+  if (lEl) { lEl.classList.add('connected'); lEl.classList.remove('selected'); lEl.style.borderColor = cc; lEl.style.background = bg; lEl.style.boxShadow = `0 0 10px ${cc}66`; }
+  if (rEl) { rEl.classList.add('connected'); rEl.style.borderColor = cc; rEl.style.background = bg; rEl.style.boxShadow = `0 0 10px ${cc}66`; }
 
   connectState.selectedLeft  = null;
   connectState.selectedRight = null;
@@ -3293,6 +3429,8 @@ function resetConnections() {
   document.querySelectorAll('.connect-item').forEach(el => {
     el.classList.remove('connected', 'selected');
     el.style.borderColor = '';
+    el.style.background = '';
+    el.style.boxShadow = '';
   });
   drawConnectLines();
 }
@@ -3334,6 +3472,7 @@ function confirmChallengeA(destId) {
     return;
   }
 
+  clearChallengeTimer();
   let correct = true;
   connectState.connections.forEach(conn => {
     const expectedRight = connectState.pairs[conn.leftIdx].right;
@@ -3341,7 +3480,8 @@ function confirmChallengeA(destId) {
     if (expectedRight !== givenRight) correct = false;
   });
 
-  evaluateChallenge(correct, destId);
+  showAnswerIcon(correct);
+  setTimeout(() => evaluateChallenge(correct, destId), 1100);
 }
 
 // ── CHALLENGE B: Qual palavra está errada? ──
@@ -3386,9 +3526,10 @@ function renderChallengeB(dest, challData, member, team, round) {
     <div class="modal-title">🔍 Qual Palavra Está Errada?</div>
     <div class="modal-subtitle">${member.name} (${team.logo} ${team.name})</div>
     <div class="progress-dots">${dotsHtml}</div>
-    <p style="text-align:center;font-family:var(--font-main);font-size:1rem;opacity:.7;margin-bottom:8px;">
+    <p style="text-align:center;font-family:var(--font-main);font-size:1rem;opacity:.7;margin-bottom:4px;">
       Rodada ${round + 1} de ${rounds.length}
     </p>
+    ${getTimerHtml()}
     <div class="challenge-area">
       <p style="text-align:center;font-family:var(--font-body);font-size:1.1rem;margin-bottom:16px;">
         Qual das opções abaixo está <strong style="color:var(--accent2)">ERRADA</strong>?
@@ -3403,6 +3544,9 @@ function renderChallengeB(dest, challData, member, team, round) {
       <button class="btn btn-gold btn-lg" onclick="confirmChallengeB('${dest.id}')">✅ Confirmar</button>
     </div>
   `;
+  if (round === 0) {
+    startChallengeTimer(() => { clearChallengeTimer(); evaluateChallenge(false, dest.id); });
+  }
 }
 
 function selectWordB(idx) {
@@ -3420,10 +3564,12 @@ function confirmChallengeB(destId) {
   }
 
   const chosen = challengeBState.shuffled[challengeBState.selected];
-  const correct = (chosen !== challengeBState.correct); // "errada" = não é a correta
+  // FIX 2: 'correct' in data means the MISSPELLED word. Player wins if they pick that word.
+  const correct = (chosen === challengeBState.correct);
 
+  clearChallengeTimer();
+  showAnswerIcon(correct);
   if (correct) {
-    // Acertou esta rodada → próxima
     flashOverlay(true);
     playSfx('correct');
     const nextRound = challengeBState.round + 1;
@@ -3437,10 +3583,9 @@ function confirmChallengeB(destId) {
         challengeBState.team,
         nextRound
       );
-    }, 800);
+    }, 1100);
   } else {
-    // Errou → falhou no desafio
-    evaluateChallenge(false, destId);
+    setTimeout(() => evaluateChallenge(false, destId), 1100);
   }
 }
 
@@ -3483,9 +3628,10 @@ function renderChallengeC(dest, challData, member, team, round) {
     <div class="modal-title">📝 Complete a Frase!</div>
     <div class="modal-subtitle">${member.name} (${team.logo} ${team.name})</div>
     <div class="progress-dots">${dotsHtml}</div>
-    <p style="text-align:center;font-family:var(--font-main);font-size:1rem;opacity:.7;margin-bottom:8px;">
+    <p style="text-align:center;font-family:var(--font-main);font-size:1rem;opacity:.7;margin-bottom:4px;">
       Rodada ${round + 1} de ${rounds.length}
     </p>
+    ${getTimerHtml()}
     <div class="challenge-area">
       <div class="sentence-display">${display}</div>
       <div class="fill-options" id="fill-options">
@@ -3498,6 +3644,9 @@ function renderChallengeC(dest, challData, member, team, round) {
       <button class="btn btn-gold btn-lg" onclick="confirmChallengeC('${dest.id}')">✅ Confirmar</button>
     </div>
   `;
+  if (round === 0) {
+    startChallengeTimer(() => { clearChallengeTimer(); evaluateChallenge(false, dest.id); });
+  }
 }
 
 function selectFillOption(idx, word) {
@@ -3520,6 +3669,8 @@ function confirmChallengeC(destId) {
 
   const correct = challengeCState.selected === challengeCState.answer;
 
+  clearChallengeTimer();
+  showAnswerIcon(correct);
   if (correct) {
     flashOverlay(true);
     playSfx('correct');
@@ -3532,9 +3683,9 @@ function confirmChallengeC(destId) {
         challengeCState.team,
         nextRound
       );
-    }, 800);
+    }, 1100);
   } else {
-    evaluateChallenge(false, destId);
+    setTimeout(() => evaluateChallenge(false, destId), 1100);
   }
 }
 
@@ -3544,6 +3695,7 @@ function confirmChallengeC(destId) {
  * @param {string}  destId  – id do destino
  */
 function evaluateChallenge(success, destId) {
+  clearChallengeTimer();
   const modal  = document.getElementById('challenge-modal');
   const tIdx   = gameState.currentTeamIdx;
   const mIdx   = gameState.currentMemberIdx[tIdx];
@@ -3598,6 +3750,7 @@ function evaluateChallenge(success, destId) {
 
 /** closeChallengeModal – fecha o modal e avança o turno */
 function closeChallengeModal(showPassport) {
+  clearChallengeTimer();
   document.getElementById('challenge-overlay').classList.add('inactive');
   if (showPassport) showPassportModal();
   if (!gameState.gameOver) nextTurn();
@@ -3653,7 +3806,7 @@ function renderSidePanel() {
             const isActiveMember = isActive && mi === gameState.currentMemberIdx[ti];
             return `
               <div class="score-member ${isActiveMember ? 'active-member' : ''}">
-                <span>${isActiveMember ? '▶ ' : ''}${m.name}${m.blockedRounds > 0 ? ' 🚫' : ''}</span>
+                <span>${isActiveMember ? '▶ ' : ''}${m.name}${m.blockedRounds > 0 ? ' 🚫' : ''}${(m.briefcases||0) > 0 ? ` <span class="member-briefcase">🧳${m.briefcases}</span>` : ''}</span>
                 <div class="member-stamps">
                   ${m.stamps.map(s => `<span class="stamp" title="${s}">✈</span>`).join('')}
                 </div>
@@ -3849,6 +4002,194 @@ function showPassportModal() {
   document.getElementById('passport-overlay').classList.remove('inactive');
 }
 
+
+// ─────────────────────────────────────────────
+// TIMER DE DESAFIO
+// ─────────────────────────────────────────────
+let challengeTimerInterval = null;
+
+/** startChallengeTimer – inicia contagem regressiva no modal de desafio */
+function startChallengeTimer(onTimeout) {
+  clearChallengeTimer();
+  let remaining = CHALLENGE_TIMER_SECONDS;
+
+  const timerEl = document.getElementById('challenge-timer-countdown');
+  const barEl   = document.getElementById('challenge-timer-bar');
+  if (!timerEl || !barEl) return;
+
+  timerEl.textContent = remaining;
+  barEl.style.width = '100%';
+  barEl.className = 'timer-bar';
+
+  challengeTimerInterval = setInterval(() => {
+    remaining--;
+    if (timerEl) timerEl.textContent = remaining;
+    const pct = (remaining / CHALLENGE_TIMER_SECONDS) * 100;
+    if (barEl) {
+      barEl.style.width = pct + '%';
+      if (pct <= 30) { barEl.className = 'timer-bar danger'; timerEl.className = 'timer-countdown danger'; }
+      else if (pct <= 60) { barEl.className = 'timer-bar warning'; timerEl.className = 'timer-countdown'; }
+    }
+    if (remaining <= 0) {
+      clearChallengeTimer();
+      showAnswerIcon(false);
+      setTimeout(() => onTimeout(), 1100);
+    }
+  }, 1000);
+}
+
+function clearChallengeTimer() {
+  if (challengeTimerInterval) {
+    clearInterval(challengeTimerInterval);
+    challengeTimerInterval = null;
+  }
+}
+
+function getTimerHtml() {
+  return `<div class="challenge-timer">
+    <div class="timer-countdown" id="challenge-timer-countdown">${CHALLENGE_TIMER_SECONDS}</div>
+    <div class="timer-bar-wrap"><div class="timer-bar" id="challenge-timer-bar" style="width:100%"></div></div>
+  </div>`;
+}
+
+/** showAnswerIcon – mostra ícone ✅/❌ sobre a tela por 1s */
+function showAnswerIcon(success) {
+  const existing = document.querySelector('.answer-icon-overlay');
+  if (existing) existing.remove();
+  const overlay = document.createElement('div');
+  overlay.className = 'answer-icon-overlay';
+  overlay.innerHTML = `<div class="icon-bubble">${success ? '✅' : '❌'}</div>`;
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 1100);
+}
+
+// ─────────────────────────────────────────────
+// MECÂNICA DE MALA PREMIADA (FIX 8)
+// ─────────────────────────────────────────────
+
+/** awardBriefcase – dá mala premiada ao jogador ativo ao completar volta */
+function awardBriefcase(teamIdx) {
+  if (!BRIEFCASES_ENABLED) return;
+  const team   = gameState.teams[teamIdx];
+  const mIdx   = gameState.currentMemberIdx[teamIdx];
+  const member = team.members[mIdx];
+  member.briefcases = (member.briefcases || 0) + 1;
+
+  // Popup visual
+  const popup = document.createElement('div');
+  popup.className = 'stamp-award-popup';
+  popup.style.background = 'linear-gradient(135deg,#a87800,#f5c518)';
+  popup.style.color = '#1a1000';
+  popup.innerHTML = `<div class="stamp-award-text">🧳 Mala Premiada! ${member.name}</div>`;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 2200);
+  updateUI();
+}
+
+/** stealBriefcase – carta azul: pega mala de outro jogador aleatório */
+function stealBriefcase(modal, team, member) {
+  // Find eligible donors (other players with briefcases)
+  const tIdx = gameState.currentTeamIdx;
+  const mIdx = gameState.currentMemberIdx[tIdx];
+  const donors = [];
+  gameState.teams.forEach((t, ti) => {
+    t.members.forEach((m, mi) => {
+      if (ti === tIdx && mi === mIdx) return;
+      if ((m.briefcases || 0) > 0) donors.push({ t, m });
+    });
+  });
+
+  if (donors.length === 0) {
+    // Fallback to roll-again
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent4)">🎲 Jogue Novamente!</div>
+      <div class="special-options">
+        <div class="special-option blue-opt"><span class="opt-icon">🎲</span> ${member.name} pode lançar o dado novamente!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-blue btn-lg" onclick="closeBlueRedModal(); setTimeout(()=>{ rollDice(); }, 500)">Lançar!</button>
+      </div>
+    `;
+    return;
+  }
+
+  const donor = donors[Math.floor(Math.random() * donors.length)];
+  donor.m.briefcases = (donor.m.briefcases || 0) - 1;
+  member.briefcases = (member.briefcases || 0) + 1;
+
+  showBriefcaseTransfer(donor.m.name, member.name, 'steal');
+
+  playSfx('stamp');
+  updateUI();
+  setTimeout(() => {
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent4)">🧳 Mala Roubada!</div>
+      <div class="special-options">
+        <div class="special-option blue-opt"><span class="opt-icon">🧳</span> ${member.name} pegou a mala de ${donor.m.name}!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-blue btn-lg" onclick="closeBlueRedModal()">Incrível! 🎉</button>
+      </div>
+    `;
+  }, 3200);
+}
+
+/** giveBriefcaseToRandom – carta vermelha: dá mala para jogador aleatório */
+function giveBriefcaseToRandom(modal, team, member, tIdx, mIdx) {
+  if ((member.briefcases || 0) === 0) {
+    applyRedCard('a'); return; // fallback
+  }
+
+  // Find eligible receivers (anyone else)
+  const receivers = [];
+  gameState.teams.forEach((t, ti) => {
+    t.members.forEach((m, mi) => {
+      if (ti === tIdx && mi === mIdx) return;
+      receivers.push({ t, m });
+    });
+  });
+
+  if (receivers.length === 0) { nextTurn(); return; }
+
+  const recv = receivers[Math.floor(Math.random() * receivers.length)];
+  member.briefcases = (member.briefcases || 0) - 1;
+  recv.m.briefcases = (recv.m.briefcases || 0) + 1;
+
+  showBriefcaseTransfer(member.name, recv.m.name, 'lose');
+
+  playSfx('wrong');
+  updateUI();
+  setTimeout(() => {
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent2)">🧳 Mala Perdida!</div>
+      <div class="special-options">
+        <div class="special-option red-opt"><span class="opt-icon">😭</span> ${member.name} perdeu uma mala para ${recv.m.name}!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-red btn-lg" onclick="closeRedModal()">Que azar...</button>
+      </div>
+    `;
+  }, 3200);
+}
+
+/** showBriefcaseTransfer – animação de transferência de mala */
+function showBriefcaseTransfer(fromName, toName, type) {
+  const overlay = document.createElement('div');
+  overlay.className = 'briefcase-transfer-overlay';
+  const color = type === 'steal' ? 'var(--accent4)' : 'var(--accent2)';
+  overlay.innerHTML = `
+    <div class="briefcase-transfer-box">
+      <div class="briefcase-icon">🧳</div>
+      <div class="briefcase-arrow">⬇</div>
+      <div style="font-size:1.2rem;color:var(--accent2);margin-bottom:8px;">${fromName}</div>
+      <div style="font-size:2rem;color:var(--accent1);">➜</div>
+      <div style="font-size:1.2rem;color:var(--accent3);margin-top:8px;">${toName}</div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 3000);
+}
+
 // ─────────────────────────────────────────────
 // 14. VITÓRIA
 // ─────────────────────────────────────────────
@@ -3874,7 +4215,6 @@ function checkVictory() {
 function showVictoryScreen(winner) {
   showScreen('victory');
 
-  // Vencedor
   document.getElementById('victory-winner-card').innerHTML = `
     <div class="victory-logo">${winner.logo}</div>
     <div class="victory-team-name">${winner.name}</div>
@@ -3883,12 +4223,11 @@ function showVictoryScreen(winner) {
     </p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;">
       ${winner.members.flatMap(m => m.stamps).map(s =>
-        `<span class="stamp" style="font-size:.85rem;">✈ ${s}</span>`
+        '<span class="stamp" style="font-size:.85rem;">✈ ' + s + '</span>'
       ).join('')}
     </div>
   `;
 
-  // Pódio
   const sorted = [...gameState.teams].sort((a, b) => b.points - a.points);
   const medals = ['🥇','🥈','🥉'];
   document.getElementById('podium-row').innerHTML = sorted.map((team, rank) => `
@@ -3897,11 +4236,72 @@ function showVictoryScreen(winner) {
       <div style="font-size:2rem;">${team.logo}</div>
       <div class="podium-name">${team.name}</div>
       <div class="podium-pts">⭐ ${team.points}</div>
-      ${team.members.map(m => `
-        <div style="font-size:.8rem;opacity:.7;margin-top:4px;">${m.name}: ${m.stamps.length} ✈</div>
-      `).join('')}
+      ${team.members.map(m =>
+        '<div style="font-size:.8rem;opacity:.7;margin-top:4px;">' + m.name + ': ' + m.stamps.length + ' ✈' +
+        ((m.briefcases||0) > 0 ? ' 🧳' + m.briefcases : '') + '</div>'
+      ).join('')}
     </div>
   `).join('');
+
+  // Inject "Continue to Briefcase Podium" button if any briefcases exist
+  if (BRIEFCASES_ENABLED) {
+    const anyBriefcases = gameState.teams.some(t => t.members.some(m => (m.briefcases||0) > 0));
+    if (anyBriefcases) {
+      const victoryBtns = document.querySelector('.victory-actions');
+      if (victoryBtns) {
+        const btnExisting = victoryBtns.querySelector('.btn-briefcase-podium');
+        if (!btnExisting) {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-gold btn-lg btn-briefcase-podium';
+          btn.textContent = '🧳 Ver Pódio de Malas';
+          btn.style.marginTop = '12px';
+          btn.onclick = showBriefcasePodium;
+          victoryBtns.appendChild(btn);
+        }
+      }
+    }
+  }
+}
+
+/** showBriefcasePodium – mostra pódio especial de malas premiadas */
+function showBriefcasePodium() {
+  // Build all players sorted by briefcases
+  const allPlayers = [];
+  gameState.teams.forEach(team => {
+    team.members.forEach(m => {
+      allPlayers.push({ name: m.name, teamName: team.name, logo: team.logo, briefcases: m.briefcases || 0 });
+    });
+  });
+  allPlayers.sort((a, b) => b.briefcases - a.briefcases);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'briefcase-podium-overlay';
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:560px;">
+      <h2 class="modal-title" style="color:var(--accent1);margin-bottom:4px;">🧳 Pódio de Malas Premiadas</h2>
+      <p style="text-align:center;opacity:.6;font-size:.9rem;margin-bottom:20px;">Quem viajou melhor?</p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        ${allPlayers.map((p, i) => {
+          const medals = ['🥇','🥈','🥉'];
+          const medal = p.briefcases > 0 ? (medals[i] || '🏅') : '';
+          return `<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.06);border-radius:12px;border:1.5px solid ${p.briefcases > 0 ? 'var(--accent1)' : 'rgba(255,255,255,.1)'};">
+            <span style="font-size:1.8rem;">${medal || '  '}</span>
+            <span style="font-size:1.4rem;">${p.logo}</span>
+            <div style="flex:1;">
+              <div style="font-family:var(--font-main);font-weight:700;font-size:1rem;">${p.name}</div>
+              <div style="font-size:.8rem;opacity:.6;">${p.teamName}</div>
+            </div>
+            <div style="font-family:var(--font-title);font-size:1.8rem;color:var(--accent1);">${p.briefcases > 0 ? '🧳 ' + p.briefcases : '—'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="text-align:center;margin-top:24px;">
+        <button class="btn btn-gold btn-lg" onclick="document.getElementById('briefcase-podium-overlay').remove()">Fechar</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
 }
 
 // ─────────────────────────────────────────────

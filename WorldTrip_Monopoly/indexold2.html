@@ -1,0 +1,4406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Trip</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   WORLD TRIP – CSS GLOBAL
+   Paleta: Azul profundo, dourado, branco, vermelho, verde
+   Estilo: Colorido, alegre, educativo – ideal para projetor
+   ============================================================ */
+
+:root {
+  --bg-dark:    #0d1b3e;
+  --bg-mid:     #162454;
+  --accent1:    #f5c518; /* dourado */
+  --accent2:    #e84040; /* vermelho */
+  --accent3:    #3ecf8e; /* verde */
+  --accent4:    #4a9eff; /* azul claro */
+  --white:      #ffffff;
+  --card-bg:    rgba(255,255,255,0.07);
+  --shadow:     0 8px 32px rgba(0,0,0,0.5);
+  --border-r:   18px;
+  --font-main:  'Baloo 2', cursive;
+  --font-title: 'Fredoka One', cursive;
+  --font-body:  'Nunito', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-dark);
+  color: var(--white);
+  overflow: hidden;
+  width: 100vw; height: 100vh;
+  user-select: none;
+}
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,.05); }
+::-webkit-scrollbar-thumb { background: var(--accent1); border-radius: 4px; }
+
+/* ── UTILITY ── */
+.hidden { display: none !important; }
+.flex-center { display:flex; align-items:center; justify-content:center; }
+.flex-col { flex-direction:column; }
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .4s ease;
+}
+.screen.inactive { opacity:0; pointer-events:none; }
+
+/* ══════════════════════════════════════════════
+   SCREEN: SETUP / MENU
+══════════════════════════════════════════════ */
+#screen-setup {
+  background:
+    radial-gradient(ellipse at 20% 20%, #1a3a8f55 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, #8b000055 0%, transparent 60%),
+    var(--bg-dark);
+  flex-direction: column;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.setup-title {
+  font-family: var(--font-title);
+  font-size: clamp(3rem, 7vw, 6rem);
+  background: linear-gradient(135deg, var(--accent1) 0%, #ff9800 50%, var(--accent1) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 4px 16px rgba(245,197,24,.5));
+  letter-spacing: 2px;
+  animation: titlePulse 3s ease-in-out infinite;
+}
+@keyframes titlePulse {
+  0%,100% { filter: drop-shadow(0 4px 16px rgba(245,197,24,.5)); }
+  50%      { filter: drop-shadow(0 4px 32px rgba(245,197,24,.9)); }
+}
+
+.setup-subtitle {
+  font-family: var(--font-main);
+  font-size: 1.4rem;
+  color: var(--accent4);
+  margin-top: -8px;
+  margin-bottom: 28px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  opacity: .85;
+}
+
+.setup-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  max-width: 1300px;
+}
+
+.team-setup-card {
+  background: var(--card-bg);
+  border: 2px solid rgba(255,255,255,.1);
+  border-radius: var(--border-r);
+  padding: 24px;
+  backdrop-filter: blur(10px);
+  transition: border-color .3s;
+}
+.team-setup-card:hover { border-color: rgba(255,255,255,.25); }
+
+.team-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+}
+
+.team-logo-btn {
+  font-size: 2.8rem;
+  background: rgba(255,255,255,.08);
+  border: 2px dashed rgba(255,255,255,.25);
+  border-radius: 12px;
+  width: 64px; height: 64px;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.team-logo-btn:hover { background: rgba(255,255,255,.15); transform: scale(1.08); }
+
+.team-name-input {
+  flex: 1;
+  background: rgba(255,255,255,.08);
+  border: 2px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: var(--font-main);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--white);
+  outline: none;
+  transition: border-color .2s;
+}
+.team-name-input:focus { border-color: var(--accent1); }
+
+.team-count {
+  font-family: var(--font-main);
+  font-size: 1rem;
+  color: var(--accent1);
+  background: rgba(245,197,24,.12);
+  border-radius: 20px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+.members-area {
+  min-height: 120px;
+  background: rgba(0,0,0,.2);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 2px dashed rgba(255,255,255,.1);
+  transition: border-color .2s, background .2s;
+}
+.members-area.drag-over {
+  border-color: var(--accent1);
+  background: rgba(245,197,24,.08);
+}
+
+.member-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 24px;
+  padding: 6px 14px 6px 10px;
+  margin: 4px;
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: grab;
+  transition: all .2s;
+  animation: chipIn .25s ease;
+}
+@keyframes chipIn {
+  from { opacity:0; transform: scale(.7); }
+  to   { opacity:1; transform: scale(1); }
+}
+.member-chip:hover { background: rgba(255,255,255,.22); transform: translateY(-2px); }
+.member-chip:active { cursor: grabbing; }
+.member-chip .remove-btn {
+  background: rgba(232,64,64,.3);
+  border: none; border-radius: 50%;
+  width: 20px; height: 20px;
+  color: #ff8080;
+  cursor: pointer;
+  font-size: .75rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+  flex-shrink: 0;
+}
+.member-chip .remove-btn:hover { background: rgba(232,64,64,.7); color: white; }
+
+.add-member-area {
+  display: flex; gap: 8px; margin-top: 8px;
+}
+.add-member-input {
+  flex: 1;
+  background: rgba(255,255,255,.07);
+  border: 1.5px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: var(--font-body);
+  font-size: .95rem;
+  color: var(--white);
+  outline: none;
+  transition: border-color .2s;
+}
+.add-member-input:focus { border-color: var(--accent3); }
+.add-member-input::placeholder { color: rgba(255,255,255,.35); }
+
+.btn {
+  font-family: var(--font-main);
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all .2s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.15); }
+.btn:active { transform: translateY(0) scale(.97); }
+
+.btn-sm { padding: 8px 16px; font-size: .9rem; }
+.btn-md { padding: 12px 24px; font-size: 1.1rem; }
+.btn-lg { padding: 16px 36px; font-size: 1.3rem; }
+.btn-xl { padding: 20px 48px; font-size: 1.5rem; border-radius: 16px; }
+
+.btn-gold    { background: linear-gradient(135deg, var(--accent1), #e8a800); color: #1a1000; }
+.btn-red     { background: linear-gradient(135deg, #ff5555, #cc2222); color: white; }
+.btn-green   { background: linear-gradient(135deg, var(--accent3), #1fa36a); color: #001a0e; }
+.btn-blue    { background: linear-gradient(135deg, var(--accent4), #1a6fd8); color: white; }
+.btn-ghost   { background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.18); color: var(--white); }
+.btn-ghost:hover { background: rgba(255,255,255,.16); }
+
+.setup-actions {
+  display: flex; gap: 16px; align-items: center;
+  flex-wrap: wrap; justify-content: center;
+  margin-top: 24px;
+}
+
+/* Import/Export row */
+.io-row {
+  display: flex; gap: 10px; margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+/* ── EMOJI PICKER ── */
+.emoji-picker-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(4px);
+  z-index: 9000;
+  display: flex; align-items: center; justify-content: center;
+}
+.emoji-picker-box {
+  background: var(--bg-mid);
+  border: 2px solid rgba(255,255,255,.15);
+  border-radius: 20px;
+  padding: 28px;
+  max-width: 420px; width: 90%;
+  animation: popIn .3s ease;
+}
+@keyframes popIn {
+  from { opacity:0; transform: scale(.8); }
+  to   { opacity:1; transform: scale(1); }
+}
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: 16px;
+}
+.emoji-opt {
+  font-size: 1.8rem;
+  background: rgba(255,255,255,.06);
+  border: none;
+  border-radius: 10px;
+  padding: 6px;
+  cursor: pointer;
+  transition: all .15s;
+  text-align: center;
+}
+.emoji-opt:hover { background: rgba(255,255,255,.2); transform: scale(1.2); }
+
+/* ══════════════════════════════════════════════
+   SCREEN: GAME
+══════════════════════════════════════════════ */
+#screen-game {
+  flex-direction: column;
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 10% 10%, #0d2f7055 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 90%, #2a0a0a44 0%, transparent 55%),
+    var(--bg-dark);
+}
+
+/* ── GAME LAYOUT ── */
+.game-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%; height: 100%;
+  overflow: hidden;
+}
+
+.game-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 5px 14px;
+  background: rgba(0,0,0,.35);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  flex-shrink: 0;
+  gap: 10px;
+  height: 50px;
+  min-height: 50px;
+}
+
+.topbar-title {
+  font-family: var(--font-title);
+  font-size: 1.4rem;
+  color: var(--accent1);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.current-turn-badge {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.08);
+  border-radius: 30px;
+  padding: 5px 16px;
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.turn-team-logo { font-size: 1.4rem; }
+.turn-info { display: flex; flex-direction: column; line-height: 1.15; }
+.turn-label { font-size: .7rem; opacity: .6; text-transform: uppercase; letter-spacing: 1px; }
+.turn-name  { font-size: .95rem; color: var(--accent1); }
+
+/* ── GAME BODY ── */
+.game-body {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── BOARD WRAPPER ── */
+#board-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ── BOARD CONTAINER ── */
+#board-container {
+  position: relative;
+  flex-shrink: 0;
+  /* width & height set by JS based on available space */
+}
+
+.board-cells-grid {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+
+/* ── CELL ── */
+.cell {
+  position: absolute;
+  border-radius: 7px;
+  border: 2px solid rgba(255,255,255,.25);
+  cursor: default;
+  transition: transform .18s ease, box-shadow .18s ease;
+  z-index: 1;
+  overflow: visible;
+}
+/* Zoom on hover – show content 150% larger */
+.cell:hover {
+  transform: scale(1.5) !important;
+  z-index: 999 !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.85) !important;
+  overflow: hidden;
+}
+.cell.destination { background: #1a3a6a; border-color: rgba(120,170,255,.5); }
+.cell.blue-cell    { background: #162a7a; border-color: #4a9eff; box-shadow: 0 0 8px rgba(74,158,255,.4); }
+.cell.red-cell     { background: #5a1212; border-color: #e84040; box-shadow: 0 0 8px rgba(232,64,64,.4); }
+.cell.start-cell   { background: #153a15; border-color: var(--accent1) !important; box-shadow: 0 0 12px rgba(245,197,24,.5) !important; }
+.cell.destination.clickable { cursor: pointer; }
+.cell.destination.clickable:hover { border-color: var(--accent1) !important; }
+.cell.locked { filter: grayscale(.6); }
+.cell.locked::after {
+  content: '🔒';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-size: 1rem;
+  background: rgba(0,0,0,.7);
+  border-radius: 50%;
+  padding: 2px 3px;
+  z-index: 5;
+}
+.cell.locked::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(80,80,80,.35) 0px, rgba(80,80,80,.35) 5px,
+    transparent 5px, transparent 10px
+  );
+  z-index: 3;
+  border-radius: 5px;
+}
+
+/* inner wrapper clips image properly */
+.cell-inner {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.cell-inner img {
+  flex: 1; width: 100%;
+  object-fit: cover; object-position: center;
+  display: block; min-height: 0;
+}
+.cell-emoji-fallback {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+}
+.cell-label {
+  width: 100%;
+  background: rgba(0,0,0,.78);
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 2px 3px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+  flex-shrink: 0;
+  letter-spacing: -.1px;
+}
+.cell.blue-cell .cell-label { color: #b0d4ff; }
+.cell.red-cell  .cell-label { color: #ffb0b0; }
+.cell.start-cell .cell-label { color: var(--accent1); font-size: .65rem; }
+
+/* Special cell icon (blue/red) */
+.cell-special-icon {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 1px;
+}
+.cell-special-icon .big-face { font-size: 1.6rem; line-height: 1; }
+.cell-special-icon .small-lbl {
+  font-family: var(--font-body);
+  font-size: .52rem;
+  font-weight: 800;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+
+/* ── DICE CENTER ── */
+#board-center-area {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  /* left/top/width/height set by JS */
+}
+
+.dice-center-btn {
+  width: 80px; height: 80px;
+  background: linear-gradient(145deg, #fffbe8, #f5c518);
+  border: 4px solid #9a7000;
+  border-radius: 18px;
+  font-size: 2.8rem;
+  cursor: pointer;
+  pointer-events: all;
+  box-shadow: 0 5px 20px rgba(245,197,24,.55), inset 0 1px 0 rgba(255,255,255,.8);
+  transition: all .15s;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.dice-center-btn:hover:not(:disabled) { transform: translateY(-5px) rotate(6deg); box-shadow: 0 12px 32px rgba(245,197,24,.8); }
+.dice-center-btn:active:not(:disabled) { transform: scale(.87) rotate(-12deg); }
+.dice-center-btn:disabled { opacity: .35; cursor: not-allowed; transform: none !important; }
+.dice-center-btn.rolling { animation: diceRoll .65s ease-in-out; }
+
+@keyframes diceRoll {
+  0%   { transform: rotate(0) scale(1); }
+  25%  { transform: rotate(200deg) scale(1.2); }
+  50%  { transform: rotate(400deg) scale(.88); }
+  75%  { transform: rotate(600deg) scale(1.1); }
+  100% { transform: rotate(720deg) scale(1); }
+}
+
+.dice-result-center {
+  font-family: var(--font-title);
+  font-size: 1.7rem;
+  color: var(--accent1);
+  text-shadow: 0 0 14px rgba(245,197,24,.7);
+  pointer-events: none;
+  min-height: 2rem;
+  text-align: center;
+}
+
+/* ── PAWNS ── */
+.pawn {
+  position: absolute;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid white;
+  font-size: .9rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 8px rgba(0,0,0,.7);
+  transition: left .45s cubic-bezier(.34,1.56,.64,1), top .45s cubic-bezier(.34,1.56,.64,1);
+  z-index: 200;
+  pointer-events: none;
+  line-height: 1;
+}
+.pawn.active-pawn {
+  width: 28px; height: 28px;
+  font-size: 1.05rem;
+  border: 3px solid var(--accent1);
+  box-shadow: 0 0 14px rgba(245,197,24,.9), 0 3px 8px rgba(0,0,0,.6);
+  z-index: 201;
+  animation: pawnBob .5s ease-in-out infinite alternate;
+}
+@keyframes pawnBob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-5px); }
+}
+
+/* ── SIDE PANEL ── */
+.side-panel {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 7px;
+  overflow-y: auto;
+}
+
+.score-card {
+  background: var(--card-bg);
+  border-radius: 14px;
+  border: 2px solid rgba(255,255,255,.1);
+  padding: 14px;
+  transition: border-color .3s;
+}
+.score-card.active-team { border-color: var(--accent1); box-shadow: 0 0 16px rgba(245,197,24,.25); }
+.score-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.score-logo { font-size: 2.4rem; }
+.score-team-name { font-family: var(--font-main); font-size: 1.4rem; font-weight: 800; flex: 1; }
+.score-points { font-family: var(--font-title); font-size: 1.9rem; color: var(--accent1); }
+.score-members { display: flex; flex-direction: column; gap: 5px; }
+.score-member {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--font-body); font-size: 1.1rem;
+  padding: 5px 10px; border-radius: 9px;
+  background: rgba(255,255,255,.04);
+}
+.score-member.active-member { background: rgba(245,197,24,.12); color: var(--accent1); font-weight: 700; }
+.member-stamps { display: flex; gap: 3px; flex-wrap: wrap; }
+.stamp {
+  font-size: .8rem; background: var(--accent3); color: #001a0e;
+  border-radius: 4px; padding: 2px 5px; font-weight: 700;
+  animation: stampIn .3s ease;
+}
+.member-briefcase {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: var(--accent1); color: #1a1000;
+  border-radius: 4px; padding: 1px 5px;
+  font-size: .8rem; font-weight: 800;
+}
+@keyframes stampIn {
+  from { transform: scale(0) rotate(-20deg); opacity:0; }
+  to   { transform: scale(1) rotate(0deg); opacity:1; }
+}
+
+/* ── BOTTOMBAR ── */
+.game-bottombar {
+  display: flex; gap: 10px;
+  padding: 5px 14px;
+  background: rgba(0,0,0,.38);
+  border-top: 1px solid rgba(255,255,255,.07);
+  align-items: center;
+  flex-shrink: 0;
+  overflow-x: auto;
+  height: 50px; min-height: 50px;
+}
+.bottom-team-block {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(255,255,255,.06);
+  border-radius: 9px; padding: 4px 12px;
+  border: 1.5px solid rgba(255,255,255,.1);
+  transition: border-color .3s; white-space: nowrap;
+}
+.bottom-team-block.active-bottom { border-color: var(--accent1); background: rgba(245,197,24,.07); }
+.bottom-logo  { font-size: 1.2rem; }
+.bottom-info  { display: flex; flex-direction: column; line-height: 1.1; }
+.bottom-name  { font-family: var(--font-main); font-weight: 700; font-size: .82rem; }
+.bottom-score { font-family: var(--font-title); font-size: 1rem; color: var(--accent1); }
+.bottom-divider { height: 26px; width: 1px; background: rgba(255,255,255,.1); flex-shrink: 0; }
+
+/* ══════════════════════════════════════════════
+   OVERLAYS / MODALS / PANELS
+══════════════════════════════════════════════ */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(6px);
+  z-index: 5000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.overlay.inactive { display:none; }
+
+.modal {
+  background: linear-gradient(160deg, #1b2e6a 0%, #0d1b3e 100%);
+  border: 2px solid rgba(255,255,255,.15);
+  border-radius: 24px;
+  padding: 32px;
+  width: min(700px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow), 0 0 60px rgba(74,158,255,.2);
+  animation: modalIn .35s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+}
+@keyframes modalIn {
+  from { opacity:0; transform: scale(.8) translateY(30px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+
+.modal-title {
+  font-family: var(--font-title);
+  font-size: 1.8rem;
+  color: var(--accent1);
+  text-align: center;
+  margin-bottom: 8px;
+}
+.modal-subtitle {
+  text-align: center;
+  opacity: .7;
+  font-size: .95rem;
+  margin-bottom: 20px;
+}
+
+/* ── CARD DECK ANIMATION ── */
+.card-deck-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.deck-pile {
+  position: relative;
+  width: 110px; height: 155px;
+}
+.deck-pile .deck-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  border: 3px solid rgba(255,255,255,.35);
+  box-shadow: 0 6px 18px rgba(0,0,0,.55);
+}
+/* Give each pile variant its proper fill */
+.deck-pile.deck-white .deck-card { background: linear-gradient(145deg, #dce8ff, #a8c4ff); border-color: #7aaaff; }
+.deck-pile.deck-blue  .deck-card { background: linear-gradient(145deg, #1a3a9a, #0a1a60); border-color: #4a9eff; }
+.deck-pile.deck-red   .deck-card { background: linear-gradient(145deg, #8a1a1a, #500a0a); border-color: #e84040; }
+.deck-pile .deck-card:nth-child(1) { transform: rotate(-4deg) translateY(2px); }
+.deck-pile .deck-card:nth-child(2) { transform: rotate(1.5deg) translateY(-2px); }
+.deck-pile .deck-card:nth-child(3) { transform: rotate(-1deg) translateY(-6px); }
+
+.deck-cards-row {
+  display: flex; gap: 20px;
+  justify-content: center;
+}
+.choice-card {
+  width: 110px; height: 155px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all .25s;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 6px 22px rgba(0,0,0,.55);
+  position: relative;
+  overflow: hidden;
+}
+.choice-card:hover { transform: translateY(-14px) scale(1.06); box-shadow: 0 18px 40px rgba(0,0,0,.65); }
+.choice-card.selected { transform: translateY(-22px) scale(1.1); }
+
+/* White card */
+.choice-card.white-card {
+  background: linear-gradient(145deg, #e8f0ff, #b8d0ff);
+  border: 3px solid #6a99ff;
+}
+.choice-card.white-card .card-face { color: #2244aa; }
+
+/* Blue card */
+.choice-card.blue-card {
+  background: linear-gradient(145deg, #1a3a9a, #091840);
+  border: 3px solid #4a9eff;
+}
+.choice-card.blue-card .card-face { color: #7ac8ff; }
+
+/* Red card */
+.choice-card.red-card {
+  background: linear-gradient(145deg, #9a1a1a, #4a0808);
+  border: 3px solid #e84040;
+}
+.choice-card.red-card .card-face { color: #ff9090; }
+
+/* Face icon on each card */
+.card-face {
+  font-size: 3rem;
+  line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.card-face-label {
+  font-family: var(--font-title);
+  font-size: .85rem;
+  letter-spacing: 1px;
+  opacity: .7;
+  text-transform: uppercase;
+}
+
+/* Card back state – show ? face */
+.choice-card.card-back .card-face::before { content: '?'; }
+.choice-card.card-back .card-face-label { display: none; }
+
+/* Revealed state replaces the face via JS */
+
+
+.card-fly-in {
+  animation: cardFlyIn .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes cardFlyIn {
+  from { opacity:0; transform: translateY(-60px) scale(.7) rotate(-15deg); }
+  to   { opacity:1; transform: translateY(0) scale(1) rotate(0); }
+}
+
+/* ── CHALLENGE PANELS ── */
+.challenge-area {
+  margin-top: 16px;
+}
+
+/* Challenge A: Connect phrases */
+.connect-grid {
+  display: grid;
+  grid-template-columns: 1fr 40px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.connect-col { display: flex; flex-direction: column; gap: 8px; }
+.connect-item {
+  background: rgba(255,255,255,.08);
+  border: 2px solid rgba(255,255,255,.15);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all .2s, background .3s;
+  min-height: 44px;
+  display: flex; align-items: center;
+  text-align: center;
+  justify-content: center;
+  line-height: 1.3;
+}
+.connect-item:hover { background: rgba(255,255,255,.15); border-color: var(--accent1); }
+.connect-item.selected { border-color: var(--accent1); background: rgba(245,197,24,.18); box-shadow: 0 0 12px rgba(245,197,24,.4); }
+/* connected: background tinted with the connection color (set inline via JS) */
+.connect-item.connected { opacity: .9; pointer-events: none; }
+.connect-canvas-wrap { position: relative; }
+
+/* Challenge B: Wrong word */
+.word-options {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin-top: 12px;
+}
+.word-option {
+  padding: 14px 20px;
+  border-radius: 14px;
+  border: 2px solid rgba(255,255,255,.15);
+  background: rgba(255,255,255,.07);
+  cursor: pointer;
+  font-family: var(--font-main);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  transition: all .2s;
+  letter-spacing: 1px;
+}
+.word-option:hover { background: rgba(255,255,255,.15); border-color: var(--accent4); transform: translateY(-2px); }
+.word-option.selected { border-color: var(--accent2); background: rgba(232,64,64,.2); }
+
+/* Challenge C: Fill blank */
+.sentence-display {
+  background: rgba(255,255,255,.06);
+  border-radius: 14px;
+  padding: 18px 24px;
+  font-family: var(--font-main);
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.5;
+  margin-bottom: 16px;
+  border: 1.5px solid rgba(255,255,255,.12);
+}
+.blank-slot {
+  display: inline-block;
+  min-width: 120px;
+  height: 2px;
+  background: var(--accent1);
+  vertical-align: middle;
+  position: relative;
+  margin: 0 8px;
+}
+.blank-slot::before {
+  content: attr(data-chosen);
+  position: absolute;
+  bottom: 4px; left: 50%;
+  transform: translateX(-50%);
+  color: var(--accent1);
+  font-weight: 800;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.fill-options {
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+}
+.fill-option {
+  padding: 10px 22px;
+  border-radius: 30px;
+  border: 2px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.07);
+  cursor: pointer;
+  font-family: var(--font-main);
+  font-size: 1.1rem;
+  font-weight: 700;
+  transition: all .2s;
+}
+.fill-option:hover { background: rgba(255,255,255,.18); border-color: var(--accent3); transform: scale(1.05); }
+.fill-option.selected { border-color: var(--accent3); background: rgba(62,207,142,.2); }
+
+/* Progress dots for B/C */
+.progress-dots {
+  display: flex; gap: 8px; justify-content: center; margin-bottom: 16px;
+}
+.progress-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  transition: background .3s;
+}
+.progress-dot.done  { background: var(--accent3); }
+.progress-dot.wrong { background: var(--accent2); }
+.progress-dot.active { background: var(--accent1); animation: dotPulse .6s ease-in-out infinite alternate; }
+@keyframes dotPulse { from { transform: scale(1); } to { transform: scale(1.4); } }
+
+/* ── CONNECT LINES SVG ── */
+#connect-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 10;
+}
+
+
+/* ── CHALLENGE TIMER ── */
+.challenge-timer {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px;
+  margin: 8px 0 16px;
+}
+.timer-bar-wrap {
+  flex: 1; height: 10px;
+  background: rgba(255,255,255,.12);
+  border-radius: 5px; overflow: hidden;
+}
+.timer-bar {
+  height: 100%; border-radius: 5px;
+  background: var(--accent3);
+  transition: width .1s linear, background .3s;
+}
+.timer-bar.warning { background: var(--accent1); }
+.timer-bar.danger  { background: var(--accent2); }
+.timer-countdown {
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  min-width: 2.5rem;
+  text-align: center;
+  color: var(--accent1);
+}
+.timer-countdown.danger { color: var(--accent2); }
+
+/* ── ANSWER ICON OVERLAY ── */
+.answer-icon-overlay {
+  position: fixed; inset: 0;
+  z-index: 9998;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  animation: answerIconPop 1s ease forwards;
+}
+.answer-icon-overlay .icon-bubble {
+  font-size: 8rem;
+  filter: drop-shadow(0 0 40px rgba(0,0,0,.8));
+  animation: iconBounce .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes answerIconPop {
+  0%  { opacity:0; }
+  15% { opacity:1; }
+  80% { opacity:1; }
+  100%{ opacity:0; }
+}
+@keyframes iconBounce {
+  from { transform: scale(0) rotate(-20deg); }
+  to   { transform: scale(1) rotate(0deg); }
+}
+
+/* ── BRIEFCASE ── */
+.briefcase-transfer-overlay {
+  position: fixed; inset: 0;
+  z-index: 9997;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.7);
+  pointer-events: none;
+}
+.briefcase-transfer-box {
+  background: linear-gradient(145deg, #1b2e6a, #0d1b3e);
+  border: 2px solid var(--accent1);
+  border-radius: 24px;
+  padding: 32px 48px;
+  text-align: center;
+  font-family: var(--font-title);
+  animation: modalIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+.briefcase-icon { font-size: 5rem; }
+.briefcase-arrow { font-size: 3rem; color: var(--accent1); margin: 8px 0; }
+
+/* ── FLASH OVERLAY ── */
+#flash-overlay {
+  position: fixed; inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+}
+#flash-overlay.flash-green { animation: flashGreen .7s ease; }
+#flash-overlay.flash-red   { animation: flashRed   .7s ease; }
+@keyframes flashGreen {
+  0%   { background: rgba(62,207,142,.0); opacity:0; }
+  30%  { background: rgba(62,207,142,.5); opacity:1; }
+  100% { background: rgba(62,207,142,.0); opacity:0; }
+}
+@keyframes flashRed {
+  0%   { background: rgba(232,64,64,.0); opacity:0; }
+  30%  { background: rgba(232,64,64,.5); opacity:1; }
+  100% { background: rgba(232,64,64,.0); opacity:0; }
+}
+
+/* ── STAMP AWARD ── */
+.stamp-award-popup {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9998;
+  text-align: center;
+  pointer-events: none;
+  animation: stampAward 1.5s ease forwards;
+}
+@keyframes stampAward {
+  0%   { opacity:0; transform: translate(-50%,-50%) scale(.5) rotate(-20deg); }
+  30%  { opacity:1; transform: translate(-50%,-50%) scale(1.2) rotate(5deg); }
+  60%  { opacity:1; transform: translate(-50%,-50%) scale(1) rotate(0); }
+  100% { opacity:0; transform: translate(-50%,-50%) scale(1.1) translateY(-40px); }
+}
+.stamp-award-text {
+  font-family: var(--font-title);
+  font-size: 2.5rem;
+  color: var(--accent3);
+  text-shadow: 0 0 20px rgba(62,207,142,.8);
+  border: 4px solid var(--accent3);
+  border-radius: 12px;
+  padding: 10px 24px;
+  background: rgba(0,0,0,.7);
+}
+
+/* ── BLUE CARD CHOICES ── */
+.special-options {
+  display: flex; flex-direction: column; gap: 12px;
+  margin-top: 16px;
+}
+.special-option {
+  padding: 14px 20px;
+  border-radius: 14px;
+  border: 2px solid rgba(255,255,255,.15);
+  background: rgba(255,255,255,.07);
+  font-family: var(--font-main);
+  font-size: 1.1rem;
+  font-weight: 700;
+  display: flex; align-items: center; gap: 14px;
+  animation: slideInOpt .3s ease both;
+}
+.special-option .opt-icon { font-size: 1.8rem; }
+.special-option.blue-opt { border-color: var(--accent4); background: rgba(74,158,255,.1); color: #b0d4ff; }
+.special-option.red-opt  { border-color: var(--accent2); background: rgba(232,64,64,.1); color: #ffb0b0; }
+@keyframes slideInOpt {
+  from { opacity:0; transform: translateX(-20px); }
+  to   { opacity:1; transform: translateX(0); }
+}
+
+/* ── DESTINATION MODAL HEADER IMAGE ── */
+.dest-banner {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 16px 16px 0 0;
+  margin: -32px -32px 20px;
+  width: calc(100% + 64px);
+  display: block;
+}
+.dest-banner-fallback {
+  width: calc(100% + 64px);
+  height: 130px;
+  margin: -32px -32px 20px;
+  border-radius: 16px 16px 0 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+  background: linear-gradient(135deg, #1a3a6a, #0d2040);
+  font-family: none;
+}
+
+/* ══════════════════════════════════════════════
+   VICTORY SCREEN
+══════════════════════════════════════════════ */
+#screen-victory {
+  background: radial-gradient(ellipse at 50% 40%, #1a4a1a 0%, #0d1b0d 60%, #0d1b3e 100%);
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 40px 20px;
+}
+
+.victory-title {
+  font-family: var(--font-title);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  text-align: center;
+  color: var(--accent1);
+  animation: victoryPulse 1s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 20px rgba(245,197,24,.8));
+}
+@keyframes victoryPulse {
+  from { filter: drop-shadow(0 0 20px rgba(245,197,24,.6)); }
+  to   { filter: drop-shadow(0 0 40px rgba(245,197,24,1)); }
+}
+.victory-confetti { font-size: 3rem; animation: spin 2s linear infinite; }
+@keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+.victory-card {
+  background: rgba(255,255,255,.07);
+  border: 2px solid var(--accent1);
+  border-radius: 20px;
+  padding: 28px 36px;
+  text-align: center;
+  margin: 20px 0;
+  animation: popIn .5s .3s ease both;
+  min-width: 320px;
+}
+.victory-team-name {
+  font-family: var(--font-title);
+  font-size: 2.2rem;
+  color: var(--accent1);
+  margin: 8px 0;
+}
+.victory-logo { font-size: 5rem; }
+
+.podium-row {
+  display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 16px;
+}
+.podium-item {
+  background: rgba(255,255,255,.06);
+  border-radius: 16px;
+  padding: 16px 24px;
+  text-align: center;
+  border: 1.5px solid rgba(255,255,255,.1);
+  min-width: 160px;
+  animation: popIn .5s ease both;
+}
+.podium-item:nth-child(1) { border-color: var(--accent1); animation-delay: .1s; }
+.podium-item:nth-child(2) { border-color: #c0c0c0; animation-delay: .2s; }
+.podium-item:nth-child(3) { border-color: #cd7f32; animation-delay: .3s; }
+.podium-rank { font-family: var(--font-title); font-size: 1.8rem; }
+.podium-name { font-family: var(--font-main); font-size: 1.1rem; font-weight: 700; margin: 4px 0; }
+.podium-pts  { font-family: var(--font-title); font-size: 1.4rem; color: var(--accent1); }
+
+/* ── PASSPORT VIEW ── */
+.passport-modal {
+  max-width: 500px;
+}
+.passport-cover {
+  background: linear-gradient(135deg, #8B4513, #5c2d0a);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.passport-stamps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.passport-stamp {
+  background: rgba(255,255,255,.08);
+  border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--accent3);
+  animation: stampIn .3s ease;
+}
+
+/* ── NOTIFICATION TOAST ── */
+.toast {
+  position: fixed;
+  top: 20px; left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: rgba(0,0,0,.9);
+  border: 2px solid rgba(255,255,255,.15);
+  border-radius: 14px;
+  padding: 14px 28px;
+  font-family: var(--font-main);
+  font-size: 1.1rem;
+  font-weight: 700;
+  z-index: 10000;
+  text-align: center;
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1), opacity .4s;
+  opacity: 0;
+  max-width: 90vw;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+.toast.toast-good  { border-color: var(--accent3); color: var(--accent3); }
+.toast.toast-bad   { border-color: var(--accent2); color: var(--accent2); }
+.toast.toast-info  { border-color: var(--accent4); color: var(--accent4); }
+.toast.toast-gold  { border-color: var(--accent1); color: var(--accent1); }
+
+/* ── BLOCKED POPUP ── */
+.blocked-badge {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  z-index: 9997;
+  background: rgba(0,0,0,.85);
+  border: 3px solid var(--accent2);
+  border-radius: 16px;
+  padding: 20px 36px;
+  font-family: var(--font-title);
+  font-size: 2rem;
+  color: var(--accent2);
+  text-align: center;
+  pointer-events: none;
+  animation: popIn .3s ease, fadeOut .3s 2s ease forwards;
+}
+@keyframes fadeOut { to { opacity:0; } }
+
+/* ── SORTEO SCREEN ── */
+.draw-overlay {
+  position: fixed; inset:0;
+  background: rgba(0,0,0,.9);
+  z-index: 8000;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+}
+.draw-card {
+  background: linear-gradient(135deg, #1b2e6a, #0d1b3e);
+  border: 3px solid var(--accent1);
+  border-radius: 20px;
+  padding: 28px 40px;
+  text-align: center;
+  animation: popIn .5s ease;
+}
+.draw-flipping {
+  animation: drawFlip .4s ease-in-out infinite;
+}
+@keyframes drawFlip {
+  0%   { transform: scaleX(1);  }
+  50%  { transform: scaleX(.1); }
+  100% { transform: scaleX(1);  }
+}
+
+/* ── SCROLLABLE OVERLAY HELPER ── */
+.overlay .modal { margin: auto; }
+
+/* ── LOCKED DESTINATION STRIPES ── */
+.cell.locked::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(100,100,100,.35) 0px,
+    rgba(100,100,100,.35) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  z-index: 1;
+  border-radius: 8px;
+}
+
+/* ── RESPONSIVE FONT SCALE ── */
+@media (max-width: 1024px) {
+  .setup-container { grid-template-columns: 1fr; }
+  .side-panel { display: none; }
+}
+
+/* ── BANNER IMG FALLBACK ── */
+img.dest-banner[src=""] { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 1: SETUP
+═══════════════════════════════════════════════════ -->
+<div id="screen-setup" class="screen">
+  <h1 class="setup-title">World Trip</h1>
+  <p class="setup-subtitle">✈️ Jogo de Inglês ✈️</p>
+
+  <div class="setup-container" id="teams-setup-container">
+    <!-- Team cards injected by JS -->
+  </div>
+
+  <div class="setup-actions" style="margin-top:20px;">
+    <button class="btn btn-ghost btn-md" onclick="importTeams()">📥 Importar Equipes</button>
+    <button class="btn btn-ghost btn-md" onclick="exportTeams()">📤 Exportar Equipes</button>
+    <button class="btn btn-gold btn-xl" onclick="startGame()" id="btn-start-game">🚀 Iniciar Jogo!</button>
+  </div>
+
+  <input type="file" id="import-file-input" accept=".mavimo" style="display:none" onchange="handleImport(event)">
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 2: GAME
+═══════════════════════════════════════════════════ -->
+<div id="screen-game" class="screen inactive">
+  <div class="game-layout">
+
+    <!-- TOP BAR -->
+    <div class="game-topbar">
+      <span class="topbar-title">🌍 World Trip</span>
+      <div class="current-turn-badge" id="current-turn-badge">
+        <span class="turn-team-logo" id="turn-team-logo">🎮</span>
+        <div class="turn-info">
+          <span class="turn-label">Vez de jogar:</span>
+          <span class="turn-name" id="turn-name">–</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="showPassportModal()">🛂 Passaportes</button>
+        <button class="btn btn-ghost btn-sm" onclick="backToSetup()">⚙️ Menu</button>
+      </div>
+    </div>
+
+    <!-- BODY: BOARD + SIDE PANEL -->
+    <div class="game-body">
+      <div class="side-panel" id="side-panel"></div>
+
+      <div id="board-wrapper">
+        <div id="board-container">
+          <div class="board-cells-grid" id="board-cells-grid"></div>
+          <!-- Dice lives in board center, positioned by JS -->
+          <div id="board-center-area">
+            <button class="dice-center-btn" id="dice-btn" onclick="rollDice()" title="Lançar Dado">🎲</button>
+            <div class="dice-result-center" id="dice-result-display">🎲</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM BAR: TEAM SCORES -->
+    <div class="game-bottombar" id="game-bottombar"></div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SCREEN 3: VICTORY
+═══════════════════════════════════════════════════ -->
+<div id="screen-victory" class="screen inactive">
+  <div class="flex-center flex-col" style="gap:16px;width:100%;max-width:700px;">
+    <div class="flex-center" style="gap:16px;">
+      <span class="victory-confetti">🏆</span>
+      <h1 class="victory-title">CAMPEÃO!</h1>
+      <span class="victory-confetti" style="animation-direction:reverse;">🎉</span>
+    </div>
+    <div class="victory-card" id="victory-winner-card"></div>
+    <h3 style="font-family:var(--font-main);font-size:1.3rem;opacity:.7;">Classificação Final</h3>
+    <div class="podium-row" id="podium-row"></div>
+    <button class="btn btn-gold btn-xl" style="margin-top:24px;" onclick="backToSetup()">🔄 Novo Jogo</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     GLOBAL OVERLAYS
+═══════════════════════════════════════════════════ -->
+<!-- Challenge / Card modal -->
+<div class="overlay inactive" id="challenge-overlay">
+  <div class="modal" id="challenge-modal">
+    <!-- injected dynamically -->
+  </div>
+</div>
+
+<!-- Emoji Picker -->
+<div class="overlay inactive" id="emoji-overlay" onclick="closeEmojiPicker(event)">
+  <div class="emoji-picker-box">
+    <h3 style="font-family:var(--font-title);color:var(--accent1);text-align:center;">Escolha o Logo</h3>
+    <div class="emoji-grid" id="emoji-grid"></div>
+  </div>
+</div>
+
+<!-- Passport Viewer -->
+<div class="overlay inactive" id="passport-overlay" onclick="this.classList.add('inactive')">
+  <div class="modal passport-modal" onclick="event.stopPropagation()">
+    <div id="passport-content"></div>
+    <button class="btn btn-ghost btn-md" style="width:100%;margin-top:16px;" onclick="document.getElementById('passport-overlay').classList.add('inactive')">Fechar</button>
+  </div>
+</div>
+
+<!-- Draw / Sorteo overlay -->
+<div id="draw-overlay" class="draw-overlay" style="display:none;"></div>
+
+<!-- Flash -->
+<div id="flash-overlay"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   WORLD TRIP – JAVASCRIPT
+   ============================================================
+   VERSÃO: 2.0.0
+   PROJETO: World Trip
+   OBJETIVO: Jogo de tabuleiro educativo de inglês para sala de
+             aula, com desafios interativos de vocabulário e
+             gramática, jogado em projetor pelo professor.
+
+   COMO USAR:
+   - Abrir index.html no navegador (de preferência fullscreen F11)
+   - Configurar equipes na tela inicial
+   - Clicar "Iniciar Jogo" para começar
+   - Professor controla via mouse/teclado
+
+   ESTRUTURA DO CÓDIGO:
+   1.  GLOSSÁRIO / CONSTANTES GLOBAIS
+   2.  DADOS DO TABULEIRO (casas, destinos)
+   3.  DADOS DOS DESAFIOS (perguntas por destino)
+   4.  ESTADO DO JOGO
+   5.  UTILITÁRIOS (random, shuffle, etc.)
+   6.  ÁUDIO (música, SFX)
+   7.  SETUP / MENU (equipes, emoji picker)
+   8.  INICIALIZAÇÃO DO TABULEIRO
+   9.  LÓGICA DO JOGO (turnos, dado, movimento)
+   10. CASAS ESPECIAIS (azul, vermelha)
+   11. DESAFIOS (A, B, C)
+   12. UI HELPERS (toast, flash, modal)
+   13. PASSAPORTE
+   14. VITÓRIA
+   15. IMPORT / EXPORT
+   ============================================================ */
+
+// ─────────────────────────────────────────────
+// 1. GLOSSÁRIO / CONSTANTES GLOBAIS
+// ─────────────────────────────────────────────
+
+/** Versão do formato de arquivo salvo */
+const SAVE_VERSION = '1.0';
+
+/** CONFIG: mostrar emojis nas casas do tabuleiro (false = ocultar) */
+const SHOW_CELL_EMOJIS = true;
+
+/** CONFIG: timer de desafio em segundos */
+const CHALLENGE_TIMER_SECONDS = 10;
+
+/** CONFIG: número de malas premiadas para segunda tela de vitória */
+const BRIEFCASES_ENABLED = true;
+
+/** Número total de casas no tabuleiro */
+const TOTAL_CELLS = 40;
+
+/** Proporção de casas azuis (20% = 8 casas) */
+const BLUE_RATIO = 0.20;
+
+/** Proporção de casas vermelhas (20% = 8 casas) */
+const RED_RATIO  = 0.20;
+
+/** Distância mínima entre casas especiais */
+const SPECIAL_MIN_GAP = 2;
+
+/** Pontos necessários para o jogo acabar (primeiro a atingir) */
+const WIN_STAMPS = 5;
+
+/** Faces do dado */
+const DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+
+/** Emojis disponíveis para logo das equipes */
+const EMOJI_LIST = [
+  '🦁','🐯','🐻','🦊','🦋','🐲','🦅','🦈','🐬','🦓',
+  '🌟','⚡','🔥','🌊','💎','🏆','🎯','🎮','🚀','🌍',
+  '🎸','🎭','🦸','🤖','👑','🌈','🎪','🧠','💫','🎲',
+  '🐺','🦉','🦄','🐊','🦏','🐘','🦒','🦁','🐼','🦩',
+  '🍀','🌺','🌸','🌻','🍁','❄️','🌙','☀️','🌪️','🌋'
+];
+
+// Paths de assets
+const AUDIO_BASE  = 'assets/audio/';
+const IMAGE_BASE  = 'assets/images/';
+const SFX = {
+  dice:    AUDIO_BASE + 'sfx/dice.mp3',
+  move:    AUDIO_BASE + 'sfx/move.mp3',
+  correct: AUDIO_BASE + 'sfx/correct.mp3',
+  wrong:   AUDIO_BASE + 'sfx/wrong.mp3',
+  stamp:   AUDIO_BASE + 'sfx/stamp.mp3',
+  card:    AUDIO_BASE + 'sfx/card.mp3',
+  blue:    AUDIO_BASE + 'sfx/blue.mp3',
+  red:     AUDIO_BASE + 'sfx/red.mp3',
+  victory: AUDIO_BASE + 'sfx/victory.mp3',
+  blocked: AUDIO_BASE + 'sfx/blocked.mp3',
+  click:   AUDIO_BASE + 'sfx/click.mp3',
+};
+const MUSIC_TRACKS = [
+  AUDIO_BASE + 'music/track1.mp3',
+  AUDIO_BASE + 'music/track2.mp3',
+  AUDIO_BASE + 'music/track3.mp3',
+  AUDIO_BASE + 'music/track4.mp3',
+];
+const MUSIC_MENU = AUDIO_BASE + 'music/menu.mp3';
+
+// ─────────────────────────────────────────────
+// 2. DADOS DO TABULEIRO – 24 destinos turísticos
+//    (circunavegação do globo, sentido horário)
+//    indexes 1-23 = destinos, 0 = START
+//    Special cells são colocadas dinamicamente
+// ─────────────────────────────────────────────
+
+/**
+ * DESTINATIONS – array de 24 destinos em ordem de circunavegação
+ * campos:
+ *   id     : identificador único
+ *   name   : nome do destino
+ *   country: país
+ *   emoji  : emoji representativo
+ *   image  : caminho da imagem (assets/images/)
+ */
+const DESTINATIONS = [
+  { id:'start',    name:'Start / Home',       country:'World',      emoji:'🏠', image:'start.jpg' },
+  { id:'rio',      name:'Rio de Janeiro',      country:'Brazil',     emoji:'🏝️', image:'rio.jpg' },
+  { id:'baires',   name:'Buenos Aires',        country:'Argentina',  emoji:'💃', image:'buenos_aires.jpg' },
+  { id:'lima',     name:'Lima',                country:'Peru',       emoji:'🦙', image:'lima.jpg' },
+  { id:'bogota',   name:'Bogotá',              country:'Colombia',   emoji:'☕', image:'bogota.jpg' },
+  { id:'newyork',  name:'New York',            country:'USA',        emoji:'🗽', image:'new_york.jpg' },
+  { id:'toronto',  name:'Toronto',             country:'Canada',     emoji:'🍁', image:'toronto.jpg' },
+  { id:'london',   name:'London',              country:'UK',         emoji:'🎡', image:'london.jpg' },
+  { id:'paris',    name:'Paris',               country:'France',     emoji:'🗼', image:'paris.jpg' },
+  { id:'rome',     name:'Rome',                country:'Italy',      emoji:'🏛️', image:'rome.jpg' },
+  { id:'athens',   name:'Athens',              country:'Greece',     emoji:'🏺', image:'athens.jpg' },
+  { id:'cairo',    name:'Cairo',               country:'Egypt',      emoji:'🏜️', image:'cairo.jpg' },
+  { id:'capetown', name:'Cape Town',           country:'S. Africa',  emoji:'🌅', image:'cape_town.jpg' },
+  { id:'nairobi',  name:'Nairobi',             country:'Kenya',      emoji:'🦁', image:'nairobi.jpg' },
+  { id:'istanbul', name:'Istanbul',            country:'Türkiye',    emoji:'🕌', image:'istanbul.jpg' },
+  { id:'dubai',    name:'Dubai',               country:'UAE',        emoji:'🏙️', image:'dubai.jpg' },
+  { id:'mumbai',   name:'Mumbai',              country:'India',      emoji:'🕌', image:'mumbai.jpg' },
+  { id:'bangkok',  name:'Bangkok',             country:'Thailand',   emoji:'🛕', image:'bangkok.jpg' },
+  { id:'china',    name:'Great Wall of China', country:'China',      emoji:'🏯', image:'great_wall.jpg' },
+  { id:'beijing',  name:'Beijing',             country:'China',      emoji:'🐉', image:'beijing.jpg' },
+  { id:'tokyo',    name:'Tokyo',               country:'Japan',      emoji:'⛩️', image:'tokyo.jpg' },
+  { id:'sydney',   name:'Sydney',              country:'Australia',  emoji:'🦘', image:'sydney.jpg' },
+  { id:'auckland', name:'Auckland',            country:'N. Zealand', emoji:'🥝', image:'auckland.jpg' },
+  { id:'honolulu', name:'Honolulu',            country:'USA/Hawaii', emoji:'🌺', image:'honolulu.jpg' },
+];
+
+// ─────────────────────────────────────────────
+// 3. DADOS DOS DESAFIOS
+//    Cada destino tem até 3 desafios de cada tipo (A, B, C)
+//    Tipo A: Connect phrases (4 pares)
+//    Tipo B: Wrong word (3 rodadas de 4 opções)
+//    Tipo C: Fill blank (3 rodadas de frases)
+// ─────────────────────────────────────────────
+
+/**
+ * CHALLENGES – objeto indexado por destination.id
+ * Cada destino tem:
+ *   typeA: { pairs: [ {left, right}, ... ] }  – 4 pares
+ *   typeB: [ { correct, words:[w1,w2,w3,w4] }, ... ] – 3 rodadas
+ *   typeC: [ { sentence, options:[o1,o2,o3] }, ... ] – 3 rodadas
+ *          (resposta correta indicada com [[palavra]])
+ */
+const CHALLENGES = {
+  rio: {
+    typeA: { pairs: [
+      { left:'Carnival is',        right:'a huge festival in Brazil.' },
+      { left:'The Sugarloaf',      right:'is a famous mountain in Rio.' },
+      { left:'Copacabana is',      right:'a world-famous beach.' },
+      { left:'Samba is',           right:'a traditional Brazilian dance.' },
+    ]},
+    typeB: [
+      { correct:'beach', words:['beach','beech','beatch','bech'] },
+      { correct:'dance', words:['danse','danc','dance','dence'] },
+      { correct:'festival', words:['festivol','festival','festivel','festval'] },
+    ],
+    typeC: [
+      { sentence:'Rio de Janeiro is famous for its beautiful [[beaches]].',   options:['mountains','beaches','forests'] },
+      { sentence:'The carnival in Rio is celebrated every [[year]].',          options:['day','year','month'] },
+      { sentence:'Brazil is the largest country in [[South]] America.',        options:['North','South','Central'] },
+    ],
+  },
+  newyork: {
+    typeA: { pairs: [
+      { left:'The Statue of Liberty', right:'was a gift from France.' },
+      { left:'Broadway is',           right:'famous for its theaters.' },
+      { left:'Central Park',          right:'is a large park in Manhattan.' },
+      { left:'The Big Apple',         right:'is a nickname for New York.' },
+    ]},
+    typeB: [
+      { correct:'city', words:['citty','cyty','city','citi'] },
+      { correct:'island', words:['island','iland','ilsand','iseland'] },
+      { correct:'museum', words:['muzeum','museum','meseum','musiem'] },
+    ],
+    typeC: [
+      { sentence:'New York is located on the [[east]] coast of the USA.',       options:['west','east','north'] },
+      { sentence:'The [[subway]] is the main transport in New York.',            options:['subway','highway','airplane'] },
+      { sentence:'New York has five [[boroughs]].',                              options:['boroughs','countries','islands'] },
+    ],
+  },
+  london: {
+    typeA: { pairs: [
+      { left:'Big Ben',          right:'is a famous clock tower.' },
+      { left:'The Thames',       right:'is the river that flows through London.' },
+      { left:'Buckingham Palace',right:'is the royal residence.' },
+      { left:'The Tube',         right:'is the name of the London Underground.' },
+    ]},
+    typeB: [
+      { correct:'queen', words:['queen','quean','quenn','qeen'] },
+      { correct:'bridge', words:['brige','bridge','bridgue','brydge'] },
+      { correct:'tower', words:['touer','towor','tower','towwer'] },
+    ],
+    typeC: [
+      { sentence:'London is the [[capital]] of England.',                        options:['capital','country','city'] },
+      { sentence:'It often [[rains]] in London.',                                options:['snows','rains','shines'] },
+      { sentence:'The [[pound]] is the currency used in the UK.',                options:['euro','dollar','pound'] },
+    ],
+  },
+  paris: {
+    typeA: { pairs: [
+      { left:'The Eiffel Tower',  right:'was built in 1889.' },
+      { left:'The Louvre',        right:'is one of the biggest museums.' },
+      { left:'Croissants',        right:'are a typical French pastry.' },
+      { left:'French',            right:'is spoken in many countries.' },
+    ]},
+    typeB: [
+      { correct:'tower', words:['towre','towir','tower','twower'] },
+      { correct:'museum', words:['musaum','museum','musiem','mueseum'] },
+      { correct:'language', words:['languaje','lenguage','language','languege'] },
+    ],
+    typeC: [
+      { sentence:'Paris is known as the city of [[love]].',                      options:['love','fear','war'] },
+      { sentence:'The Eiffel Tower is made of [[iron]].',                        options:['gold','iron','wood'] },
+      { sentence:'France is located in [[Europe]].',                             options:['Asia','Europe','Africa'] },
+    ],
+  },
+  cairo: {
+    typeA: { pairs: [
+      { left:'The pyramids',  right:'are ancient Egyptian monuments.' },
+      { left:'The Nile',      right:'is the longest river in the world.' },
+      { left:'The Sphinx',    right:'is a statue with a human head.' },
+      { left:'Hieroglyphics', right:'are ancient Egyptian symbols.' },
+    ]},
+    typeB: [
+      { correct:'pyramid', words:['pyramide','pyramid','piramid','pyramyd'] },
+      { correct:'desert', words:['dezert','deseart','desert','dessert'] },
+      { correct:'ancient', words:['ancien','aincent','ancient','ancint'] },
+    ],
+    typeC: [
+      { sentence:'Egypt is famous for its ancient [[pyramids]].',                options:['castles','pyramids','bridges'] },
+      { sentence:'The Nile flows through the [[desert]].',                       options:['ocean','desert','jungle'] },
+      { sentence:'Egyptian mummies are preserved [[bodies]].',                   options:['robots','bodies','animals'] },
+    ],
+  },
+  tokyo: {
+    typeA: { pairs: [
+      { left:'Mount Fuji',      right:'is a famous volcano in Japan.' },
+      { left:'Sushi',           right:'is a typical Japanese food.' },
+      { left:'Cherry blossoms', right:'bloom in spring in Japan.' },
+      { left:'Manga',           right:'is a style of Japanese comic.' },
+    ]},
+    typeB: [
+      { correct:'temple', words:['tempel','temple','tempal','templ'] },
+      { correct:'cherry', words:['chery','cherri','cherry','cheery'] },
+      { correct:'volcano', words:['volcono','volcanoe','volkan','volcano'] },
+    ],
+    typeC: [
+      { sentence:'Japan is famous for its [[technology]] and traditions.',       options:['technology','agriculture','history'] },
+      { sentence:'The Japanese [[yen]] is the national currency.',               options:['dollar','yen','euro'] },
+      { sentence:'Sumo is a traditional Japanese [[sport]].',                    options:['dance','sport','music'] },
+    ],
+  },
+  sydney: {
+    typeA: { pairs: [
+      { left:'The Opera House',  right:'is a famous building in Sydney.' },
+      { left:'The Harbour Bridge',right:'is an iconic Sydney landmark.' },
+      { left:'Kangaroos',        right:'are native animals of Australia.' },
+      { left:'The Outback',      right:'is a remote desert region.' },
+    ]},
+    typeB: [
+      { correct:'harbour', words:['harbor','harboor','harbour','habour'] },
+      { correct:'kangaroo', words:['kangaroo','kangarue','kangaro','kanguroo'] },
+      { correct:'bridge', words:['brideg','bridge','bridje','brige'] },
+    ],
+    typeC: [
+      { sentence:'Australia is the smallest [[continent]] on Earth.',            options:['country','continent','island'] },
+      { sentence:'Sydney is the most [[populous]] city in Australia.',           options:['populous','beautiful','historic'] },
+      { sentence:'Australians drive on the [[left]] side of the road.',          options:['right','left','middle'] },
+    ],
+  },
+  dubai: {
+    typeA: { pairs: [
+      { left:'The Burj Khalifa', right:'is the tallest building in the world.' },
+      { left:'The desert',       right:'covers most of the UAE.' },
+      { left:'Oil',              right:'made Dubai very wealthy.' },
+      { left:'Arabic',           right:'is the official language of UAE.' },
+    ]},
+    typeB: [
+      { correct:'skyscraper', words:['skyscrapper','skyscraper','skiscraper','skyscraaper'] },
+      { correct:'desert', words:['dessert','dezert','desert','desirt'] },
+      { correct:'luxury', words:['luxory','luxury','luxurry','luxurey'] },
+    ],
+    typeC: [
+      { sentence:'Dubai is located in the [[Middle]] East.',                     options:['Far','Middle','Near'] },
+      { sentence:'The Burj Khalifa has [[163]] floors.',                         options:['100','163','200'] },
+      { sentence:'Dubai is famous for its [[shopping]] malls.',                  options:['shopping','farming','fishing'] },
+    ],
+  },
+  // Destinos adicionais com desafios simplificados
+  baires: {
+    typeA: { pairs: [
+      { left:'Tango is', right:'a famous dance from Argentina.' },
+      { left:'Patagonia', right:'is a region in southern Argentina.' },
+      { left:'Buenos Aires', right:'means "fair winds" in Spanish.' },
+      { left:'Iguazu Falls', right:'are massive waterfalls in Argentina.' },
+    ]},
+    typeB: [
+      { correct:'dance', words:['danse','danc','dance','daence'] },
+      { correct:'capital', words:['capitl','kapital','capital','capitall'] },
+      { correct:'waterfall', words:['waterfal','waterfall','watirfall','waterfall'] },
+    ],
+    typeC: [
+      { sentence:'Argentina is famous for its [[beef]].',                        options:['beef','fish','rice'] },
+      { sentence:'Spanish is the [[official]] language of Argentina.',           options:['national','official','local'] },
+      { sentence:'Football is very [[popular]] in Argentina.',                   options:['popular','boring','rare'] },
+    ],
+  },
+  lima: {
+    typeA: { pairs: [
+      { left:'Machu Picchu', right:'is an ancient Incan city.' },
+      { left:'The Amazon', right:'starts near Peru.' },
+      { left:'Llamas', right:'are native animals in Peru.' },
+      { left:'Cusco', right:'was the capital of the Inca Empire.' },
+    ]},
+    typeB: [
+      { correct:'ancient', words:['ancent','aincient','ancient','ansient'] },
+      { correct:'empire', words:['empyre','empire','empier','empare'] },
+      { correct:'mountain', words:['mountan','mountain','mountayn','montain'] },
+    ],
+    typeC: [
+      { sentence:'Lima is the [[capital]] city of Peru.',                        options:['capital','largest','oldest'] },
+      { sentence:'The Inca Empire was very [[powerful]].',                       options:['weak','powerful','small'] },
+      { sentence:'Peru is located in [[South]] America.',                        options:['North','South','Central'] },
+    ],
+  },
+  bogota: {
+    typeA: { pairs: [
+      { left:'Colombia', right:'is named after Christopher Columbus.' },
+      { left:'Coffee', right:'is Colombia\'s most famous export.' },
+      { left:'The Amazon', right:'passes through Colombia.' },
+      { left:'Bogotá', right:'is the highest capital city in South America.' },
+    ]},
+    typeB: [
+      { correct:'coffee', words:['coffe','cofee','coffee','coffie'] },
+      { correct:'export', words:['expart','export','expirt','expoort'] },
+      { correct:'highest', words:['highist','highest','higest','hightest'] },
+    ],
+    typeC: [
+      { sentence:'Colombia is famous for its [[coffee]] production.',            options:['coffee','tea','cocoa'] },
+      { sentence:'Bogotá is located at a high [[altitude]].',                   options:['latitude','altitude','longitude'] },
+      { sentence:'Colombia is in [[South]] America.',                            options:['North','South','Central'] },
+    ],
+  },
+  toronto: {
+    typeA: { pairs: [
+      { left:'The CN Tower', right:'was the tallest tower for decades.' },
+      { left:'Niagara Falls', right:'is near Toronto.' },
+      { left:'Hockey', right:'is Canada\'s national sport.' },
+      { left:'Canada', right:'has two official languages.' },
+    ]},
+    typeB: [
+      { correct:'hockey', words:['hocky','hockei','hockey','hockie'] },
+      { correct:'maple', words:['mapel','maple','mayple','mapple'] },
+      { correct:'bilingual', words:['bilingual','billingual','bilinguel','bilinguall'] },
+    ],
+    typeC: [
+      { sentence:'Canada is the second [[largest]] country in the world.',       options:['smallest','largest','oldest'] },
+      { sentence:'Toronto is in the province of [[Ontario]].',                   options:['Quebec','Ontario','Alberta'] },
+      { sentence:'The maple [[leaf]] is on the Canadian flag.',                  options:['leaf','flower','tree'] },
+    ],
+  },
+  rome: {
+    typeA: { pairs: [
+      { left:'The Colosseum', right:'is an ancient Roman amphitheatre.' },
+      { left:'The Vatican', right:'is a country inside Rome.' },
+      { left:'Julius Caesar', right:'was a famous Roman leader.' },
+      { left:'Latin', right:'is the language of ancient Rome.' },
+    ]},
+    typeB: [
+      { correct:'colosseum', words:['coloseum','colosseum','colosseam','colosseum'] },
+      { correct:'ancient', words:['ancien','ancient','anciet','ancyent'] },
+      { correct:'empire', words:['empyr','enpire','empire','empaire'] },
+    ],
+    typeC: [
+      { sentence:'Rome is called the [[Eternal]] City.',                         options:['Ancient','Eternal','Golden'] },
+      { sentence:'Italy is famous for its [[pasta]] and pizza.',                 options:['pasta','rice','bread'] },
+      { sentence:'The Vatican is the smallest [[country]] in the world.',        options:['city','country','island'] },
+    ],
+  },
+  athens: {
+    typeA: { pairs: [
+      { left:'The Parthenon', right:'is a temple on the Acropolis.' },
+      { left:'Democracy', right:'originated in ancient Athens.' },
+      { left:'The Olympic Games', right:'started in ancient Greece.' },
+      { left:'Greek mythology', right:'features gods like Zeus and Apollo.' },
+    ]},
+    typeB: [
+      { correct:'democracy', words:['democrasy','democracy','democricy','democraacy'] },
+      { correct:'mythology', words:['mithology','mytology','mythology','mythollogy'] },
+      { correct:'temple', words:['tempel','templ','tample','temple'] },
+    ],
+    typeC: [
+      { sentence:'Athens is the [[capital]] of Greece.',                         options:['capital','largest','oldest'] },
+      { sentence:'The Olympic Games were born in ancient [[Greece]].',           options:['Rome','Greece','Egypt'] },
+      { sentence:'The Acropolis is built on top of a [[hill]].',                 options:['hill','mountain','island'] },
+    ],
+  },
+  capetown: {
+    typeA: { pairs: [
+      { left:'Table Mountain', right:'has a flat top like a table.' },
+      { left:'Nelson Mandela', right:'was a leader of South Africa.' },
+      { left:'South Africa', right:'has 11 official languages.' },
+      { left:'The Cape of Good Hope', right:'is the southern tip of Africa.' },
+    ]},
+    typeB: [
+      { correct:'languages', words:['languajes','languages','lenguages','langueges'] },
+      { correct:'southern', words:['southren','sothern','sothirn','southern'] },
+      { correct:'freedom', words:['freadom','fredom','freedom','freedam'] },
+    ],
+    typeC: [
+      { sentence:'Cape Town is near the southern [[tip]] of Africa.',            options:['top','tip','end'] },
+      { sentence:'South Africa is known for its [[wildlife]].',                  options:['wildlife','nightlife','streetlife'] },
+      { sentence:'Nelson Mandela fought against [[apartheid]].',                 options:['apartheid','monarchy','democracy'] },
+    ],
+  },
+  nairobi: {
+    typeA: { pairs: [
+      { left:'The Maasai', right:'are a famous African tribe.' },
+      { left:'Safari', right:'means "journey" in Swahili.' },
+      { left:'The Serengeti', right:'is a famous wildlife park.' },
+      { left:'Mount Kenya', right:'is the highest peak in Kenya.' },
+    ]},
+    typeB: [
+      { correct:'safari', words:['safary','safari','safarii','saffari'] },
+      { correct:'wildlife', words:['wildlyfe','wildlive','wildlife','wildlifee'] },
+      { correct:'savanna', words:['savana','savanna','savannah','savvana'] },
+    ],
+    typeC: [
+      { sentence:'Kenya is famous for its [[safari]] parks.',                   options:['safari','desert','ocean'] },
+      { sentence:'Nairobi is the [[capital]] of Kenya.',                         options:['capital','largest','richest'] },
+      { sentence:'The [[giraffe]] is the tallest animal in the world.',          options:['elephant','giraffe','hippo'] },
+    ],
+  },
+  istanbul: {
+    typeA: { pairs: [
+      { left:'The Bosphorus', right:'divides Istanbul between two continents.' },
+      { left:'The Blue Mosque', right:'has six minarets.' },
+      { left:'Hagia Sophia', right:'was originally a church, then a mosque.' },
+      { left:'Istanbul', right:'was once called Constantinople.' },
+    ]},
+    typeB: [
+      { correct:'mosque', words:['mosk','mosque','mosqe','moosque'] },
+      { correct:'continent', words:['continint','contintent','continent','continant'] },
+      { correct:'minaret', words:['minarete','minaret','minarett','menarette'] },
+    ],
+    typeC: [
+      { sentence:'Istanbul is the only city on [[two]] continents.',             options:['one','two','three'] },
+      { sentence:'Turkey is located between [[Europe]] and Asia.',               options:['Africa','Europe','America'] },
+      { sentence:'Turkish [[coffee]] is very strong and thick.',                 options:['coffee','tea','juice'] },
+    ],
+  },
+  mumbai: {
+    typeA: { pairs: [
+      { left:'Bollywood', right:'is the Indian film industry.' },
+      { left:'The Taj Mahal', right:'is a famous monument in India.' },
+      { left:'The Ganges', right:'is a sacred river in India.' },
+      { left:'Cricket', right:'is the most popular sport in India.' },
+    ]},
+    typeB: [
+      { correct:'bollywood', words:['bolywood','bollywod','bollywood','bolliwood'] },
+      { correct:'sacred', words:['sacredd','sacrid','sacred','saccred'] },
+      { correct:'cricket', words:['criket','crickett','cricket','cricet'] },
+    ],
+    typeC: [
+      { sentence:'India has the [[second]] largest population in the world.',    options:['first','second','third'] },
+      { sentence:'The [[rupee]] is the currency of India.',                      options:['rupee','peso','franc'] },
+      { sentence:'Mumbai is on the [[west]] coast of India.',                   options:['east','west','north'] },
+    ],
+  },
+  bangkok: {
+    typeA: { pairs: [
+      { left:'Muay Thai', right:'is a traditional combat sport in Thailand.' },
+      { left:'The Grand Palace', right:'is the royal complex in Bangkok.' },
+      { left:'Tuk-tuks', right:'are three-wheeled vehicles in Thailand.' },
+      { left:'Buddhism', right:'is the main religion in Thailand.' },
+    ]},
+    typeB: [
+      { correct:'temple', words:['tempel','temple','tempel','tempal'] },
+      { correct:'buddhism', words:['budism','buddism','buddhism','budhhism'] },
+      { correct:'tropical', words:['tropikal','tropicall','tropicle','tropical'] },
+    ],
+    typeC: [
+      { sentence:'Thailand is known as the Land of [[Smiles]].',                 options:['Temples','Smiles','Tigers'] },
+      { sentence:'The [[baht]] is the currency of Thailand.',                    options:['baht','yen','rupee'] },
+      { sentence:'Thai [[food]] is spicy and flavorful.',                        options:['food','music','dance'] },
+    ],
+  },
+  china: {
+    typeA: { pairs: [
+      { left:'The Great Wall', right:'stretches over 13,000 miles.' },
+      { left:'The Silk Road', right:'was an ancient trade route.' },
+      { left:'The Forbidden City', right:'was home to Chinese emperors.' },
+      { left:'Mandarin', right:'is the most spoken language in the world.' },
+    ]},
+    typeB: [
+      { correct:'dynasty', words:['dinesty','dynasty','dynastiy','dynastee'] },
+      { correct:'emperor', words:['emprror','emperur','emporer','emperor'] },
+      { correct:'ancient', words:['anciant','ancien','ancient','anciint'] },
+    ],
+    typeC: [
+      { sentence:'China has the largest [[population]] in the world.',           options:['area','population','army'] },
+      { sentence:'The [[dragon]] is an important symbol in Chinese culture.',    options:['tiger','dragon','panda'] },
+      { sentence:'Chinese people celebrate the [[Lunar]] New Year.',             options:['Solar','Lunar','Civil'] },
+    ],
+  },
+  beijing: {
+    typeA: { pairs: [
+      { left:'The Summer Palace', right:'is a beautiful park in Beijing.' },
+      { left:'Peking duck', right:'is a famous Chinese dish.' },
+      { left:'The Bird\'s Nest', right:'was built for the 2008 Olympics.' },
+      { left:'Tiananmen Square', right:'is the world\'s largest public square.' },
+    ]},
+    typeB: [
+      { correct:'capital', words:['capitall','capitol','capital','captial'] },
+      { correct:'olympics', words:['olympics','olimpics','olymipcs','olympiics'] },
+      { correct:'noodles', words:['nudels','noodels','noodles','noodlles'] },
+    ],
+    typeC: [
+      { sentence:'Beijing is the [[capital]] city of China.',                   options:['capital','oldest','largest'] },
+      { sentence:'The 2008 Summer [[Olympics]] were held in Beijing.',           options:['Olympics','WorldCup','Expo'] },
+      { sentence:'Chinese [[calligraphy]] is a traditional art form.',           options:['calligraphy','painting','sculpture'] },
+    ],
+  },
+  auckland: {
+    typeA: { pairs: [
+      { left:'New Zealand', right:'is made up of two main islands.' },
+      { left:'Kiwi', right:'is a bird that cannot fly.' },
+      { left:'The Maori', right:'are the indigenous people of New Zealand.' },
+      { left:'Rugby', right:'is the national sport of New Zealand.' },
+    ]},
+    typeB: [
+      { correct:'island', words:['iland','ilsand','island','iseland'] },
+      { correct:'indigenous', words:['indiginous','indigenous','indegenous','indeginus'] },
+      { correct:'rugby', words:['rugbi','rugby','rugboy','rugbby'] },
+    ],
+    typeC: [
+      { sentence:'New Zealand is in the [[Pacific]] Ocean.',                     options:['Atlantic','Pacific','Indian'] },
+      { sentence:'The All Blacks are New Zealand\'s famous [[rugby]] team.',     options:['rugby','cricket','soccer'] },
+      { sentence:'New Zealand is known for its stunning [[nature]].',            options:['technology','nature','history'] },
+    ],
+  },
+  honolulu: {
+    typeA: { pairs: [
+      { left:'Hawaii', right:'is a group of volcanic islands.' },
+      { left:'Hula', right:'is a traditional Hawaiian dance.' },
+      { left:'Pearl Harbor', right:'is a naval base in Hawaii.' },
+      { left:'Surfing', right:'is very popular in Hawaii.' },
+    ]},
+    typeB: [
+      { correct:'volcano', words:['volcono','volcanoe','volcano','volkan'] },
+      { correct:'surfing', words:['surving','surfing','surfeng','surfingg'] },
+      { correct:'tropical', words:['tropicl','tropical','tropicall','tropikle'] },
+    ],
+    typeC: [
+      { sentence:'Hawaii is the [[50th]] state of the USA.',                    options:['48th','49th','50th'] },
+      { sentence:'The [[hula]] is a traditional Hawaiian dance.',               options:['hula','tango','salsa'] },
+      { sentence:'Hawaii is famous for its [[volcanoes]].',                      options:['volcanoes','glaciers','deserts'] },
+    ],
+  },
+};
+
+// ─────────────────────────────────────────────
+// 4. ESTADO DO JOGO
+//    Objeto central que mantém todos os dados
+//    durante uma partida
+// ─────────────────────────────────────────────
+
+/**
+ * gameState – estado global mutável do jogo
+ * Resetado ao iniciar nova partida via initGameState()
+ */
+let gameState = {
+  teams: [],            // Array de equipes: {name, logo, members:[{name,stamps:[],blockedRounds}]}
+  currentTeamIdx: 0,    // Índice da equipe atual
+  currentMemberIdx: [], // Índice do membro atual por equipe
+  boardCells: [],       // Array de 40 células: {type, destinationId, locked, lockedRounds}
+  pawns: [],            // Array de peões: {teamIdx, memberIdx, cellIdx}
+  activePawnIdx: 0,     // Peão ativo no momento
+  phase: 'idle',        // 'idle' | 'rolled' | 'challenge' | 'special'
+  diceValue: 0,         // Último valor do dado
+  extraTurn: false,     // Flag de turno duplo (carta azul b)
+  extraTurnUsed: false, // Se o turno extra já foi usado
+  gameOver: false,
+};
+
+// ─────────────────────────────────────────────
+// 5. UTILITÁRIOS
+// ─────────────────────────────────────────────
+
+/** Retorna número inteiro aleatório entre min e max (inclusivos) */
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+/** Embaralha array in-place (Fisher-Yates) */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** Clona objeto profundamente via JSON */
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+/** Escolhe elemento aleatório de array */
+function randPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/** Escolhe N elementos aleatórios únicos de um array */
+function randPickN(arr, n) { return shuffle([...arr]).slice(0, n); }
+
+/** Formata nome com letras iniciais maiúsculas */
+function titleCase(str) { return str.replace(/\b\w/g, c => c.toUpperCase()); }
+
+// ─────────────────────────────────────────────
+// 6. ÁUDIO
+// ─────────────────────────────────────────────
+
+/** audioCtx – contexto de áudio global */
+let bgMusicEl = null;          // Elemento de música de fundo
+let bgMusicIdx = 0;            // Índice da faixa atual
+let bgMusicOrder = [];         // Ordem aleatória das faixas
+let menuMusicEl = null;        // Música do menu
+let sfxCache = {};             // Cache de SFX
+
+/**
+ * playSfx – reproduz efeito sonoro
+ * @param {string} key – chave do SFX em objeto SFX
+ */
+function playSfx(key) {
+  try {
+    const src = SFX[key];
+    if (!src) return;
+    if (!sfxCache[key]) {
+      sfxCache[key] = new Audio(src);
+    }
+    const a = sfxCache[key].cloneNode();
+    a.volume = 0.7;
+    a.play().catch(() => {});
+  } catch(e) {}
+}
+
+/**
+ * startMenuMusic – inicia a música do menu
+ */
+function startMenuMusic() {
+  stopAllMusic();
+  try {
+    menuMusicEl = new Audio(MUSIC_MENU);
+    menuMusicEl.loop = true;
+    menuMusicEl.volume = 0.35;
+    menuMusicEl.play().catch(() => {});
+  } catch(e) {}
+}
+
+/**
+ * startGameMusic – inicia músicas de fundo do jogo em ordem aleatória
+ */
+function startGameMusic() {
+  stopAllMusic();
+  bgMusicOrder = shuffle([...Array(MUSIC_TRACKS.length).keys()]);
+  bgMusicIdx = 0;
+  playNextTrack();
+}
+
+/** playNextTrack – reproduz próxima faixa da sequência */
+function playNextTrack() {
+  try {
+    const idx = bgMusicOrder[bgMusicIdx % bgMusicOrder.length];
+    bgMusicEl = new Audio(MUSIC_TRACKS[idx]);
+    bgMusicEl.volume = 0.3;
+    bgMusicEl.play().catch(() => {});
+    bgMusicEl.onended = () => {
+      bgMusicIdx++;
+      playNextTrack();
+    };
+  } catch(e) {}
+}
+
+/** stopAllMusic – para toda música em reprodução */
+function stopAllMusic() {
+  if (bgMusicEl)   { bgMusicEl.pause();   bgMusicEl.src = ''; bgMusicEl = null; }
+  if (menuMusicEl) { menuMusicEl.pause(); menuMusicEl.src = ''; menuMusicEl = null; }
+}
+
+// ─────────────────────────────────────────────
+// 7. SETUP / MENU
+// ─────────────────────────────────────────────
+
+/**
+ * setupTeams – estrutura padrão de duas equipes
+ * usada ao inicializar a tela de configuração
+ */
+let setupTeams = [
+  { name:'Equipe Alpha', logo:'🦁', members:[] },
+  { name:'Equipe Beta',  logo:'🐉', members:[] },
+];
+
+/** Índice da equipe sendo editada no emoji picker */
+let emojiTargetTeam = -1;
+
+/**
+ * renderSetup – renderiza os cards de equipe na tela de configuração
+ */
+function renderSetup() {
+  const container = document.getElementById('teams-setup-container');
+  container.innerHTML = '';
+
+  setupTeams.forEach((team, tIdx) => {
+    const memberCount = team.members.length;
+    const card = document.createElement('div');
+    card.className = 'team-setup-card';
+    card.dataset.teamIdx = tIdx;
+    card.innerHTML = `
+      <div class="team-header">
+        <button class="team-logo-btn" onclick="openEmojiPicker(${tIdx})">${team.logo}</button>
+        <input class="team-name-input" value="${team.name}" 
+               oninput="updateTeamName(${tIdx}, this.value)" 
+               placeholder="Nome da Equipe" />
+        <span class="team-count">(${memberCount} aluno${memberCount !== 1 ? 's' : ''})</span>
+      </div>
+      <div class="members-area" id="members-area-${tIdx}"
+           ondragover="event.preventDefault(); this.classList.add('drag-over')"
+           ondragleave="this.classList.remove('drag-over')"
+           ondrop="handleDrop(event, ${tIdx})">
+        ${team.members.map((m, mIdx) => `
+          <div class="member-chip" draggable="true"
+               ondragstart="handleDragStart(event, ${tIdx}, ${mIdx})"
+               ondragend="document.querySelectorAll('.members-area').forEach(a=>a.classList.remove('drag-over'))">
+            👤 ${m}
+            <button class="remove-btn" onclick="removeMember(${tIdx}, ${mIdx})">✕</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="add-member-area">
+        <input class="add-member-input" id="new-member-input-${tIdx}"
+               placeholder="Adicionar aluno(s)... ou cole uma lista"
+               onkeydown="if(event.key==='Enter') addMember(${tIdx})"
+               oninput="autoAddIfMultiple(${tIdx}, this)" />
+        <button class="btn btn-green btn-sm" onclick="addMember(${tIdx})">+ Adicionar</button>
+      </div>
+      <div class="io-row">
+        <button class="btn btn-ghost btn-sm" onclick="clearTeam(${tIdx})">🗑️ Limpar</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+/**
+ * autoAddIfMultiple – detecta lista colada e adiciona vários alunos
+ * @param {number} tIdx – índice da equipe
+ * @param {HTMLInputElement} input – campo de texto
+ */
+function autoAddIfMultiple(tIdx, input) {
+  const val = input.value;
+  // Verifica se há múltiplas entradas (vírgulas ou quebras de linha)
+  if (val.includes(',') || val.includes('\n')) {
+    const names = val.split(/[,\n]/)
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+    if (names.length > 1) {
+      names.forEach(name => {
+        if (name && !setupTeams[tIdx].members.includes(name)) {
+          setupTeams[tIdx].members.push(titleCase(name));
+        }
+      });
+      input.value = '';
+      playSfx('click');
+      renderSetup();
+    }
+  }
+}
+
+/**
+ * updateTeamName – atualiza nome da equipe
+ * @param {number} tIdx – índice da equipe
+ * @param {string} val – novo nome
+ */
+function updateTeamName(tIdx, val) {
+  setupTeams[tIdx].name = val;
+  // Atualiza apenas o counter sem re-render completo
+  const countEl = document.querySelector(`[data-team-idx="${tIdx}"] .team-count`);
+  if (countEl) {
+    const n = setupTeams[tIdx].members.length;
+    countEl.textContent = `(${n} aluno${n !== 1 ? 's' : ''})`;
+  }
+}
+
+/**
+ * addMember – adiciona aluno individualmente
+ * @param {number} tIdx – índice da equipe
+ */
+function addMember(tIdx) {
+  const input = document.getElementById(`new-member-input-${tIdx}`);
+  const raw = input.value.trim();
+  if (!raw) return;
+  // Suporte a lista
+  const names = raw.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+  names.forEach(name => {
+    if (name && !setupTeams[tIdx].members.includes(name)) {
+      setupTeams[tIdx].members.push(titleCase(name));
+    }
+  });
+  input.value = '';
+  playSfx('click');
+  renderSetup();
+}
+
+/**
+ * removeMember – remove aluno da equipe
+ * @param {number} tIdx – índice da equipe
+ * @param {number} mIdx – índice do membro
+ */
+function removeMember(tIdx, mIdx) {
+  setupTeams[tIdx].members.splice(mIdx, 1);
+  playSfx('click');
+  renderSetup();
+}
+
+/**
+ * clearTeam – remove todos os membros de uma equipe
+ * @param {number} tIdx – índice da equipe
+ */
+function clearTeam(tIdx) {
+  setupTeams[tIdx].members = [];
+  renderSetup();
+}
+
+// ── DRAG & DROP ──
+
+let dragData = null; // { fromTeam, fromMemberIdx, name }
+
+function handleDragStart(event, tIdx, mIdx) {
+  dragData = {
+    fromTeam: tIdx,
+    fromMemberIdx: mIdx,
+    name: setupTeams[tIdx].members[mIdx],
+  };
+  event.dataTransfer.effectAllowed = 'move';
+}
+
+function handleDrop(event, toTeam) {
+  event.preventDefault();
+  document.querySelectorAll('.members-area').forEach(a => a.classList.remove('drag-over'));
+  if (!dragData || dragData.fromTeam === toTeam) { dragData = null; return; }
+
+  // Remove da equipe origem
+  setupTeams[dragData.fromTeam].members.splice(dragData.fromMemberIdx, 1);
+  // Adiciona na equipe destino
+  if (!setupTeams[toTeam].members.includes(dragData.name)) {
+    setupTeams[toTeam].members.push(dragData.name);
+  }
+  dragData = null;
+  playSfx('click');
+  renderSetup();
+}
+
+// ── EMOJI PICKER ──
+
+/**
+ * openEmojiPicker – abre o seletor de emoji para a equipe
+ * @param {number} tIdx – índice da equipe
+ */
+function openEmojiPicker(tIdx) {
+  emojiTargetTeam = tIdx;
+  const grid = document.getElementById('emoji-grid');
+  grid.innerHTML = EMOJI_LIST.map(e =>
+    `<button class="emoji-opt" onclick="selectEmoji('${e}')">${e}</button>`
+  ).join('');
+  document.getElementById('emoji-overlay').classList.remove('inactive');
+  playSfx('click');
+}
+
+/** selectEmoji – seleciona o emoji para a equipe */
+function selectEmoji(emoji) {
+  if (emojiTargetTeam >= 0) {
+    setupTeams[emojiTargetTeam].logo = emoji;
+    renderSetup();
+  }
+  closeEmojiPicker();
+}
+
+function closeEmojiPicker(event) {
+  if (!event || event.target === document.getElementById('emoji-overlay')) {
+    document.getElementById('emoji-overlay').classList.add('inactive');
+    emojiTargetTeam = -1;
+  }
+}
+
+// ─────────────────────────────────────────────
+// 8. INICIALIZAÇÃO DO TABULEIRO
+// ─────────────────────────────────────────────
+
+/**
+ * buildBoardCells – constrói o array de células do tabuleiro
+ * Distribui destinos, casas azuis e vermelhas
+ * @returns {Array} boardCells
+ */
+function buildBoardCells() {
+  const cells = [];
+  const totalSpecialBlue = Math.round(TOTAL_CELLS * BLUE_RATIO);  // 8
+  const totalSpecialRed  = Math.round(TOTAL_CELLS * RED_RATIO);   // 8
+  const totalDestination = TOTAL_CELLS - totalSpecialBlue - totalSpecialRed; // 24
+
+  // Cria células de destino (usa DESTINATIONS array ciclicamente)
+  for (let i = 0; i < TOTAL_CELLS; i++) {
+    cells.push({ type: 'destination', destinationId: null, locked: false, lockedRounds: 0 });
+  }
+
+  // Atribui destinos em ordem (célula 0 = START, restantes = destinos da lista)
+  cells[0].destinationId = 'start'; // única casa START
+  for (let i = 1; i < TOTAL_CELLS; i++) {
+    // Usa destinos 1..23 (sem o 'start') ciclicamente
+    const destArray = DESTINATIONS.slice(1); // remove o 'start' da lista
+    cells[i].destinationId = destArray[(i - 1) % destArray.length].id;
+  }
+
+  // Seleciona posições para especiais respeitando gap mínimo de 2
+  const specialPositions = pickSpecialPositions(TOTAL_CELLS, totalSpecialBlue + totalSpecialRed);
+
+  // Divide em azuis e vermelhas
+  const bluePos = specialPositions.slice(0, totalSpecialBlue);
+  const redPos  = specialPositions.slice(totalSpecialBlue);
+
+  bluePos.forEach(i => { cells[i].type = 'blue'; cells[i].destinationId = null; });
+  redPos.forEach(i  => { cells[i].type = 'red';  cells[i].destinationId = null; });
+
+  // Casa 0 sempre é START
+  cells[0].type = 'destination';
+  cells[0].destinationId = 'start';
+
+  return cells;
+}
+
+/**
+ * pickSpecialPositions – escolhe posições aleatórias respeitando gap mínimo
+ * @param {number} total – total de células
+ * @param {number} count – quantas posições especiais
+ * @returns {Array<number>} posições selecionadas
+ */
+function pickSpecialPositions(total, count) {
+  const forbidden = new Set([0]); // célula 0 = START, nunca especial
+  const positions = [];
+  let attempts = 0;
+
+  while (positions.length < count && attempts < 10000) {
+    attempts++;
+    const pos = randInt(1, total - 1);
+    if (forbidden.has(pos)) continue;
+
+    // Verifica gap mínimo com todas posições já escolhidas
+    let valid = true;
+    for (const p of positions) {
+      const dist = Math.min(Math.abs(p - pos), total - Math.abs(p - pos));
+      if (dist < SPECIAL_MIN_GAP + 1) { valid = false; break; }
+    }
+
+    if (valid) {
+      positions.push(pos);
+      // Marca vizinhos como proibidos
+      for (let d = 1; d <= SPECIAL_MIN_GAP; d++) {
+        forbidden.add((pos + d) % total);
+        forbidden.add((pos - d + total) % total);
+      }
+    }
+  }
+
+  return positions;
+}
+
+/**
+ * renderBoard – renderiza todas as células no DOM com layout correto
+ */
+function renderBoard() {
+  const grid = document.getElementById('board-cells-grid');
+  grid.innerHTML = '';
+
+  const positions = getBoardPositions(TOTAL_CELLS);
+
+  gameState.boardCells.forEach((cell, idx) => {
+    const pos = positions[idx];
+    const el = document.createElement('div');
+    el.className = 'cell';
+    el.id = `cell-${idx}`;
+    el.dataset.cellIdx = idx;
+
+    if (cell.type === 'blue')      el.classList.add('blue-cell');
+    else if (cell.type === 'red')  el.classList.add('red-cell');
+    else                           el.classList.add('destination');
+    if (idx === 0)                 el.classList.add('start-cell');
+
+    el.style.left   = pos.x + 'px';
+    el.style.top    = pos.y + 'px';
+    el.style.width  = pos.w + 'px';
+    el.style.height = pos.h + 'px';
+
+    const dest = cell.destinationId
+      ? DESTINATIONS.find(d => d.id === cell.destinationId)
+      : null;
+
+    // Build inner content
+    const inner = document.createElement('div');
+    inner.className = 'cell-inner';
+
+    if (cell.type === 'destination' && dest) {
+      if (idx === 0) {
+        // START cell
+        const startEmoji = SHOW_CELL_EMOJIS ? '🏠' : '';
+        inner.innerHTML = `
+          <div class="cell-emoji-fallback" style="font-size:1.2rem;">${startEmoji}</div>
+          <div class="cell-label" style="color:var(--accent1);">START</div>
+        `;
+      } else {
+        const fallbackDisplay = SHOW_CELL_EMOJIS ? 'none' : 'none';
+        inner.innerHTML = `
+          <img src="${IMAGE_BASE}${dest.image}" alt="${dest.name}"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="cell-emoji-fallback" style="display:${SHOW_CELL_EMOJIS ? 'none' : 'none'};">${SHOW_CELL_EMOJIS ? dest.emoji : ''}</div>
+          <div class="cell-label">${dest.name}</div>
+        `;
+      }
+    } else if (cell.type === 'blue') {
+      inner.innerHTML = `
+        <div class="cell-special-icon">
+          <div class="big-face">${SHOW_CELL_EMOJIS ? '😊' : ''}</div>
+          <div class="small-lbl" style="color:#7ac8ff;">Sorte</div>
+        </div>
+        <div class="cell-label">Carta Azul</div>
+      `;
+    } else if (cell.type === 'red') {
+      inner.innerHTML = `
+        <div class="cell-special-icon">
+          <div class="big-face">${SHOW_CELL_EMOJIS ? '😢' : ''}</div>
+          <div class="small-lbl" style="color:#ff9090;">Azar</div>
+        </div>
+        <div class="cell-label">Carta Vermelha</div>
+      `;
+    }
+
+    if (cell.locked) el.classList.add('locked');
+    el.appendChild(inner);
+    grid.appendChild(el);
+  });
+}
+
+/**
+ * sizeBoardContainer – calcula e aplica o tamanho quadrado ideal para o tabuleiro
+ * com base no espaço disponível no #board-wrapper, e posiciona a área central do dado
+ */
+function sizeBoardContainer() {
+  const wrapper = document.getElementById('board-wrapper');
+  const container = document.getElementById('board-container');
+  if (!wrapper || !container) return;
+
+  const wRect = wrapper.getBoundingClientRect();
+  // FIX 10: Use 96% of available space, biased toward height to avoid cutoff
+  const avW = wRect.width  - 12;
+  const avH = wRect.height - 12;
+  const size = Math.max(300, Math.min(avW, avH));
+
+  container.style.width  = size + 'px';
+  container.style.height = size + 'px';
+
+  // Center the container explicitly
+  container.style.margin = 'auto';
+
+  // Position dice center area inside the inner square
+  const cellSize = getCellSize(size, TOTAL_CELLS);
+  const center = document.getElementById('board-center-area');
+  if (center) {
+    const inner = size - 2 * cellSize - 4;
+    const offset = cellSize + 2;
+    center.style.left   = offset + 'px';
+    center.style.top    = offset + 'px';
+    center.style.width  = inner + 'px';
+    center.style.height = inner + 'px';
+  }
+}
+
+/**
+ * getCellSize – calcula o tamanho de cada célula em pixels
+ * @param {number} boardSize – tamanho do lado do tabuleiro
+ * @param {number} N         – total de células
+ */
+function getCellSize(boardSize, N) {
+  const perSide = Math.floor(N / 4); // 10
+  const gap = 2; // px entre células
+  const slots = perSide + 1; // 11 slots por lado
+  // FIX 10: scale cells to fill board edge tightly (160% equivalent)
+  return Math.floor((boardSize - gap * slots) / slots);
+}
+
+/**
+ * getBoardPositions – calcula posições em PIXELS para cada célula
+ * No tabuleiro quadrado: 10 células por lado + 4 cantos = 40 células
+ * Sentido horário começando do canto inferior-esquerdo (START)
+ * Ordem: esquerda (baixo→cima), topo (esq→dir), direita (cima→baixo), base (dir→esq)
+ *
+ * @param {number} N – total de células (deve ser 40)
+ * @returns {Array} posições com {x, y, w, h} em pixels
+ */
+function getBoardPositions(N) {
+  const container = document.getElementById('board-container');
+  const boardSize = container ? container.offsetWidth : 600;
+
+  const gap = 2;
+  const perSide = Math.floor(N / 4); // 10 por lado
+  const corners = 4;
+  // Total slots: 4 lados × (perSide-1) células internas + 4 cantos = 40
+  // Cada lado: 1 canto + (perSide-1) internas → perSide+1 slots total incluindo ambos cantos
+  // Calculamos tamanho da célula para caber exatamente:
+  const slotsPerSide = perSide + 1; // 11 (canto1 + 9 internas + canto2, mas compartilhamos cantos)
+  // Lado = (slotsPerSide * cellSize) + (slotsPerSide-1)*gap = boardSize
+  // cellSize = (boardSize - (slotsPerSide-1)*gap) / slotsPerSide
+  const cellSize = Math.floor((boardSize - (slotsPerSide - 1) * gap) / slotsPerSide);
+  const step = cellSize + gap;
+
+  const positions = [];
+
+  // ── Percurso das 40 células (sentido horário) ──
+  // 0 = canto inferior-esquerdo (START)
+  // 1..9  = lado esquerdo, subindo
+  // 10 = canto superior-esquerdo
+  // 11..19 = topo, indo para direita
+  // 20 = canto superior-direito
+  // 21..29 = lado direito, descendo
+  // 30 = canto inferior-direito
+  // 31..39 = base, indo para esquerda
+
+  const maxCoord = (slotsPerSide - 1) * step; // posição do lado oposto
+
+  // Célula 0: canto inf-esq
+  positions.push({ x: 0, y: maxCoord, w: cellSize, h: cellSize });
+
+  // Células 1–9: lado esquerdo, subindo
+  for (let i = 1; i <= perSide - 1; i++) {
+    positions.push({ x: 0, y: maxCoord - i * step, w: cellSize, h: cellSize });
+  }
+
+  // Célula 10: canto sup-esq
+  positions.push({ x: 0, y: 0, w: cellSize, h: cellSize });
+
+  // Células 11–19: topo, indo para direita
+  for (let i = 1; i <= perSide - 1; i++) {
+    positions.push({ x: i * step, y: 0, w: cellSize, h: cellSize });
+  }
+
+  // Célula 20: canto sup-dir
+  positions.push({ x: maxCoord, y: 0, w: cellSize, h: cellSize });
+
+  // Células 21–29: lado direito, descendo
+  for (let i = 1; i <= perSide - 1; i++) {
+    positions.push({ x: maxCoord, y: i * step, w: cellSize, h: cellSize });
+  }
+
+  // Célula 30: canto inf-dir
+  positions.push({ x: maxCoord, y: maxCoord, w: cellSize, h: cellSize });
+
+  // Células 31–39: base, indo para esquerda
+  for (let i = 1; i <= perSide - 1; i++) {
+    positions.push({ x: maxCoord - i * step, y: maxCoord, w: cellSize, h: cellSize });
+  }
+
+  return positions;
+}
+
+// ─────────────────────────────────────────────
+// 9. LÓGICA DO JOGO
+// ─────────────────────────────────────────────
+
+/**
+ * startGame – inicia o jogo a partir das configurações
+ * Valida equipes, sorteia ordem, inicializa estado
+ */
+function startGame() {
+  // Valida equipes
+  const valid = setupTeams.every(t => t.members.length > 0);
+  if (!valid) {
+    showToast('⚠️ Cada equipe precisa ter pelo menos 1 aluno!', 'bad', 3000);
+    return;
+  }
+
+  playSfx('click');
+
+  // Inicializa estado do jogo
+  initGameState();
+
+  // Mostra tela do jogo
+  showScreen('game');
+  stopAllMusic();
+  drawFirstTeam(() => {
+    startGameMusic();
+    updateUI();
+    showToast(`🎲 ${gameState.teams[gameState.currentTeamIdx].name} começa!`, 'gold', 3000);
+  });
+}
+
+/**
+ * initGameState – inicializa o estado global do jogo
+ * a partir das setupTeams configurados
+ */
+function initGameState() {
+  gameState.teams = setupTeams.map(t => ({
+    name: t.name,
+    logo: t.logo,
+    members: t.members.map(m => ({
+      name: m,
+      stamps: [],
+      blockedRounds: 0,
+      briefcases: 0,
+    })),
+    points: 0,
+  }));
+
+  gameState.currentTeamIdx  = 0;
+  gameState.currentMemberIdx = gameState.teams.map(() => 0);
+  gameState.boardCells = buildBoardCells();
+  gameState.phase = 'idle';
+  gameState.diceValue = 0;
+  gameState.extraTurn = false;
+  gameState.extraTurnUsed = false;
+  gameState.gameOver = false;
+
+  // Fix 2: Um peão por EQUIPE (não por membro)
+  gameState.pawns = gameState.teams.map((team, tIdx) => ({
+    teamIdx: tIdx,
+    cellIdx: 0,
+  }));
+  gameState.activePawnIdx = 0;
+
+  // Dimensiona o container e renderiza após layout estabilizar
+  setTimeout(() => {
+    sizeBoardContainer();
+    renderBoard();
+    renderPawns();
+  }, 60);
+}
+
+/**
+ * drawFirstTeam – sorteia animadamente quem começa
+ * @param {Function} callback – função chamada após o sorteio
+ */
+function drawFirstTeam(callback) {
+  const overlay = document.getElementById('draw-overlay');
+  overlay.innerHTML = `
+    <h2 style="font-family:var(--font-title);font-size:2.5rem;color:var(--accent1);text-shadow:0 0 20px rgba(245,197,24,.6)">
+      🎲 SORTEIO! 🎲
+    </h2>
+    <p style="font-family:var(--font-main);opacity:.7;font-size:1.1rem">Descobrindo quem começa...</p>
+  `;
+  overlay.style.display = 'flex';
+
+  // Animação de flip nos nomes das equipes
+  let flipCount = 0;
+  const maxFlips = 12;
+  const interval = setInterval(() => {
+    const team = gameState.teams[flipCount % gameState.teams.length];
+    overlay.innerHTML = `
+      <h2 style="font-family:var(--font-title);font-size:2.5rem;color:var(--accent1)">🎲 SORTEIO! 🎲</h2>
+      <div class="draw-card draw-flipping">
+        <div style="font-size:4rem">${team.logo}</div>
+        <div style="font-family:var(--font-title);font-size:1.8rem;color:white">${team.name}</div>
+      </div>
+    `;
+    flipCount++;
+    if (flipCount >= maxFlips) {
+      clearInterval(interval);
+      // Sorteia equipe
+      const winnerIdx = randInt(0, gameState.teams.length - 1);
+      gameState.currentTeamIdx = winnerIdx;
+      gameState.activePawnIdx = findPawnIdx(winnerIdx);
+
+      const winner = gameState.teams[winnerIdx];
+      overlay.innerHTML = `
+        <h2 style="font-family:var(--font-title);font-size:2.5rem;color:var(--accent1)">🏁 COMEÇA!</h2>
+        <div class="draw-card" style="animation:popIn .4s ease">
+          <div style="font-size:5rem">${winner.logo}</div>
+          <div style="font-family:var(--font-title);font-size:2rem;color:var(--accent1)">${winner.name}</div>
+        </div>
+      `;
+      playSfx('correct');
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        callback();
+      }, 2000);
+    }
+  }, 180);
+}
+
+/**
+ * findPawnIdx – retorna índice do peão da equipe (um peão por equipe)
+ */
+function findPawnIdx(tIdx) {
+  return gameState.pawns.findIndex(p => p.teamIdx === tIdx);
+}
+
+/**
+ * rollDice – executa o lançamento do dado
+ * Ponto de entrada principal do turno do jogador
+ */
+function rollDice() {
+  if (gameState.phase !== 'idle') return;
+  if (gameState.gameOver) return;
+
+  const diceBtn = document.getElementById('dice-btn');
+  diceBtn.disabled = true;
+  diceBtn.classList.add('rolling');
+  playSfx('dice');
+
+  // Checa se o membro atual está bloqueado
+  const team   = gameState.teams[gameState.currentTeamIdx];
+  const mIdx   = gameState.currentMemberIdx[gameState.currentTeamIdx];
+  const member = team.members[mIdx];
+
+  if (member.blockedRounds > 0) {
+    member.blockedRounds--;
+    setTimeout(() => {
+      diceBtn.classList.remove('rolling');
+      diceBtn.disabled = false;
+      showBlockedBadge(member.name, member.blockedRounds + 1);
+      nextTurn();
+    }, 800);
+    return;
+  }
+
+  // Anima o dado
+  let animFrames = 0;
+  const maxFrames = 8;
+  const animInterval = setInterval(() => {
+    const face = randInt(1, 6);
+    document.getElementById('dice-result-display').textContent = DICE_FACES[face - 1] + ' ' + face;
+    animFrames++;
+    if (animFrames >= maxFrames) {
+      clearInterval(animInterval);
+      const value = randInt(1, 6);
+      gameState.diceValue = value;
+      document.getElementById('dice-result-display').textContent = DICE_FACES[value - 1] + ' ' + value;
+      diceBtn.classList.remove('rolling');
+
+      setTimeout(() => {
+        movePawn(value);
+      }, 400);
+    }
+  }, 80);
+}
+
+/**
+ * movePawn – move o peão ativo pelo número de casas
+ * @param {number} steps – quantas casas mover
+ */
+function movePawn(steps) {
+  const pawn = gameState.pawns[gameState.activePawnIdx];
+  let stepsLeft = steps;
+
+  gameState.phase = 'rolled';
+
+  // Animação passo a passo
+  const stepInterval = setInterval(() => {
+    if (stepsLeft <= 0) {
+      clearInterval(stepInterval);
+      landOnCell(pawn.cellIdx);
+      return;
+    }
+
+    const prevCell = pawn.cellIdx;
+    pawn.cellIdx = (pawn.cellIdx + 1) % TOTAL_CELLS;
+    // FIX 8: Award briefcase when passing/landing START
+    if (pawn.cellIdx === 0 && prevCell !== 0) {
+      awardBriefcase(pawn.teamIdx);
+    }
+    playSfx('move');
+    renderPawns();
+    stepsLeft--;
+  }, 300);
+}
+
+/**
+ * landOnCell – processa a ação ao cair numa casa
+ * @param {number} cellIdx – índice da casa
+ */
+function landOnCell(cellIdx) {
+  const cell = gameState.boardCells[cellIdx];
+
+  // Casa bloqueada → pula
+  if (cell.locked) {
+    showToast('🔒 Esta casa está bloqueada!', 'info', 2000);
+    setTimeout(() => nextTurn(), 2200);
+    return;
+  }
+
+  if (cell.type === 'blue') {
+    playSfx('blue');
+    setTimeout(() => openBlueCard(), 800);
+  } else if (cell.type === 'red') {
+    playSfx('red');
+    setTimeout(() => openRedCard(), 800);
+  } else if (cell.type === 'destination') {
+    if (cellIdx === 0) {
+      // Casa START - sem ação
+      setTimeout(() => nextTurn(), 800);
+      return;
+    }
+    playSfx('card');
+    setTimeout(() => openDestinationChallenge(cellIdx), 800);
+  }
+}
+
+/**
+ * nextTurn – avança para o próximo turno
+ * Lida com turno extra e ordem das equipes
+ */
+function nextTurn() {
+  gameState.phase = 'idle';
+  const diceBtn = document.getElementById('dice-btn');
+
+  // Decrementa travas de casas
+  gameState.boardCells.forEach(cell => {
+    if (cell.locked && cell.lockedRounds > 0) {
+      cell.lockedRounds--;
+      if (cell.lockedRounds <= 0) {
+        cell.locked = false;
+        renderBoard();
+        renderPawns();
+      }
+    }
+  });
+
+  // Turno extra?
+  if (gameState.extraTurn && !gameState.extraTurnUsed) {
+    gameState.extraTurnUsed = true;
+    showToast('🎯 Turno extra! Jogue novamente!', 'gold', 2500);
+    updateUI();
+    diceBtn.disabled = false;
+    return;
+  }
+
+  gameState.extraTurn = false;
+  gameState.extraTurnUsed = false;
+
+  // Próximo membro da equipe atual
+  const tIdx = gameState.currentTeamIdx;
+  gameState.currentMemberIdx[tIdx] =
+    (gameState.currentMemberIdx[tIdx] + 1) % gameState.teams[tIdx].members.length;
+
+  // Próxima equipe (round-robin)
+  gameState.currentTeamIdx = (gameState.currentTeamIdx + 1) % gameState.teams.length;
+
+  // Atualiza peão ativo (um peão por equipe)
+  const newTIdx = gameState.currentTeamIdx;
+  const newMIdx = gameState.currentMemberIdx[newTIdx];
+  gameState.activePawnIdx = findPawnIdx(newTIdx);
+
+  updateUI();
+  diceBtn.disabled = false;
+  // FIX 3: Clear dice result on new turn
+  const resultEl = document.getElementById('dice-result-display');
+  if (resultEl) resultEl.textContent = '🎲';
+
+  const team = gameState.teams[newTIdx];
+  const member = team.members[newMIdx];
+  showToast(`${team.logo} Vez de ${member.name}!`, 'info', 2500);
+}
+
+// ─────────────────────────────────────────────
+// 10. CASAS ESPECIAIS
+// ─────────────────────────────────────────────
+
+/**
+ * openBlueCard – abre o painel de carta azul com animação
+ */
+function openBlueCard() {
+  const modal = document.getElementById('challenge-modal');
+  modal.innerHTML = `
+    <div class="modal-title" style="color:var(--accent4)">🔵 Carta de Sorte!</div>
+    <div class="modal-subtitle">Escolha uma das cartas abaixo</div>
+    <div class="card-deck-area">
+      <div class="deck-pile deck-blue" id="blue-deck-pile">
+        <div class="deck-card"></div>
+        <div class="deck-card"></div>
+        <div class="deck-card"></div>
+      </div>
+      <div class="deck-cards-row" id="blue-cards-row"></div>
+    </div>
+  `;
+  document.getElementById('challenge-overlay').classList.remove('inactive');
+  setTimeout(() => animateCardsOut('blue', 3, () => renderBlueCardChoices()), 500);
+}
+
+/**
+ * animateCardsOut – anima 3 cartas saindo do baralho para a fileira
+ * @param {string} color – 'blue' | 'red' | 'white'
+ * @param {number} count – número de cartas
+ * @param {Function} cb  – callback após animação
+ */
+function animateCardsOut(color, count, cb) {
+  const row = document.getElementById(`${color}-cards-row`);
+  row.innerHTML = '';
+  // Card-back face by color
+  const backFace = color === 'blue' ? '😊' : color === 'red' ? '😢' : '❓';
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const card = document.createElement('div');
+      card.className = `choice-card ${color}-card card-back card-fly-in`;
+      card.style.animationDelay = (i * 0.12) + 's';
+      card.innerHTML = `<div class="card-face">${backFace}</div><div class="card-face-label">?</div>`;
+      card.dataset.cardIdx = i;
+      row.appendChild(card);
+      if (i === count - 1) {
+        setTimeout(cb, 600);
+      }
+    }, i * 200);
+  }
+}
+
+/**
+ * renderBlueCardChoices – revela e aplica a carta azul selecionada
+ */
+function renderBlueCardChoices() {
+  const row = document.getElementById('blue-cards-row');
+  const cards = row.querySelectorAll('.choice-card');
+
+  // Check if any player (other than current) has a briefcase
+  const tIdx = gameState.currentTeamIdx;
+  const mIdx = gameState.currentMemberIdx[tIdx];
+  const anyoneHasBriefcase = gameState.teams.some((t, ti) =>
+    t.members.some((m, mi) => {
+      if (ti === tIdx && mi === mIdx) return false;
+      return (m.briefcases || 0) > 0;
+    })
+  );
+
+  const roll = Math.random();
+  let result;
+  if (anyoneHasBriefcase && roll < 0.05) result = 'e'; // 5% steal briefcase
+  else if (roll < 0.38) result = 'a';
+  else if (roll < 0.66) result = 'b';
+  else if (roll < 0.85) result = 'c';
+  else                  result = 'd';
+
+  cards.forEach((card) => {
+    card.onclick = () => {
+      card.classList.remove('card-back');
+      card.classList.add('selected');
+      card.innerHTML = `<div class="card-face">😊</div><div class="card-face-label">Sorte!</div>`;
+      setTimeout(() => applyBlueCard(result), 600);
+    };
+  });
+}
+
+/**
+ * applyBlueCard – aplica o efeito da carta azul selecionada
+ * @param {string} result – 'a' | 'b' | 'c' | 'd'
+ */
+function applyBlueCard(result) {
+  const modal = document.getElementById('challenge-modal');
+  const team  = gameState.teams[gameState.currentTeamIdx];
+  const mIdx  = gameState.currentMemberIdx[gameState.currentTeamIdx];
+  const member = team.members[mIdx];
+
+  if (result === 'a') {
+    // Joga o dado novamente
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent4)">🎲 Jogue Novamente!</div>
+      <div class="special-options">
+        <div class="special-option blue-opt"><span class="opt-icon">🎲</span> ${member.name} pode lançar o dado novamente!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-blue btn-lg" onclick="closeBlueRedModal(); setTimeout(()=>{ rollDice(); }, 500)">Lançar!</button>
+      </div>
+    `;
+
+  } else if (result === 'b') {
+    // Dois turnos
+    gameState.extraTurn = true;
+    gameState.extraTurnUsed = false;
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent4)">✌️ Dois Turnos!</div>
+      <div class="special-options">
+        <div class="special-option blue-opt"><span class="opt-icon">🔄</span> ${member.name} vai jogar duas vezes esta rodada!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-blue btn-lg" onclick="closeBlueRedModal()">Ok!</button>
+      </div>
+    `;
+
+  } else if (result === 'c') {
+    // Bloqueia destino por 2 rodadas
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent4)">🔒 Bloquear Destino!</div>
+      <div class="modal-subtitle">Escolha um destino do tabuleiro para bloquear por 2 rodadas</div>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="btn btn-blue btn-md" onclick="activateLockDestinationMode()">Escolher Destino</button>
+      </div>
+    `;
+
+  } else if (result === 'd') {
+    // Move para destino específico
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent4)">✈️ Viagem Especial!</div>
+      <div class="modal-subtitle">Clique em qualquer destino no tabuleiro para se mover até lá</div>
+      <div style="text-align:center;margin-top:16px;">
+        <button class="btn btn-blue btn-md" onclick="activateChooseDestinationMode()">Escolher Destino</button>
+      </div>
+    `;
+  } else if (result === 'e') {
+    // Roubar mala premiada de outro jogador
+    stealBriefcase(modal, team, member);
+  }
+}
+
+/** closeBlueRedModal – fecha o painel de carta azul/vermelha */
+function closeBlueRedModal() {
+  clearChallengeTimer();
+  document.getElementById('challenge-overlay').classList.add('inactive');
+  if (!gameState.extraTurn) {
+    nextTurn();
+  } else {
+    gameState.phase = 'idle';
+    document.getElementById('dice-btn').disabled = false;
+    updateUI();
+  }
+}
+
+/** activateLockDestinationMode – marca células de destino como clicáveis para bloqueio */
+function activateLockDestinationMode() {
+  document.getElementById('challenge-overlay').classList.add('inactive');
+  gameState.phase = 'chooseLock';
+  showToast('🔒 Clique em um destino para bloqueá-lo!', 'info', 4000);
+
+  document.querySelectorAll('.cell.destination').forEach(el => {
+    const idx = parseInt(el.dataset.cellIdx);
+    if (idx !== 0) {
+      el.classList.add('clickable');
+      el.onclick = () => lockDestination(idx);
+    }
+  });
+}
+
+/** lockDestination – bloqueia uma casa de destino */
+function lockDestination(cellIdx) {
+  gameState.boardCells[cellIdx].locked = true;
+  gameState.boardCells[cellIdx].lockedRounds = 2;
+
+  document.querySelectorAll('.cell.destination').forEach(el => {
+    el.classList.remove('clickable');
+    el.onclick = null;
+  });
+
+  renderBoard();
+  renderPawns();
+  playSfx('blocked');
+  showToast('🔒 Destino bloqueado por 2 rodadas!', 'info', 2500);
+  setTimeout(() => nextTurn(), 2600);
+}
+
+/** activateChooseDestinationMode – permite clicar em qualquer destino para se teletransportar */
+function activateChooseDestinationMode() {
+  document.getElementById('challenge-overlay').classList.add('inactive');
+  gameState.phase = 'chooseDestination';
+  showToast('✈️ Clique em um destino para viajar!', 'gold', 4000);
+
+  document.querySelectorAll('.cell.destination').forEach(el => {
+    const idx = parseInt(el.dataset.cellIdx);
+    if (idx !== 0 && !gameState.boardCells[idx].locked) {
+      el.classList.add('clickable');
+      el.onclick = () => teleportToDestination(idx);
+    }
+  });
+}
+
+/** teleportToDestination – move o peão diretamente para a casa escolhida */
+function teleportToDestination(cellIdx) {
+  document.querySelectorAll('.cell.destination').forEach(el => {
+    el.classList.remove('clickable');
+    el.onclick = null;
+  });
+
+  const pawn = gameState.pawns[gameState.activePawnIdx];
+  pawn.cellIdx = cellIdx;
+  renderPawns();
+  playSfx('move');
+  showToast('✈️ Viagem especial!', 'gold', 2000);
+
+  setTimeout(() => {
+    landOnCell(cellIdx);
+  }, 800);
+}
+
+/**
+ * openRedCard – abre o painel de carta vermelha com animação
+ */
+function openRedCard() {
+  const modal = document.getElementById('challenge-modal');
+  modal.innerHTML = `
+    <div class="modal-title" style="color:var(--accent2)">🔴 Carta de Azar!</div>
+    <div class="modal-subtitle">Escolha uma das cartas abaixo</div>
+    <div class="card-deck-area">
+      <div class="deck-pile deck-red" id="red-deck-pile">
+        <div class="deck-card"></div>
+        <div class="deck-card"></div>
+        <div class="deck-card"></div>
+      </div>
+      <div class="deck-cards-row" id="red-cards-row"></div>
+    </div>
+  `;
+  document.getElementById('challenge-overlay').classList.remove('inactive');
+  setTimeout(() => animateCardsOut('red', 3, () => renderRedCardChoices()), 500);
+}
+
+/** renderRedCardChoices – sorteia e aplica efeito da carta vermelha */
+function renderRedCardChoices() {
+  const row = document.getElementById('red-cards-row');
+  const cards = row.querySelectorAll('.choice-card');
+
+  // Red 'e': lose briefcase – only if current player has at least one
+  const tIdx = gameState.currentTeamIdx;
+  const mIdx = gameState.currentMemberIdx[tIdx];
+  const member = gameState.teams[tIdx].members[mIdx];
+  const hasBriefcase = (member.briefcases || 0) > 0;
+
+  const roll = Math.random();
+  let result;
+  if (hasBriefcase && roll < 0.25) result = 'e'; // 25% lose briefcase if has one
+  else if (roll < 0.40) result = 'a';
+  else if (roll < 0.68) result = 'b';
+  else if (roll < 0.87) result = 'c';
+  else                  result = 'd';
+
+  cards.forEach((card) => {
+    card.onclick = () => {
+      card.classList.remove('card-back');
+      card.classList.add('selected');
+      card.innerHTML = `<div class="card-face">😢</div><div class="card-face-label">Azar!</div>`;
+      setTimeout(() => applyRedCard(result), 600);
+    };
+  });
+}
+
+/**
+ * applyRedCard – aplica o efeito da carta vermelha
+ * @param {string} result – 'a' | 'b' | 'c' | 'd'
+ */
+function applyRedCard(result) {
+  const modal  = document.getElementById('challenge-modal');
+  const tIdx   = gameState.currentTeamIdx;
+  const mIdx   = gameState.currentMemberIdx[tIdx];
+  const team   = gameState.teams[tIdx];
+  const member = team.members[mIdx];
+
+  if (result === 'a') {
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent2)">💀 Perde a Vez!</div>
+      <div class="special-options">
+        <div class="special-option red-opt"><span class="opt-icon">😱</span> ${member.name} perde a vez desta rodada!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-red btn-lg" onclick="closeRedModal()">Entendido...</button>
+      </div>
+    `;
+
+  } else if (result === 'b') {
+    member.blockedRounds = 2;
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent2)">🚫 Bloqueado por 2 Rodadas!</div>
+      <div class="special-options">
+        <div class="special-option red-opt"><span class="opt-icon">⛔</span> ${member.name} não pode jogar pelas próximas 2 rodadas!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-red btn-lg" onclick="closeRedModal()">Ok...</button>
+      </div>
+    `;
+
+  } else if (result === 'c') {
+    // Perde último carimbo
+    if (member.stamps.length > 0) {
+      const lost = member.stamps.pop();
+      team.points = Math.max(0, team.points - 1);
+      modal.innerHTML = `
+        <div class="modal-title" style="color:var(--accent2)">💔 Perde o Último Carimbo!</div>
+        <div class="special-options">
+          <div class="special-option red-opt"><span class="opt-icon">🗑️</span> ${member.name} perdeu o carimbo de ${lost}!</div>
+        </div>
+        <div style="text-align:center;margin-top:20px;">
+          <button class="btn btn-red btn-lg" onclick="closeRedModal()">Que pena...</button>
+        </div>
+      `;
+    } else {
+      modal.innerHTML = `
+        <div class="modal-title" style="color:var(--accent2)">💔 Perde o Último Carimbo!</div>
+        <div class="special-options">
+          <div class="special-option red-opt"><span class="opt-icon">😅</span> ${member.name} não tem carimbos para perder! Ufa!</div>
+        </div>
+        <div style="text-align:center;margin-top:20px;">
+          <button class="btn btn-red btn-lg" onclick="closeRedModal()">Ok!</button>
+        </div>
+      `;
+    }
+
+  } else if (result === 'd') {
+    // Perde todos os carimbos
+    const lost = member.stamps.length;
+    team.points = Math.max(0, team.points - lost);
+    member.stamps = [];
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent2)">💀 Perde TODOS os Carimbos!</div>
+      <div class="special-options">
+        <div class="special-option red-opt"><span class="opt-icon">🗑️</span> ${member.name} perdeu todos os ${lost} carimbos!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-red btn-lg" onclick="closeRedModal()">Que azar! 😭</button>
+      </div>
+    `;
+  }
+
+  if (result !== 'e') {
+    playSfx('wrong');
+    updateUI();
+  }
+}
+
+function closeRedModal() {
+  clearChallengeTimer();
+  document.getElementById('challenge-overlay').classList.add('inactive');
+  nextTurn();
+}
+
+// ─────────────────────────────────────────────
+// 11. DESAFIOS DE DESTINO
+// ─────────────────────────────────────────────
+
+/**
+ * openDestinationChallenge – abre o painel de desafio para um destino
+ * @param {number} cellIdx – índice da casa no tabuleiro
+ */
+function openDestinationChallenge(cellIdx) {
+  const cell = gameState.boardCells[cellIdx];
+  const dest = DESTINATIONS.find(d => d.id === cell.destinationId);
+  if (!dest) { nextTurn(); return; }
+
+  const modal = document.getElementById('challenge-modal');
+
+  // Banner do destino
+  const bannerHtml = `
+    <img class="dest-banner" 
+         src="${IMAGE_BASE}${dest.image}" 
+         alt="${dest.name}"
+         onerror="this.style.display='none'">
+    <div class="dest-banner-fallback" style="display:none" id="banner-fallback">
+      ${dest.emoji}
+    </div>
+  `;
+
+  modal.innerHTML = `
+    ${bannerHtml}
+    <div class="modal-title">${dest.emoji} ${dest.name}</div>
+    <div class="modal-subtitle">${dest.country}</div>
+    <p style="text-align:center;opacity:.7;margin-bottom:16px;font-family:var(--font-body)">Escolha uma carta para o desafio!</p>
+    <div class="card-deck-area">
+      <div class="deck-pile deck-white" id="white-deck-pile">
+        <div class="deck-card"></div>
+        <div class="deck-card"></div>
+        <div class="deck-card"></div>
+      </div>
+      <div class="deck-cards-row" id="white-cards-row"></div>
+    </div>
+  `;
+
+  document.getElementById('challenge-overlay').classList.remove('inactive');
+
+  // Conserta o fallback do banner
+  const img = modal.querySelector('.dest-banner');
+  if (img) {
+    img.onerror = () => {
+      img.style.display = 'none';
+      const fb = modal.querySelector('.dest-banner-fallback');
+      if (fb) fb.style.display = 'flex';
+    };
+  }
+
+  setTimeout(() => animateCardsOut('white', 3, () => {
+    renderDestinationCardChoices(dest);
+  }), 500);
+}
+
+/** renderDestinationCardChoices – atribui desafios aleatórios às cartas */
+function renderDestinationCardChoices(dest) {
+  const row   = document.getElementById('white-cards-row');
+  const cards = row.querySelectorAll('.choice-card');
+
+  // Tipos disponíveis para este destino
+  const challData = CHALLENGES[dest.id];
+  const types = ['a','b','c'];
+  const shuffledTypes = shuffle([...types]);
+
+  const typeIcons = { a: '🔗', b: '🔤', c: '📝' };
+  const typeLabels = { a: 'Conectar', b: 'Palavra', c: 'Completar' };
+  cards.forEach((card, i) => {
+    const type = shuffledTypes[i];
+    card.onclick = () => {
+      card.classList.remove('card-back');
+      card.classList.add('selected');
+      // FIX 7: icon matches the type drawn, not position
+      card.innerHTML = `<div class="card-face" style="font-size:2rem;">${typeIcons[type]}</div><div class="card-face-label">${typeLabels[type]}</div>`;
+      setTimeout(() => startChallenge(dest, type, challData), 600);
+    };
+  });
+}
+
+/**
+ * startChallenge – inicia o desafio do tipo especificado
+ * @param {object} dest      – objeto do destino
+ * @param {string} type      – 'a' | 'b' | 'c'
+ * @param {object} challData – dados do desafio do destino
+ */
+function startChallenge(dest, type, challData) {
+  gameState.phase = 'challenge';
+  const modal = document.getElementById('challenge-modal');
+
+  const tIdx   = gameState.currentTeamIdx;
+  const mIdx   = gameState.currentMemberIdx[tIdx];
+  const team   = gameState.teams[tIdx];
+  const member = team.members[mIdx];
+
+  if (!challData) {
+    // Sem dados de desafio → pula
+    modal.innerHTML = `
+      <div class="modal-title">❓ Desafio em breve!</div>
+      <p style="text-align:center;opacity:.7">Este destino ainda não tem desafio.</p>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-ghost btn-md" onclick="closeChallengeModal(false)">Fechar</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (type === 'a') renderChallengeA(dest, challData, member, team);
+  else if (type === 'b') renderChallengeB(dest, challData, member, team, 0);
+  else if (type === 'c') renderChallengeC(dest, challData, member, team, 0);
+}
+
+// ── CHALLENGE A: Conectar frases ──
+
+let connectState = null; // Estado interno do desafio A
+
+/**
+ * renderChallengeA – renderiza o desafio de conectar frases
+ */
+function renderChallengeA(dest, challData, member, team) {
+  const pairs = shuffle([...challData.typeA.pairs]);
+  const lefts  = pairs.map(p => p.left);
+  const rights = shuffle(pairs.map(p => p.right));
+
+  // Estado do desafio
+  connectState = {
+    pairs: pairs,
+    lefts: lefts,
+    rights: rights,
+    connections: [], // [{leftIdx, rightIdx, color}]
+    selectedLeft: null,
+    selectedRight: null,
+    colors: ['#f5c518','#4a9eff','#3ecf8e','#e84040'],
+  };
+
+  const modal = document.getElementById('challenge-modal');
+  modal.innerHTML = `
+    <div class="modal-title">🔗 Conecte as Frases!</div>
+    <div class="modal-subtitle" style="margin-bottom:8px;">
+      Conecte cada início com o fim correto — ${member.name} (${team.logo} ${team.name})
+    </div>
+    ${getTimerHtml()}
+    <div class="challenge-area">
+      <div class="connect-grid">
+        <div class="connect-col" id="connect-left">
+          ${lefts.map((text, i) => `
+            <div class="connect-item" id="cl-${i}" data-idx="${i}" onclick="selectConnectLeft(${i})">
+              ${text}
+            </div>
+          `).join('')}
+        </div>
+        <div class="connect-canvas-wrap" style="position:relative;">
+          <svg id="connect-svg" width="40" height="100%" style="position:absolute;left:0;top:0;overflow:visible;"></svg>
+        </div>
+        <div class="connect-col" id="connect-right">
+          ${rights.map((text, i) => `
+            <div class="connect-item" id="cr-${i}" data-idx="${i}" onclick="selectConnectRight(${i})">
+              ${text}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:24px;display:flex;gap:12px;justify-content:center;">
+      <button class="btn btn-ghost btn-md" onclick="resetConnections()">🔄 Reiniciar</button>
+      <button class="btn btn-gold btn-lg" onclick="confirmChallengeA('${dest.id}')">✅ Confirmar</button>
+    </div>
+  `;
+  startChallengeTimer(() => { clearChallengeTimer(); evaluateChallenge(false, dest.id); });
+}
+
+function selectConnectLeft(idx) {
+  if (connectState.connections.find(c => c.leftIdx === idx)) return;
+  connectState.selectedLeft = idx;
+  connectState.selectedRight = null;
+  document.querySelectorAll('.connect-item').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById(`cl-${idx}`);
+  if (el) el.classList.add('selected');
+}
+
+function selectConnectRight(idx) {
+  if (connectState.connections.find(c => c.rightIdx === idx)) return;
+  if (connectState.selectedLeft === null) return;
+
+  connectState.selectedRight = idx;
+  const colorIdx = connectState.connections.length % connectState.colors.length;
+  connectState.connections.push({
+    leftIdx:  connectState.selectedLeft,
+    rightIdx: idx,
+    color:    connectState.colors[colorIdx],
+  });
+
+  // Marca como conectados
+  const lEl = document.getElementById(`cl-${connectState.selectedLeft}`);
+  const rEl = document.getElementById(`cr-${idx}`);
+  const cc = connectState.colors[colorIdx];
+  const bg = cc + '33'; // 20% alpha tint
+  if (lEl) { lEl.classList.add('connected'); lEl.classList.remove('selected'); lEl.style.borderColor = cc; lEl.style.background = bg; lEl.style.boxShadow = `0 0 10px ${cc}66`; }
+  if (rEl) { rEl.classList.add('connected'); rEl.style.borderColor = cc; rEl.style.background = bg; rEl.style.boxShadow = `0 0 10px ${cc}66`; }
+
+  connectState.selectedLeft  = null;
+  connectState.selectedRight = null;
+
+  drawConnectLines();
+  playSfx('click');
+}
+
+function resetConnections() {
+  connectState.connections = [];
+  connectState.selectedLeft = null;
+  document.querySelectorAll('.connect-item').forEach(el => {
+    el.classList.remove('connected', 'selected');
+    el.style.borderColor = '';
+    el.style.background = '';
+    el.style.boxShadow = '';
+  });
+  drawConnectLines();
+}
+
+/** drawConnectLines – desenha as linhas de conexão no SVG */
+function drawConnectLines() {
+  const svg = document.getElementById('connect-svg');
+  if (!svg) return;
+  svg.innerHTML = '';
+
+  connectState.connections.forEach(conn => {
+    const lEl = document.getElementById(`cl-${conn.leftIdx}`);
+    const rEl = document.getElementById(`cr-${conn.rightIdx}`);
+    if (!lEl || !rEl) return;
+
+    const lRect = lEl.getBoundingClientRect();
+    const rRect = rEl.getBoundingClientRect();
+    const svgRect = svg.getBoundingClientRect();
+
+    const x1 = lRect.right - svgRect.left;
+    const y1 = lRect.top + lRect.height / 2 - svgRect.top;
+    const x2 = rRect.left - svgRect.left;
+    const y2 = rRect.top + rRect.height / 2 - svgRect.top;
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    line.setAttribute('stroke', conn.color);
+    line.setAttribute('stroke-width', '3');
+    line.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(line);
+  });
+}
+
+/** confirmChallengeA – verifica se as conexões estão corretas */
+function confirmChallengeA(destId) {
+  if (connectState.connections.length < connectState.pairs.length) {
+    showToast('⚠️ Conecte todas as frases antes de confirmar!', 'bad', 2500);
+    return;
+  }
+
+  clearChallengeTimer();
+  let correct = true;
+  connectState.connections.forEach(conn => {
+    const expectedRight = connectState.pairs[conn.leftIdx].right;
+    const givenRight    = connectState.rights[conn.rightIdx];
+    if (expectedRight !== givenRight) correct = false;
+  });
+
+  showAnswerIcon(correct);
+  setTimeout(() => evaluateChallenge(correct, destId), 1100);
+}
+
+// ── CHALLENGE B: Qual palavra está errada? ──
+
+let challengeBState = null;
+
+/**
+ * renderChallengeB – renderiza rodada do desafio B
+ * @param {object} dest
+ * @param {object} challData
+ * @param {object} member
+ * @param {object} team
+ * @param {number} round – rodada atual (0-indexed)
+ */
+function renderChallengeB(dest, challData, member, team, round) {
+  const rounds = challData.typeB;
+  if (round >= rounds.length) {
+    // Todas as rodadas passaram → acertou tudo
+    evaluateChallenge(true, dest.id);
+    return;
+  }
+
+  const data    = rounds[round];
+  const modal   = document.getElementById('challenge-modal');
+
+  // Embaralha palavras
+  const shuffled = shuffle([...data.words]);
+
+  challengeBState = {
+    round, rounds, dest, member, team,
+    correct: data.correct,
+    shuffled,
+    selected: null,
+  };
+
+  const dotsHtml = rounds.map((_, i) => {
+    let cls = i < round ? 'done' : i === round ? 'active' : '';
+    return `<div class="progress-dot ${cls}"></div>`;
+  }).join('');
+
+  modal.innerHTML = `
+    <div class="modal-title">🔍 Qual Palavra Está Errada?</div>
+    <div class="modal-subtitle">${member.name} (${team.logo} ${team.name})</div>
+    <div class="progress-dots">${dotsHtml}</div>
+    <p style="text-align:center;font-family:var(--font-main);font-size:1rem;opacity:.7;margin-bottom:4px;">
+      Rodada ${round + 1} de ${rounds.length}
+    </p>
+    ${getTimerHtml()}
+    <div class="challenge-area">
+      <p style="text-align:center;font-family:var(--font-body);font-size:1.1rem;margin-bottom:16px;">
+        Qual das opções abaixo está <strong style="color:var(--accent2)">ERRADA</strong>?
+      </p>
+      <div class="word-options" id="word-options-b">
+        ${shuffled.map((w, i) => `
+          <div class="word-option" id="wopt-${i}" onclick="selectWordB(${i})">${w}</div>
+        `).join('')}
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:24px;">
+      <button class="btn btn-gold btn-lg" onclick="confirmChallengeB('${dest.id}')">✅ Confirmar</button>
+    </div>
+  `;
+  if (round === 0) {
+    startChallengeTimer(() => { clearChallengeTimer(); evaluateChallenge(false, dest.id); });
+  }
+}
+
+function selectWordB(idx) {
+  document.querySelectorAll('.word-option').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`wopt-${idx}`).classList.add('selected');
+  challengeBState.selected = idx;
+  playSfx('click');
+}
+
+/** confirmChallengeB – verifica a resposta da rodada B */
+function confirmChallengeB(destId) {
+  if (challengeBState.selected === null) {
+    showToast('⚠️ Selecione uma palavra!', 'bad', 2000);
+    return;
+  }
+
+  const chosen = challengeBState.shuffled[challengeBState.selected];
+  // FIX 2: 'correct' in data means the MISSPELLED word. Player wins if they pick that word.
+  const correct = (chosen === challengeBState.correct);
+
+  clearChallengeTimer();
+  showAnswerIcon(correct);
+  if (correct) {
+    flashOverlay(true);
+    playSfx('correct');
+    const nextRound = challengeBState.round + 1;
+    const d = document.querySelector('.progress-dot.active');
+    if (d) d.classList.replace('active', 'done');
+    setTimeout(() => {
+      renderChallengeB(
+        challengeBState.dest,
+        { typeB: challengeBState.rounds },
+        challengeBState.member,
+        challengeBState.team,
+        nextRound
+      );
+    }, 1100);
+  } else {
+    setTimeout(() => evaluateChallenge(false, destId), 1100);
+  }
+}
+
+// ── CHALLENGE C: Qual frase combina com a palavra? ──
+
+let challengeCState = null;
+
+/**
+ * renderChallengeC – renderiza rodada do desafio C
+ */
+function renderChallengeC(dest, challData, member, team, round) {
+  const rounds = challData.typeC;
+  if (round >= rounds.length) {
+    evaluateChallenge(true, dest.id);
+    return;
+  }
+
+  const data  = rounds[round];
+  const modal = document.getElementById('challenge-modal');
+
+  // Extrai a palavra correta da marcação [[palavra]]
+  const match   = data.sentence.match(/\[\[(.+?)\]\]/);
+  const answer  = match ? match[1] : '';
+  const display = data.sentence.replace(/\[\[(.+?)\]\]/, `<span class="blank-slot" data-chosen="" id="blank-slot">___</span>`);
+
+  // Monta opções (a correta já está em data.options)
+  const options = shuffle([...data.options]);
+
+  challengeCState = {
+    round, rounds, dest, member, team,
+    answer, options, selected: null,
+  };
+
+  const dotsHtml = rounds.map((_, i) => {
+    let cls = i < round ? 'done' : i === round ? 'active' : '';
+    return `<div class="progress-dot ${cls}"></div>`;
+  }).join('');
+
+  modal.innerHTML = `
+    <div class="modal-title">📝 Complete a Frase!</div>
+    <div class="modal-subtitle">${member.name} (${team.logo} ${team.name})</div>
+    <div class="progress-dots">${dotsHtml}</div>
+    <p style="text-align:center;font-family:var(--font-main);font-size:1rem;opacity:.7;margin-bottom:4px;">
+      Rodada ${round + 1} de ${rounds.length}
+    </p>
+    ${getTimerHtml()}
+    <div class="challenge-area">
+      <div class="sentence-display">${display}</div>
+      <div class="fill-options" id="fill-options">
+        ${options.map((opt, i) => `
+          <div class="fill-option" id="fopt-${i}" onclick="selectFillOption(${i}, '${opt}')">${opt}</div>
+        `).join('')}
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:24px;">
+      <button class="btn btn-gold btn-lg" onclick="confirmChallengeC('${dest.id}')">✅ Confirmar</button>
+    </div>
+  `;
+  if (round === 0) {
+    startChallengeTimer(() => { clearChallengeTimer(); evaluateChallenge(false, dest.id); });
+  }
+}
+
+function selectFillOption(idx, word) {
+  document.querySelectorAll('.fill-option').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`fopt-${idx}`).classList.add('selected');
+
+  const blank = document.getElementById('blank-slot');
+  if (blank) blank.setAttribute('data-chosen', word);
+
+  challengeCState.selected = word;
+  playSfx('click');
+}
+
+/** confirmChallengeC – verifica resposta */
+function confirmChallengeC(destId) {
+  if (!challengeCState.selected) {
+    showToast('⚠️ Selecione uma palavra!', 'bad', 2000);
+    return;
+  }
+
+  const correct = challengeCState.selected === challengeCState.answer;
+
+  clearChallengeTimer();
+  showAnswerIcon(correct);
+  if (correct) {
+    flashOverlay(true);
+    playSfx('correct');
+    const nextRound = challengeCState.round + 1;
+    setTimeout(() => {
+      renderChallengeC(
+        challengeCState.dest,
+        { typeC: challengeCState.rounds },
+        challengeCState.member,
+        challengeCState.team,
+        nextRound
+      );
+    }, 1100);
+  } else {
+    setTimeout(() => evaluateChallenge(false, destId), 1100);
+  }
+}
+
+/**
+ * evaluateChallenge – processa o resultado final do desafio
+ * @param {boolean} success – se o aluno acertou
+ * @param {string}  destId  – id do destino
+ */
+function evaluateChallenge(success, destId) {
+  clearChallengeTimer();
+  const modal  = document.getElementById('challenge-modal');
+  const tIdx   = gameState.currentTeamIdx;
+  const mIdx   = gameState.currentMemberIdx[tIdx];
+  const team   = gameState.teams[tIdx];
+  const member = team.members[mIdx];
+  const dest   = DESTINATIONS.find(d => d.id === destId);
+
+  flashOverlay(success);
+
+  if (success) {
+    playSfx('stamp');
+    // Adiciona carimbo
+    if (!member.stamps.includes(dest.name)) {
+      member.stamps.push(dest.name);
+      team.points++;
+    }
+
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent3)">🎉 CORRETO!</div>
+      <div style="text-align:center;font-size:5rem;margin:16px 0;">✅</div>
+      <p style="text-align:center;font-family:var(--font-main);font-size:1.3rem;">
+        ${member.name} ganhou um carimbo de <strong style="color:var(--accent1)">${dest.emoji} ${dest.name}</strong>!
+      </p>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-green btn-lg" onclick="closeChallengeModal(true)">
+          🛂 Ver Passaporte
+        </button>
+        <button class="btn btn-ghost btn-md" style="margin-left:12px;" onclick="closeChallengeModal(false)">
+          ➡️ Próximo Turno
+        </button>
+      </div>
+    `;
+
+    showStampAward(dest.name);
+    updateUI();
+    checkVictory();
+
+  } else {
+    playSfx('wrong');
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent2)">❌ Resposta Errada!</div>
+      <div style="text-align:center;font-size:5rem;margin:16px 0;">😔</div>
+      <p style="text-align:center;font-family:var(--font-main);font-size:1.2rem;opacity:.8;">
+        ${member.name} não conseguiu o carimbo de ${dest.emoji} ${dest.name}.
+      </p>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-red btn-lg" onclick="closeChallengeModal(false)">➡️ Próximo Turno</button>
+      </div>
+    `;
+  }
+}
+
+/** closeChallengeModal – fecha o modal e avança o turno */
+function closeChallengeModal(showPassport) {
+  clearChallengeTimer();
+  document.getElementById('challenge-overlay').classList.add('inactive');
+  if (showPassport) showPassportModal();
+  if (!gameState.gameOver) nextTurn();
+}
+
+// ─────────────────────────────────────────────
+// 12. UI HELPERS
+// ─────────────────────────────────────────────
+
+/**
+ * updateUI – atualiza toda a interface (barra de turnos, scoreboard, bottom bar)
+ */
+function updateUI() {
+  const tIdx   = gameState.currentTeamIdx;
+  const mIdx   = gameState.currentMemberIdx[tIdx];
+  const team   = gameState.teams[tIdx];
+  const member = team.members[mIdx];
+
+  // Top bar
+  document.getElementById('turn-team-logo').textContent = team.logo;
+  document.getElementById('turn-name').textContent = `${member.name} — ${team.name}`;
+
+  // Side panel (scoreboard)
+  renderSidePanel();
+
+  // Bottom bar
+  renderBottomBar();
+
+  // Atualiza células bloqueadas visualmente
+  renderBoard();
+  renderPawns();
+}
+
+/** renderSidePanel – renderiza painel lateral com pontuações */
+function renderSidePanel() {
+  const panel = document.getElementById('side-panel');
+  const tIdx  = gameState.currentTeamIdx;
+  const mIdx  = gameState.currentMemberIdx[tIdx];
+
+  panel.innerHTML = gameState.teams.map((team, ti) => {
+    const isActive = ti === tIdx;
+    const curMember = team.members[gameState.currentMemberIdx[ti]];
+
+    return `
+      <div class="score-card ${isActive ? 'active-team' : ''}">
+        <div class="score-card-header">
+          <span class="score-logo">${team.logo}</span>
+          <span class="score-team-name">${team.name}</span>
+          <span class="score-points">⭐ ${team.points}</span>
+        </div>
+        <div class="score-members">
+          ${team.members.map((m, mi) => {
+            const isActiveMember = isActive && mi === gameState.currentMemberIdx[ti];
+            return `
+              <div class="score-member ${isActiveMember ? 'active-member' : ''}">
+                <span>${isActiveMember ? '▶ ' : ''}${m.name}${m.blockedRounds > 0 ? ' 🚫' : ''}${(m.briefcases||0) > 0 ? ` <span class="member-briefcase">🧳${m.briefcases}</span>` : ''}</span>
+                <div class="member-stamps">
+                  ${m.stamps.map(s => `<span class="stamp" title="${s}">✈</span>`).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/** renderBottomBar – renderiza barra inferior com pontuações das equipes */
+function renderBottomBar() {
+  const bar  = document.getElementById('game-bottombar');
+  const tIdx = gameState.currentTeamIdx;
+
+  // Ordena equipes por pontuação para exibição
+  const ranked = [...gameState.teams]
+    .map((t, i) => ({ ...t, originalIdx: i }))
+    .sort((a, b) => b.points - a.points);
+
+  bar.innerHTML = `
+    <span style="font-family:var(--font-main);font-size:.9rem;opacity:.5;white-space:nowrap;">PONTUAÇÃO:</span>
+    ${ranked.map((team, rank) => `
+      <div class="bottom-team-block ${team.originalIdx === tIdx ? 'active-bottom' : ''}">
+        <span class="bottom-logo">${team.logo}</span>
+        <div class="bottom-info">
+          <span class="bottom-name">${team.name}</span>
+          <span class="bottom-score">${rank === 0 ? '🏆' : rank === 1 ? '🥈' : '🥉'} ${team.points} pts</span>
+        </div>
+      </div>
+      ${rank < ranked.length - 1 ? '<div class="bottom-divider"></div>' : ''}
+    `).join('')}
+  `;
+}
+
+/**
+ * renderPawns – renderiza os peões no tabuleiro (um por equipe)
+ * Usa coordenadas em pixels retornadas por getBoardPositions
+ */
+function renderPawns() {
+  document.querySelectorAll('.pawn').forEach(p => p.remove());
+
+  const boardContainer = document.getElementById('board-container');
+  if (!boardContainer || !gameState.pawns) return;
+
+  const positions = getBoardPositions(TOTAL_CELLS);
+
+  // Agrupa peões por célula (pode haver múltiplas equipes na mesma casa)
+  const pawnsByCell = {};
+  gameState.pawns.forEach((pawn, pIdx) => {
+    if (!pawnsByCell[pawn.cellIdx]) pawnsByCell[pawn.cellIdx] = [];
+    pawnsByCell[pawn.cellIdx].push({ pawn, pIdx });
+  });
+
+  const pawnSize = 26; // px
+
+  Object.entries(pawnsByCell).forEach(([cellIdx, pawnsInCell]) => {
+    const pos = positions[parseInt(cellIdx)];
+    const cx = pos.x + pos.w / 2;
+    const cy = pos.y + pos.h / 2;
+
+    pawnsInCell.forEach(({ pawn, pIdx }, localIdx) => {
+      const team = gameState.teams[pawn.teamIdx];
+      const el = document.createElement('div');
+      el.className = 'pawn';
+      if (pIdx === gameState.activePawnIdx) el.classList.add('active-pawn');
+      el.textContent = team.logo;
+      el.title = `${team.name}`;
+
+      // Offset para múltiplos peões na mesma célula
+      const offX = (localIdx % 2 === 0 ? -1 : 1) * (localIdx > 0 ? 10 : 0);
+      const offY = Math.floor(localIdx / 2) * -12;
+
+      el.style.left = (cx - pawnSize / 2 + offX) + 'px';
+      el.style.top  = (cy - pawnSize / 2 + offY) + 'px';
+
+      boardContainer.appendChild(el);
+    });
+  });
+}
+
+/**
+ * flashOverlay – pisca um flash verde ou vermelho sobre a tela
+ * @param {boolean} success – true = verde, false = vermelho
+ */
+function flashOverlay(success) {
+  const el = document.getElementById('flash-overlay');
+  el.className = '';
+  void el.offsetWidth; // reflow para reiniciar animação
+  el.className = success ? 'flash-green' : 'flash-red';
+}
+
+/**
+ * showToast – exibe notificação temporária
+ * @param {string} msg     – mensagem
+ * @param {string} type    – 'good' | 'bad' | 'info' | 'gold'
+ * @param {number} duration – duração em ms
+ */
+let toastTimeout = null;
+function showToast(msg, type = 'info', duration = 3000) {
+  const toast = document.getElementById('toast');
+  clearTimeout(toastTimeout);
+  toast.textContent = msg;
+  toast.className = `toast toast-${type} show`;
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove('show');
+  }, duration);
+}
+
+/**
+ * showStampAward – exibe animação de carimbo concedido
+ * @param {string} destName – nome do destino
+ */
+function showStampAward(destName) {
+  const popup = document.createElement('div');
+  popup.className = 'stamp-award-popup';
+  popup.innerHTML = `<div class="stamp-award-text">✈ ${destName}</div>`;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 1800);
+}
+
+/**
+ * showBlockedBadge – exibe badge de jogador bloqueado
+ */
+function showBlockedBadge(memberName, rounds) {
+  const badge = document.createElement('div');
+  badge.className = 'blocked-badge';
+  badge.innerHTML = `🚫 ${memberName} está bloqueado!<br><small>${rounds > 1 ? rounds + ' rodadas' : 'última rodada'}</small>`;
+  document.body.appendChild(badge);
+  playSfx('blocked');
+  setTimeout(() => badge.remove(), 2400);
+}
+
+/**
+ * showScreen – exibe a tela especificada, esconde as outras
+ * @param {string} name – 'setup' | 'game' | 'victory'
+ */
+function showScreen(name) {
+  ['setup','game','victory'].forEach(s => {
+    const el = document.getElementById(`screen-${s}`);
+    if (s === name) el.classList.remove('inactive');
+    else el.classList.add('inactive');
+  });
+}
+
+/** backToSetup – volta à tela de configuração */
+function backToSetup() {
+  stopAllMusic();
+  showScreen('setup');
+  startMenuMusic();
+  renderSetup();
+}
+
+// ─────────────────────────────────────────────
+// 13. PASSAPORTE
+// ─────────────────────────────────────────────
+
+/** showPassportModal – exibe o modal de passaporte de todos os jogadores */
+function showPassportModal() {
+  const content = document.getElementById('passport-content');
+  const tIdx = gameState.currentTeamIdx;
+  const mIdx = gameState.currentMemberIdx[tIdx];
+
+  content.innerHTML = `
+    <h2 class="modal-title" style="margin-bottom:16px;">🛂 Passaportes</h2>
+    ${gameState.teams.map((team, ti) => `
+      <div style="margin-bottom:20px;">
+        <h3 style="font-family:var(--font-main);font-size:1.2rem;color:var(--accent1);margin-bottom:8px;">
+          ${team.logo} ${team.name} — ⭐ ${team.points} pts
+        </h3>
+        ${team.members.map((m, mi) => {
+          const isActive = ti === tIdx && mi === mIdx;
+          return `
+            <div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;margin-bottom:8px;border:1.5px solid ${isActive ? 'var(--accent1)' : 'rgba(255,255,255,.1)'}">
+              <div style="font-family:var(--font-main);font-weight:700;font-size:1rem;margin-bottom:8px;">
+                ${isActive ? '▶ ' : ''}${m.name} ${m.blockedRounds > 0 ? `🚫 (bloq. ${m.blockedRounds}r)` : ''}
+              </div>
+              ${m.stamps.length > 0
+                ? `<div class="passport-stamps-grid">
+                    ${m.stamps.map(s => `<div class="passport-stamp">✈ ${s}</div>`).join('')}
+                  </div>`
+                : `<div style="opacity:.4;font-size:.85rem;">Nenhum carimbo ainda.</div>`
+              }
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `).join('')}
+  `;
+
+  document.getElementById('passport-overlay').classList.remove('inactive');
+}
+
+
+// ─────────────────────────────────────────────
+// TIMER DE DESAFIO
+// ─────────────────────────────────────────────
+let challengeTimerInterval = null;
+
+/** startChallengeTimer – inicia contagem regressiva no modal de desafio */
+function startChallengeTimer(onTimeout) {
+  clearChallengeTimer();
+  let remaining = CHALLENGE_TIMER_SECONDS;
+
+  const timerEl = document.getElementById('challenge-timer-countdown');
+  const barEl   = document.getElementById('challenge-timer-bar');
+  if (!timerEl || !barEl) return;
+
+  timerEl.textContent = remaining;
+  barEl.style.width = '100%';
+  barEl.className = 'timer-bar';
+
+  challengeTimerInterval = setInterval(() => {
+    remaining--;
+    if (timerEl) timerEl.textContent = remaining;
+    const pct = (remaining / CHALLENGE_TIMER_SECONDS) * 100;
+    if (barEl) {
+      barEl.style.width = pct + '%';
+      if (pct <= 30) { barEl.className = 'timer-bar danger'; timerEl.className = 'timer-countdown danger'; }
+      else if (pct <= 60) { barEl.className = 'timer-bar warning'; timerEl.className = 'timer-countdown'; }
+    }
+    if (remaining <= 0) {
+      clearChallengeTimer();
+      showAnswerIcon(false);
+      setTimeout(() => onTimeout(), 1100);
+    }
+  }, 1000);
+}
+
+function clearChallengeTimer() {
+  if (challengeTimerInterval) {
+    clearInterval(challengeTimerInterval);
+    challengeTimerInterval = null;
+  }
+}
+
+function getTimerHtml() {
+  return `<div class="challenge-timer">
+    <div class="timer-countdown" id="challenge-timer-countdown">${CHALLENGE_TIMER_SECONDS}</div>
+    <div class="timer-bar-wrap"><div class="timer-bar" id="challenge-timer-bar" style="width:100%"></div></div>
+  </div>`;
+}
+
+/** showAnswerIcon – mostra ícone ✅/❌ sobre a tela por 1s */
+function showAnswerIcon(success) {
+  const existing = document.querySelector('.answer-icon-overlay');
+  if (existing) existing.remove();
+  const overlay = document.createElement('div');
+  overlay.className = 'answer-icon-overlay';
+  overlay.innerHTML = `<div class="icon-bubble">${success ? '✅' : '❌'}</div>`;
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 1100);
+}
+
+// ─────────────────────────────────────────────
+// MECÂNICA DE MALA PREMIADA (FIX 8)
+// ─────────────────────────────────────────────
+
+/** awardBriefcase – dá mala premiada ao jogador ativo ao completar volta */
+function awardBriefcase(teamIdx) {
+  if (!BRIEFCASES_ENABLED) return;
+  const team   = gameState.teams[teamIdx];
+  const mIdx   = gameState.currentMemberIdx[teamIdx];
+  const member = team.members[mIdx];
+  member.briefcases = (member.briefcases || 0) + 1;
+
+  // Popup visual
+  const popup = document.createElement('div');
+  popup.className = 'stamp-award-popup';
+  popup.style.background = 'linear-gradient(135deg,#a87800,#f5c518)';
+  popup.style.color = '#1a1000';
+  popup.innerHTML = `<div class="stamp-award-text">🧳 Mala Premiada! ${member.name}</div>`;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 2200);
+  updateUI();
+}
+
+/** stealBriefcase – carta azul: pega mala de outro jogador aleatório */
+function stealBriefcase(modal, team, member) {
+  // Find eligible donors (other players with briefcases)
+  const tIdx = gameState.currentTeamIdx;
+  const mIdx = gameState.currentMemberIdx[tIdx];
+  const donors = [];
+  gameState.teams.forEach((t, ti) => {
+    t.members.forEach((m, mi) => {
+      if (ti === tIdx && mi === mIdx) return;
+      if ((m.briefcases || 0) > 0) donors.push({ t, m });
+    });
+  });
+
+  if (donors.length === 0) {
+    // Fallback to roll-again
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent4)">🎲 Jogue Novamente!</div>
+      <div class="special-options">
+        <div class="special-option blue-opt"><span class="opt-icon">🎲</span> ${member.name} pode lançar o dado novamente!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-blue btn-lg" onclick="closeBlueRedModal(); setTimeout(()=>{ rollDice(); }, 500)">Lançar!</button>
+      </div>
+    `;
+    return;
+  }
+
+  const donor = donors[Math.floor(Math.random() * donors.length)];
+  donor.m.briefcases = (donor.m.briefcases || 0) - 1;
+  member.briefcases = (member.briefcases || 0) + 1;
+
+  showBriefcaseTransfer(donor.m.name, member.name, 'steal');
+
+  playSfx('stamp');
+  updateUI();
+  setTimeout(() => {
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent4)">🧳 Mala Roubada!</div>
+      <div class="special-options">
+        <div class="special-option blue-opt"><span class="opt-icon">🧳</span> ${member.name} pegou a mala de ${donor.m.name}!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-blue btn-lg" onclick="closeBlueRedModal()">Incrível! 🎉</button>
+      </div>
+    `;
+  }, 3200);
+}
+
+/** giveBriefcaseToRandom – carta vermelha: dá mala para jogador aleatório */
+function giveBriefcaseToRandom(modal, team, member, tIdx, mIdx) {
+  if ((member.briefcases || 0) === 0) {
+    applyRedCard('a'); return; // fallback
+  }
+
+  // Find eligible receivers (anyone else)
+  const receivers = [];
+  gameState.teams.forEach((t, ti) => {
+    t.members.forEach((m, mi) => {
+      if (ti === tIdx && mi === mIdx) return;
+      receivers.push({ t, m });
+    });
+  });
+
+  if (receivers.length === 0) { nextTurn(); return; }
+
+  const recv = receivers[Math.floor(Math.random() * receivers.length)];
+  member.briefcases = (member.briefcases || 0) - 1;
+  recv.m.briefcases = (recv.m.briefcases || 0) + 1;
+
+  showBriefcaseTransfer(member.name, recv.m.name, 'lose');
+
+  playSfx('wrong');
+  updateUI();
+  setTimeout(() => {
+    modal.innerHTML = `
+      <div class="modal-title" style="color:var(--accent2)">🧳 Mala Perdida!</div>
+      <div class="special-options">
+        <div class="special-option red-opt"><span class="opt-icon">😭</span> ${member.name} perdeu uma mala para ${recv.m.name}!</div>
+      </div>
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-red btn-lg" onclick="closeRedModal()">Que azar...</button>
+      </div>
+    `;
+  }, 3200);
+}
+
+/** showBriefcaseTransfer – animação de transferência de mala */
+function showBriefcaseTransfer(fromName, toName, type) {
+  const overlay = document.createElement('div');
+  overlay.className = 'briefcase-transfer-overlay';
+  const color = type === 'steal' ? 'var(--accent4)' : 'var(--accent2)';
+  overlay.innerHTML = `
+    <div class="briefcase-transfer-box">
+      <div class="briefcase-icon">🧳</div>
+      <div class="briefcase-arrow">⬇</div>
+      <div style="font-size:1.2rem;color:var(--accent2);margin-bottom:8px;">${fromName}</div>
+      <div style="font-size:2rem;color:var(--accent1);">➜</div>
+      <div style="font-size:1.2rem;color:var(--accent3);margin-top:8px;">${toName}</div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 3000);
+}
+
+// ─────────────────────────────────────────────
+// 14. VITÓRIA
+// ─────────────────────────────────────────────
+
+/** checkVictory – verifica se alguma equipe atingiu a condição de vitória */
+function checkVictory() {
+  const winner = gameState.teams.find(t => t.points >= WIN_STAMPS);
+  if (!winner) return;
+
+  gameState.gameOver = true;
+  playSfx('victory');
+  stopAllMusic();
+
+  setTimeout(() => {
+    showVictoryScreen(winner);
+  }, 2000);
+}
+
+/**
+ * showVictoryScreen – exibe a tela de vitória animada
+ * @param {object} winner – equipe vencedora
+ */
+function showVictoryScreen(winner) {
+  showScreen('victory');
+
+  document.getElementById('victory-winner-card').innerHTML = `
+    <div class="victory-logo">${winner.logo}</div>
+    <div class="victory-team-name">${winner.name}</div>
+    <p style="font-family:var(--font-main);font-size:1.2rem;opacity:.8;margin-top:8px;">
+      🏆 ${winner.points} destinos visitados!
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;">
+      ${winner.members.flatMap(m => m.stamps).map(s =>
+        '<span class="stamp" style="font-size:.85rem;">✈ ' + s + '</span>'
+      ).join('')}
+    </div>
+  `;
+
+  const sorted = [...gameState.teams].sort((a, b) => b.points - a.points);
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('podium-row').innerHTML = sorted.map((team, rank) => `
+    <div class="podium-item">
+      <div class="podium-rank">${medals[rank] || '🏅'}</div>
+      <div style="font-size:2rem;">${team.logo}</div>
+      <div class="podium-name">${team.name}</div>
+      <div class="podium-pts">⭐ ${team.points}</div>
+      ${team.members.map(m =>
+        '<div style="font-size:.8rem;opacity:.7;margin-top:4px;">' + m.name + ': ' + m.stamps.length + ' ✈' +
+        ((m.briefcases||0) > 0 ? ' 🧳' + m.briefcases : '') + '</div>'
+      ).join('')}
+    </div>
+  `).join('');
+
+  // Inject "Continue to Briefcase Podium" button if any briefcases exist
+  if (BRIEFCASES_ENABLED) {
+    const anyBriefcases = gameState.teams.some(t => t.members.some(m => (m.briefcases||0) > 0));
+    if (anyBriefcases) {
+      const victoryBtns = document.querySelector('.victory-actions');
+      if (victoryBtns) {
+        const btnExisting = victoryBtns.querySelector('.btn-briefcase-podium');
+        if (!btnExisting) {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-gold btn-lg btn-briefcase-podium';
+          btn.textContent = '🧳 Ver Pódio de Malas';
+          btn.style.marginTop = '12px';
+          btn.onclick = showBriefcasePodium;
+          victoryBtns.appendChild(btn);
+        }
+      }
+    }
+  }
+}
+
+/** showBriefcasePodium – mostra pódio especial de malas premiadas */
+function showBriefcasePodium() {
+  // Build all players sorted by briefcases
+  const allPlayers = [];
+  gameState.teams.forEach(team => {
+    team.members.forEach(m => {
+      allPlayers.push({ name: m.name, teamName: team.name, logo: team.logo, briefcases: m.briefcases || 0 });
+    });
+  });
+  allPlayers.sort((a, b) => b.briefcases - a.briefcases);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'briefcase-podium-overlay';
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:560px;">
+      <h2 class="modal-title" style="color:var(--accent1);margin-bottom:4px;">🧳 Pódio de Malas Premiadas</h2>
+      <p style="text-align:center;opacity:.6;font-size:.9rem;margin-bottom:20px;">Quem viajou melhor?</p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        ${allPlayers.map((p, i) => {
+          const medals = ['🥇','🥈','🥉'];
+          const medal = p.briefcases > 0 ? (medals[i] || '🏅') : '';
+          return `<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.06);border-radius:12px;border:1.5px solid ${p.briefcases > 0 ? 'var(--accent1)' : 'rgba(255,255,255,.1)'};">
+            <span style="font-size:1.8rem;">${medal || '  '}</span>
+            <span style="font-size:1.4rem;">${p.logo}</span>
+            <div style="flex:1;">
+              <div style="font-family:var(--font-main);font-weight:700;font-size:1rem;">${p.name}</div>
+              <div style="font-size:.8rem;opacity:.6;">${p.teamName}</div>
+            </div>
+            <div style="font-family:var(--font-title);font-size:1.8rem;color:var(--accent1);">${p.briefcases > 0 ? '🧳 ' + p.briefcases : '—'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="text-align:center;margin-top:24px;">
+        <button class="btn btn-gold btn-lg" onclick="document.getElementById('briefcase-podium-overlay').remove()">Fechar</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+// ─────────────────────────────────────────────
+// 15. IMPORT / EXPORT
+// ─────────────────────────────────────────────
+
+/**
+ * exportTeams – exporta configuração das equipes para arquivo .mavimo
+ */
+function exportTeams() {
+  const data = {
+    version: SAVE_VERSION,
+    teams: setupTeams.map(t => ({
+      name: t.name,
+      logo: t.logo,
+      members: [...t.members],
+    })),
+  };
+
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'equipes.mavimo';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 Equipes exportadas!', 'good', 2500);
+  playSfx('click');
+}
+
+/**
+ * importTeams – abre diálogo de importação de arquivo .mavimo
+ */
+function importTeams() {
+  document.getElementById('import-file-input').click();
+}
+
+/**
+ * handleImport – processa o arquivo .mavimo importado
+ * @param {Event} event – evento de mudança do input de arquivo
+ */
+function handleImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+
+      if (!data.teams || !Array.isArray(data.teams)) {
+        showToast('❌ Arquivo inválido!', 'bad', 3000);
+        return;
+      }
+
+      setupTeams = data.teams.map(t => ({
+        name:    t.name    || 'Equipe',
+        logo:    t.logo    || '🎮',
+        members: Array.isArray(t.members) ? [...t.members] : [],
+      }));
+
+      // Garante no mínimo 2 equipes
+      while (setupTeams.length < 2) {
+        setupTeams.push({ name: `Equipe ${setupTeams.length + 1}`, logo: '🎮', members: [] });
+      }
+
+      renderSetup();
+      showToast('📥 Equipes importadas!', 'good', 2500);
+      playSfx('correct');
+    } catch(err) {
+      showToast('❌ Erro ao ler o arquivo!', 'bad', 3000);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = ''; // reset input
+}
+
+// ─────────────────────────────────────────────
+// INICIALIZAÇÃO
+// ─────────────────────────────────────────────
+
+/** init – ponto de entrada da aplicação */
+function init() {
+  renderSetup();
+  startMenuMusic();
+  showScreen('setup');
+  // Re-size board when window resizes
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('screen-game').classList.contains('inactive')) {
+      sizeBoardContainer();
+      renderBoard();
+      renderPawns();
+    }
+  });
+}
+
+// Inicia quando o DOM estiver pronto
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
