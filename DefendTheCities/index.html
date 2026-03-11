@@ -18,6 +18,27 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#e8f4ff;f
 .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;background:#06060f;overflow-y:auto}
 .screen.active{display:flex}
 
+/* Responsive design */
+@media (max-width: 768px) {
+  .setup-wrap{padding:16px 12px 40px;gap:14px}
+  .teams-row{grid-template-columns:1fr;gap:12px}
+  .opts-row{grid-template-columns:1fr;gap:12px}
+  .game-title{font-size:clamp(1.5rem,4vw,2.5rem)}
+  .team-card{padding:14px}
+  .btn-start{font-size:1.1rem;padding:12px 40px}
+}
+
+@media (max-width: 480px) {
+  .setup-wrap{padding:12px 8px 30px;gap:10px}
+  .game-title{font-size:clamp(1.2rem,3.5vw,2rem)}
+  .team-card{padding:12px}
+  .tc-head{flex-direction:column;gap:8px;text-align:center}
+  .name-inp{width:100%}
+  .btn-start{font-size:1rem;padding:10px 30px}
+  .io-row{flex-direction:column;gap:8px}
+  .btn-io{width:100%}
+}
+
 /* ── SETUP ────────────────────────────────── */
 .setup-wrap{width:100%;max-width:980px;padding:24px 16px 50px;display:flex;flex-direction:column;align-items:center;gap:18px}
 .game-title{font-family:var(--ft);font-size:clamp(2rem,5vw,3.8rem);font-weight:900;letter-spacing:4px;text-align:center;
@@ -25,6 +46,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#e8f4ff;f
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite}
 .game-sub{font-size:.9rem;letter-spacing:3px;color:rgba(180,220,255,.5);text-transform:uppercase;margin-top:-10px}
 @keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+
+/* Enhanced responsive title */
+@media (max-width: 768px) {
+  .game-title{letter-spacing:2px;margin-bottom:8px}
+  .game-sub{font-size:.8rem;letter-spacing:2px}
+}
 
 .teams-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
 .team-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;transition:border-color .3s}
@@ -102,6 +129,30 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#e8f4ff;f
 .dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--ng);background:rgba(0,255,136,.6);transition:background .3s}
 .dot.used{background:transparent;border-color:rgba(255,255,255,.2)}
 
+/* Responsive HUD */
+@media (max-width: 768px) {
+  .hud-top{padding:8px 12px}
+  .team-hud{min-width:160px}
+  .shield-bar{width:150px;height:11px}
+  .hud-name{font-size:.9rem}
+  .player-name{font-size:1rem}
+  .hud-timer{font-size:1.6rem}
+  .turn-label{font-size:.6rem}
+}
+
+@media (max-width: 480px) {
+  .hud-top{padding:6px 8px;flex-direction:column;gap:8px}
+  .team-hud{min-width:140px;align-items:center!important}
+  .team-hud.right{align-items:center}
+  .shield-bar{width:130px;height:10px}
+  .hud-name{font-size:.8rem}
+  .player-name{font-size:.9rem}
+  .hud-timer{font-size:1.4rem}
+  .turn-label{font-size:.55rem}
+  .dots{gap:4px}
+  .dot{width:9px;height:9px}
+}
+
 .hud-bot{background:rgba(5,8,20,.9);border-top:1px solid rgba(0,207,255,.2);padding:6px 20px;
   display:flex;justify-content:center;gap:36px;align-items:center}
 .sc-item{display:flex;align-items:center;gap:8px}
@@ -140,20 +191,30 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#e8f4ff;f
 /* Success: explosive bright flash then settle */
 .slot-box.success{
   border-color:var(--ng)!important;
-  animation:slotSucc .9s ease forwards}
+  animation:slotSucc 1.2s cubic-bezier(.68,-0.55,.27,1.55) forwards}
 @keyframes slotSucc{
-  0%  {box-shadow:0 0 0 rgba(0,255,136,0);border-color:rgba(0,255,136,.3)}
-  15% {box-shadow:0 0 90px 30px rgba(0,255,136,1),0 0 160px 60px rgba(0,200,255,.6);border-color:#00ff88}
-  35% {box-shadow:0 0 120px 50px rgba(0,255,136,.8),inset 0 0 60px rgba(0,255,136,.3)}
-  70% {box-shadow:0 0 40px rgba(0,255,136,.5)}
-  100%{box-shadow:0 0 12px rgba(0,255,136,.2)}}
+  0%  {transform:scale(1);box-shadow:0 0 0 rgba(0,255,136,0);border-color:rgba(0,255,136,.3)}
+  15% {transform:scale(1.05);box-shadow:0 0 120px 40px rgba(0,255,136,1),0 0 200px 80px rgba(0,200,255,.6);border-color:#00ff88}
+  35% {transform:scale(1.02);box-shadow:0 0 150px 60px rgba(0,255,136,.8),inset 0 0 80px rgba(0,255,136,.4)}
+  55% {transform:scale(1.01);box-shadow:0 0 80px rgba(0,255,136,.6)}
+  100%{transform:scale(1);box-shadow:0 0 20px rgba(0,255,136,.3)}}
 
 /* Battery slot container */
 .bat-slot{display:flex;flex-direction:column;align-items:center;gap:3px;
-  animation:batIn .22s cubic-bezier(.34,1.56,.64,1);
+  animation:batIn .35s cubic-bezier(.34,1.56,.64,1);
   /* Fixed size: each bat is sized so N of them exactly fill the slot */
   flex:0 0 auto;}
-@keyframes batIn{from{transform:translateY(-14px) scale(.82);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes batIn{
+  0%{transform:translateY(-20px) scale(.75) rotate(-2deg);opacity:0}
+  50%{transform:translateY(5px) scale(1.05) rotate(1deg);opacity:.8}
+  100%{transform:translateY(0) scale(1) rotate(0deg);opacity:1}
+}
+
+/* Enhanced hover effects */
+.bat-slot:hover .bat-body{
+  transform:translateY(-2px) scale(1.02);
+  transition:transform .2s cubic-bezier(.4,0,.2,1)
+}
 
 /* ── Metallic battery body (same style in tray & slot) ── */
 .bat-body{
@@ -181,18 +242,29 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#e8f4ff;f
     inset 0 1px 0 rgba(255,255,255,.14),
     inset 0 -1px 0 rgba(0,0,0,.3),
     0 2px 8px rgba(0,0,0,.5);
-  transition:border-color .15s,box-shadow .15s,filter .15s;
+  transition:border-color .2s cubic-bezier(.4,0,.2,1),box-shadow .25s cubic-bezier(.4,0,.2,1),filter .15s ease,transform .15s ease;
   position:relative;overflow:hidden;}
 /* Gloss sheen overlay */
 .bat-body::before{content:'';position:absolute;top:0;left:0;right:0;height:42%;
   background:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 100%);
   border-radius:9px 9px 0 0;pointer-events:none}
-.bat-body:hover{filter:brightness(1.12);border-color:rgba(0,207,255,.8);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 14px rgba(0,207,255,.4),0 2px 8px rgba(0,0,0,.5)}
-.bat-body.ok{border-color:rgba(0,255,136,.8)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 18px rgba(0,255,136,.55),0 2px 8px rgba(0,0,0,.5)!important}
-.bat-body.bad{border-color:rgba(255,51,85,.75)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 12px rgba(255,51,85,.4),0 2px 8px rgba(0,0,0,.5)!important}
+.bat-body:hover{filter:brightness(1.15) saturate(1.1);border-color:rgba(0,207,255,.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 20px rgba(0,207,255,.5),0 2px 8px rgba(0,0,0,.5);transform:translateY(-1px)}
+.bat-body.ok{border-color:rgba(0,255,136,.9)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 25px rgba(0,255,136,.65),0 2px 8px rgba(0,0,0,.5)!important;animation:okPulse 1s ease-in-out infinite}
+.bat-body.bad{border-color:rgba(255,51,85,.85)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(255,51,85,.5),0 2px 8px rgba(0,0,0,.5)!important;animation:badShake .3s ease-in-out}
+
+@keyframes okPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.02)}
+}
+
+@keyframes badShake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-2px)}
+  75%{transform:translateX(2px)}
+}
 
 /* LED strip: bright light-like glow */
 .bat-led{width:70%;height:5px;border-radius:3px;
@@ -447,9 +519,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#e8f4ff;f
 // CONSTANTS
 // ─────────────────────────────────────────────────────────────────
 const BUILDING_HP          = 50;
-const METEOR_SHIELD_DMG    = 0.5;   // % shield per meteor
-const METEOR_BLDG_DMG      = 50;
-const METEOR_SPLASH_DMG    = 25;
+const METEOR_SHIELD_DMG    = 1.0;   // % shield per meteor (doubled)
+const METEOR_BLDG_DMG      = 100;    // doubled from 50
+const METEOR_SPLASH_DMG    = 50;     // doubled from 25
 const METEOR_SPLASH_R      = 130;   // px
 const SHIELD_PER_WORD      = 1;     // % per correct word
 const SHIELD_MULT_5X       = 2;
@@ -462,7 +534,7 @@ const STREAK_DOUBLE        = 5;
 const STREAK_REPEL         = 10;
 const STREAK_NOVA          = 15;
 const BUILDINGS_PER_CITY   = 20;
-const SPAWN = { slow:3500, normal:2200, fast:1200 };
+const SPAWN = { slow:1750, normal:1100, fast:600 };  // doubled frequency (halved intervals)
 const RAMP  = { slow:120000, normal:80000, fast:40000 };
 
 // ─────────────────────────────────────────────────────────────────
@@ -522,6 +594,11 @@ function resetGS(firstTeam) {
     animID: null,
     theme: 'to_be',
     rhythm: 'normal',
+    // Random direction system
+    meteorDirection: 0,         // 0=normal, 1=diagonal-right, 2=diagonal-left, 3=from-top, 4=varied
+    nextDirectionChange: Date.now() + (10000 + Math.random() * 20000), // 10-30s
+    meteorIntensity: 1.0,      // intensity multiplier for cheats
+    meteorIntensityReset: null, // timeout reference for intensity reset
   };
 }
 
@@ -558,6 +635,20 @@ const DB = {
     {w:['I','am','from','São','Paulo'],h:"Where are you originally from?"},
     {w:['The','food','is','delicious'],h:"What do you think of the meal?"},
     {w:['You','are','always','on','time'],h:"What's a great quality of your classmate?"},
+    {w:['The','weather','is','getting','cold'],h:"Why do you need a jacket today?"},
+    {w:['My','brother','is','a','doctor'],h:"What does your sibling do for work?"},
+    {w:['The','movie','is','very','interesting'],h:"What do you think about the film?"},
+    {w:['We','are','in','the','same','class'],h:"How do you know each other?"},
+    {w:['The','coffee','is','too','hot'],h:"Why can't you drink it now?"},
+    {w:['She','is','the','best','player'],h:"What makes Ana stand out on the team?"},
+    {w:['They','are','not','ready','yet'],h:"Why can't we start the meeting?"},
+    {w:['I','am','looking','for','my','keys'],h:"What are you searching for?"},
+    {w:['The','exam','is','next','week'],h:"When should you start studying?"},
+    {w:['You','are','very','good','at','math'],h:"What subject do you excel at?"},
+    {w:['The','dog','is','sleeping','on','the','couch'],h:"Why is the living room so quiet?"},
+    {w:['We','are','going','to','the','party'],h:"What are your plans for tonight?"},
+    {w:['He','is','feeling','much','better'],h:"How is Carlos feeling today?"},
+    {w:['The','food','is','almost','ready'],h:"Why is everyone gathering at the table?"},
   ],
   pres_cont:[
     {w:['She','is','reading','a','book'],h:"What is Ana doing on the sofa right now?"},
@@ -580,6 +671,20 @@ const DB = {
     {w:['We','are','planning','our','vacation'],h:"What are you and your family doing this weekend?"},
     {w:['She','is','taking','pictures','in','the','garden'],h:"What is Maria doing with her camera?"},
     {w:['The','team','is','practicing','for','the','match'],h:"Why are they at the field so early?"},
+    {w:['You','are','making','a','lot','of','progress'],h:"What should I tell your teacher?"},
+    {w:['He','is','learning','to','play','the','piano'],h:"What new skill is Carlos developing?"},
+    {w:['They','are','decorating','the','house','for','Christmas'],h:"Why is the living room so festive?"},
+    {w:['I','am','feeling','a','little','tired'],h:"How are you feeling after the long day?"},
+    {w:['We','are','planning','a','surprise','party'],h:"What secret are you and friends organizing?"},
+    {w:['She','is','practicing','her','presentation'],h:"Why is Ana speaking to herself in the mirror?"},
+    {w:['The','baby','is','sleeping','peacefully'],h:"Why is everyone being so quiet?"},
+    {w:['He','is','working','on','a','difficult','project'],h:"Why has Carlos been staying late at office?"},
+    {w:['They','are','enjoying','the','beautiful','sunset'],h:"What are people doing at the beach?"},
+    {w:['I','am','thinking','about','my','future'],h:"Why do you seem so thoughtful today?"},
+    {w:['We','are','cleaning','the','entire','house'],h:"Why is everyone busy with chores?"},
+    {w:['She','is','preparing','for','the','interview'],h:"What important event is Ana getting ready for?"},
+    {w:['The','students','are','taking','their','exam'],h:"Why is the classroom so silent?"},
+    {w:['He','is','writing','a','very','long','email'],h:"What has Carlos been doing at computer?"},
   ],
   past:[
     {w:['She','went','to','school','yesterday'],h:"Where did Ana go on Monday morning?"},
@@ -602,6 +707,20 @@ const DB = {
     {w:['They','decided','to','move','to','a','new','city'],h:"What big life choice did your friends make?"},
     {w:['I','found','my','lost','wallet'],h:"What good news did you have today?"},
     {w:['We','celebrated','our','victory','together'],h:"What did the team do after winning?"},
+    {w:['She','wrote','a','beautiful','poem'],h:"What creative work did Ana finish?"},
+    {w:['He','caught','a','big','fish','last','weekend'],h:"What was Carlos's fishing success?"},
+    {w:['They','built','a','snowman','in','the','garden'],h:"What did the kids do yesterday?"},
+    {w:['I','found','a','lost', 'wallet','on','the','bus'],h:"What lucky thing happened to you?"},
+    {w:['We','sang','songs','around','the','campfire'],h:"What did you do on camping trip?"},
+    {w:['She','won','the','first','prize','in','competition'],h:"What was Ana's amazing achievement?"},
+    {w:['He','broke','his','leg','playing','soccer'],h:"What happened to Carlos during game?"},
+    {w:['They','traveled','through','Europe','last','summer'],h:"What amazing trip did your friends take?"},
+    {w:['I','lost','my','phone','at','the','concert'],h:"What bad thing happened last night?"},
+    {w:['We','ate','at','a','fancy','restaurant'],h:"Where did you celebrate anniversary?"},
+    {w:['She','taught','her','cat','a','new','trick'],h:"What did Ana accomplish with her pet?"},
+    {w:['He','received','a','promotion','at','work'],h:"What great news did Carlos get?"},
+    {w:['They','moved','to','a','bigger','apartment'],h:"What big change did your friends make?"},
+    {w:['I','bought','a','new','computer','yesterday'],h:"What tech purchase did you make?"},
   ],
   modal:[
     {w:['You','should','study','every','day'],h:"What advice do you give a student?"},
@@ -624,6 +743,19 @@ const DB = {
     {w:['She','can','cook','traditional','Brazilian','food'],h:"What culinary skill does Luisa have?"},
     {w:['He','must','take','his','medicine'],h:"What does the doctor tell Carlos?"},
     {w:['We','can','finish','this','project','together'],h:"What do you say to encourage teamwork?"},
+    {w:['You','should','try','the','new','restaurant'],h:"What suggestion do you make for dinner?"},
+    {w:['He','must','be','more','careful'],h:"What advice do you give Carlos after accident?"},
+    {w:['They','can','dance','very','well'],h:"What talent do your friends have at parties?"},
+    {w:['I','should','call','my','parents','more','often'],h:"What personal goal have you set?"},
+    {w:['We','must','protect','the','environment'],h:"What important responsibility do we all share?"},
+    {w:['You','can','borrow','my','book'],h:"What do you offer to help with homework?"},
+    {w:['She','should','save','more','money'],h:"What financial advice do you give Ana?"},
+    {w:['He','must','apologize','for','his','mistake'],h:"What should Carlos do after the argument?"},
+    {w:['They','can','solve','any','problem'],h:"What ability makes your friends valuable?"},
+    {w:['I','should','exercise','at','least','three','times','a','week'],h:"What health routine are you planning?"},
+    {w:['We','must','follow','the','rules'],h:"What is important in any organization?"},
+    {w:['You','can','trust','me','with','this','secret'],h:"What do you say to reassure a friend?"},
+    {w:['She','should','not','worry','so','much'],h:"What advice do you give to anxious Ana?"},
   ],
   gadgets:[
     {w:['The','smartphone','has','a','great','camera'],h:"Why do people take such clear photos now?"},
@@ -712,6 +844,19 @@ const DB = {
     {w:['They','ordered','dessert','after','the','main','course'],h:"What did the group want after eating?"},
     {w:['I','asked','the','chef','about','the','ingredients'],h:"What food question did you ask?"},
     {w:['We','had','a','wonderful','dinner','with','friends'],h:"How was your evening out?"},
+    {w:['The','waiter','recommended','the','special','of','the','day'],h:"What did the staff suggest you try?"},
+    {w:['She','ordered','a','vegetarian','pizza'],h:"What healthy choice did Ana make?"},
+    {w:['He','asked','for','the','check','after','dinner'],h:"What did Carlos request when finished?"},
+    {w:['They','booked','a','table','by','the','window'],h:"What special request did your friends make?"},
+    {w:['I','would','like','to','try','the','soup','of','the','day'],h:"What sounds good to you from the menu?"},
+    {w:['We','shared','an','appetizer','as','a','group'],h:"How did you start the meal together?"},
+    {w:['She','is','celebrating','her','birthday','at','the','restaurant'],h:"What special occasion is Ana marking?"},
+    {w:['He','left','a','generous','tip','for','excellent','service'],h:"What did Carlos do to show appreciation?"},
+    {w:['They','tried','the','new','fusion','cuisine'],h:"What adventurous choice did your friends make?"},
+    {w:['I','am','saving','room','for','dessert'],h:"Why are you not eating much main course?"},
+    {w:['We','took','photos','of','our','beautiful','meal'],h:"How did you remember the restaurant experience?"},
+    {w:['She','ordered','a','cocktail','with','her','meal'],h:"What drink did Ana choose to accompany dinner?"},
+    {w:['He','requested','a','quiet','table','away','from','kitchen'],h:"What seating preference did Carlos have?"},
   ],
   pres_perf:[
     {w:['She','has','finished','her','homework'],h:"Has Ana completed all her school tasks?"},
@@ -734,6 +879,20 @@ const DB = {
     {w:['They','have','not','decided','yet'],h:"Have the managers made a choice?"},
     {w:['I','have','just','found','my','lost','keys'],h:"What happened after looking everywhere?"},
     {w:['We','have','cleaned','the','entire','house'],h:"What big chore did you and your roommate finish?"},
+    {w:['She','has','just','started','a','new','hobby'],h:"What recent activity has Ana begun?"},
+    {w:['He','has','already','eaten','breakfast'],h:"Why is Carlos not hungry now?"},
+    {w:['They','have','recently','moved','to','a','new','apartment'],h:"What big change have your friends made?"},
+    {w:['I','have','lost','my','wallet','twice','this','month'],h:"What bad luck have you had recently?"},
+    {w:['We','have','known','the','truth','all','along'],h:"When did you find out about the secret?"},
+    {w:['She','has','broken','her','arm','playing','tennis'],h:"What injury did Ana get during the game?"},
+    {w:['He','has','never','flown','in','a','helicopter'],h:"What exciting experience is Carlos missing?"},
+    {w:['They','have','been','married','for','twenty','years'],h:"How long have your friends been together?"},
+    {w:['I','have','finally','learned','to','swim'],h:"What new skill did you acquire?"},
+    {w:['We','have','visited','that','museum','before'],h:"Have you been to that exhibition?"},
+    {w:['She','has','just','received','a','promotion'],h:"What great career news does Ana have?"},
+    {w:['He','has','already','seen','that','movie','three','times'],h:"How many times has Carlos watched it?"},
+    {w:['They','have','not','spoken','since','the','argument'],h:"Why are your friends not talking?"},
+    {w:['I','have','always','loved','classical','music'],h:"What is your lifelong passion?"},
   ],
   future:[
     {w:['She','will','travel','to','Europe','next','month'],h:"What are Ana's exciting upcoming plans?"},
@@ -750,6 +909,20 @@ const DB = {
     {w:['He','is','going','to','cook','dinner','tonight'],h:"What has Carlos volunteered to do?"},
     {w:['They','will','meet','at','the','coffee','shop'],h:"Where are your friends planning to see each other?"},
     {w:['I','am','going','to','learn','how','to','drive'],h:"What new skill are you planning to develop?"},
+    {w:['She','will','visit','her','grandparents','next','week'],h:"What family plans does Ana have?"},
+    {w:['He','is','definitely','going','to','propose','tonight'],h:"What big decision is Carlos planning?"},
+    {w:['They','will','probably','be','late','again'],h:"What should you expect from your friends?"},
+    {w:['I','will','never','forget','this','moment'],h:"What memorable experience are you having?"},
+    {w:['We','are','going','to','start','a','business','together'],h:"What exciting venture are you planning?"},
+    {w:['She','will','definitely','pass','the','exam'],h:"What confidence does Ana have about her test?"},
+    {w:['He','is','going','to','quit','smoking','next','month'],h:"What healthy change is Carlos making?"},
+    {w:['They','will','travel','around','the','world','someday'],h:"What is your friends' biggest dream?"},
+    {w:['I','am','going','to','move','to','a','bigger','city'],h:"What life change are you planning?"},
+    {w:['We','will','always','be','there','for','you'],h:"What promise do you make to your friend?"},
+    {w:['She','will','publish','her','first','book','next','year'],h:"What creative goal is Ana working toward?"},
+    {w:['He','is','going','to','buy','a','house','soon'],h:"What major purchase is Carlos planning?"},
+    {w:['They','will','renew','their','wedding','vows'],h:"What special event are your friends planning?"},
+    {w:['I','will','make','you','proud','one','day'],h:"What promise do you make to your parents?"},
     {w:['We','will','finish','the','project','on','time'],h:"What promise did the team make to the boss?"},
     {w:['She','is','going','to','visit','her','family','soon'],h:"What are Ana's plans for the holiday?"},
     {w:['He','will','be','the','best','player','on','the','team'],h:"What does Carlos predict about his future?"},
@@ -1123,14 +1296,75 @@ function spawnMeteor(team) {
   if (Date.now()<GS.noMeteorUntil) return;
   const city = team===0?GS.cityL:GS.cityR;
   if (!city) return;
+  
+  // Check if it's time to change direction
+  if (Date.now() >= GS.nextDirectionChange) {
+    GS.meteorDirection = Math.floor(Math.random() * 5); // 0-4
+    GS.nextDirectionChange = Date.now() + (10000 + Math.random() * 20000); // 10-30s
+  }
+  
   const tx=city.x+city.w*.08+Math.random()*city.w*.84;
   const ty=GS.groundY; // target: ground level
-  const ang=(-55+Math.random()*35)*Math.PI/180;
-  const fd=GS.groundY+80;
-  const sx=tx-Math.sin(ang)*fd, sy=-30;
-  const ft=5000+Math.random()*5000;
-  const sz=4+Math.random()*6.5;   // 50% smaller base size
-  GS.meteors.push({x:sx,y:sy,tx,ty,sx,sy,st:Date.now(),ft,sz,team,ang,id:Math.random(),trail:[],done:false,intercepted:false,br:.7+Math.random()*.3});
+  
+  let sx, sy, ang;
+  
+  switch(GS.meteorDirection) {
+    case 0: // Normal (right to left)
+      ang = (-55 + Math.random() * 35) * Math.PI / 180;
+      const fd = GS.groundY + 80;
+      sx = tx - Math.sin(ang) * fd;
+      sy = -30;
+      break;
+      
+    case 1: // Diagonal right
+      ang = (-30 + Math.random() * 20) * Math.PI / 180;
+      sx = W + 100;
+      sy = -100 - Math.random() * 200;
+      break;
+      
+    case 2: // Diagonal left  
+      ang = (-120 - Math.random() * 20) * Math.PI / 180;
+      sx = -100;
+      sy = -100 - Math.random() * 200;
+      break;
+      
+    case 3: // From top
+      ang = (85 + Math.random() * 10) * Math.PI / 180;
+      sx = tx + (Math.random() - 0.5) * 400;
+      sy = -100;
+      break;
+      
+    case 4: // Varied/random
+      const angleType = Math.random();
+      if (angleType < 0.25) { // Normal
+        ang = (-55 + Math.random() * 35) * Math.PI / 180;
+        const fd = GS.groundY + 80;
+        sx = tx - Math.sin(ang) * fd;
+        sy = -30;
+      } else if (angleType < 0.5) { // From right
+        ang = (-30 + Math.random() * 40) * Math.PI / 180;
+        sx = W + 100;
+        sy = -200 - Math.random() * 300;
+      } else if (angleType < 0.75) { // From left
+        ang = (-140 - Math.random() * 40) * Math.PI / 180;
+        sx = -100;
+        sy = -200 - Math.random() * 300;
+      } else { // From top
+        ang = (80 + Math.random() * 20) * Math.PI / 180;
+        sx = tx + (Math.random() - 0.5) * 600;
+        sy = -100;
+      }
+      break;
+  }
+  
+  const ft = 5000 + Math.random() * 5000;
+  const sz = 4 + Math.random() * 6.5;
+  GS.meteors.push({
+    x:sx, y:sy, tx, ty, sx, sy, 
+    st:Date.now(), ft, sz, team, ang, 
+    id:Math.random(), trail:[], done:false, 
+    intercepted:false, br:.7+Math.random()*.3
+  });
 }
 
 function updateMeteors(now) {
@@ -1348,7 +1582,7 @@ function drawMeteor(m,t){
   ctx.beginPath();ctx.arc(m.x,m.y,m.sz*1.1,0,Math.PI*2);ctx.fillStyle=cg;ctx.fill();
   // Anamorphic lens flare — thin horizontal streak, soft gradient
   const sh=.32+Math.sin(t/72+m.id*10)*.25;
-  const fw=m.sz*5.8,fh=m.sz*.16; // thin and long
+  const fw=m.sz*23.2,fh=m.sz*.64; // 4x larger (5.8*4=23.2, 0.16*4=0.64)
   const flr=ctx.createLinearGradient(m.x-fw,m.y,m.x+fw,m.y);
   flr.addColorStop(0,'rgba(255,235,145,0)');
   flr.addColorStop(.28,'rgba(255,235,145,'+sh*.42+')');
@@ -1555,11 +1789,16 @@ function startSpawner(){
     const timeIntensity=Math.min(1,e/ramp);
     // +10% per round, capped at 3x
     const roundMult=Math.min(3,1+(GS.roundCount||0)*.10);
-    const intensity=timeIntensity*roundMult;
+    const intensity=timeIntensity*roundMult*GS.meteorIntensity; // Apply meteor intensity
     const primary=GS.team, other=primary===0?1:0;
     spawnMeteor(primary);
     if(Math.random()<intensity*.65)spawnMeteor(primary);
     if(Math.random()<.20)spawnMeteor(other); // 20% non-active city
+    // Extra meteors during OHNOROCKS cheat
+    if(GS.meteorIntensity > 1.0 && Math.random() < 0.3) {
+      spawnMeteor(primary);
+      if(Math.random() < 0.5) spawnMeteor(other);
+    }
   },base);
 }
 
@@ -1866,7 +2105,7 @@ function initLayout(){
   GS.groundY=gy;
   // City width at 60% of previous, dome 20% bigger
   const cw=W*.27*.60, cp=W*.04;    // 60% city width
-  const domeR=Math.min(cw*.52, gy*.50)*1.20; // dome 20% larger
+  const domeR=Math.min(cw*.65, gy*.55)*1.35; // dome 35% larger, more coverage
   GS.domeR=domeR;
   // Center the city horizontally within the dome
   const domeCxL=cp+domeR;
@@ -1886,10 +2125,41 @@ function initLayout(){
 let _kbuf='';
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&document.getElementById('popup').classList.contains('open')){closePopup();return;}
-  if(/^[0-9]$/.test(e.key)){
-    _kbuf=(_kbuf+e.key).slice(-8);
+  if(/^[0-9A-Z]$/.test(e.key)){
+    _kbuf=(_kbuf+e.key).slice(-16); // Increased buffer for longer cheats
     if(_kbuf==='44556677'){document.getElementById('privacy-veil').classList.add('active');}
     if(_kbuf==='77665544'){document.getElementById('privacy-veil').classList.remove('active');}
+    // New cheats
+    if(_kbuf==='OURHOPEISLOST'){
+      // Drain 98% shield from active city
+      GS.shield[GS.team] = Math.max(0, GS.shield[GS.team] * 0.02);
+      updateShieldHUD();
+      showPopup('💀 Shield Drained!', 'Your city shield has been critically damaged!', 'OK');
+    }
+    if(_kbuf==='OURHOPEWASRENEWED'){
+      // Fill 100% shield for active city
+      GS.shield[GS.team] = 100;
+      updateShieldHUD();
+      showPopup('✨ Shield Restored!', 'Your city shield has been fully recharged!', 'OK');
+    }
+    if(_kbuf==='INCREMENTSTREAK'){
+      // Increase streak by 5 for active team
+      TEAMS[GS.team].streak += 5;
+      updateActiveTeamHUD();
+      showPopup('⚡ Streak Boosted!', 'Your streak increased by 5!', 'OK');
+    }
+    if(_kbuf==='OHNOROCKS'){
+      // Intensify meteor rain by 20% (cumulative)
+      GS.meteorIntensity = Math.min(GS.meteorIntensity * 1.2, 5.0); // Cap at 5x to prevent overflow
+      const percentIncrease = Math.round((GS.meteorIntensity - 1.0) * 100);
+      showPopup('☄️ Meteor Storm!', `Meteor intensity increased by ${percentIncrease}% total!`, 'OK');
+      // Reset after 30 seconds
+      clearTimeout(GS.meteorIntensityReset); // Clear any existing reset
+      GS.meteorIntensityReset = setTimeout(() => {
+        GS.meteorIntensity = 1.0;
+        showPopup('🌤️ Storm Calmed', 'Meteor intensity returned to normal.', 'OK');
+      }, 30000);
+    }
   }else{_kbuf='';}
 });
 
