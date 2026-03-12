@@ -519,9 +519,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#e8f4ff;f
 // CONSTANTS
 // ─────────────────────────────────────────────────────────────────
 const BUILDING_HP          = 50;
-const METEOR_SHIELD_DMG    = 1.0;   // % shield per meteor (doubled)
-const METEOR_BLDG_DMG      = 100;    // doubled from 50
-const METEOR_SPLASH_DMG    = 50;     // doubled from 25
+const METEOR_SHIELD_DMG    = 1.5;   // % shield per meteor 
+const METEOR_BLDG_DMG      = 25;    // doubled from 50
+const METEOR_SPLASH_DMG    = 15;     // doubled from 25
 const METEOR_SPLASH_R      = 130;   // px
 const SHIELD_PER_WORD      = 1;     // % per correct word
 const SHIELD_MULT_5X       = 2;
@@ -1294,8 +1294,9 @@ function updateDrawDomeHits(){
 
 function spawnMeteor(team) {
   if (Date.now()<GS.noMeteorUntil) return;
+  // make sure both cities exist before spawning
+  if (!GS.cityL || !GS.cityR) return;
   const city = team===0?GS.cityL:GS.cityR;
-  if (!city) return;
   
   // Check if it's time to change direction
   if (Date.now() >= GS.nextDirectionChange) {
@@ -1303,17 +1304,20 @@ function spawnMeteor(team) {
     GS.nextDirectionChange = Date.now() + (10000 + Math.random() * 20000); // 10-30s
   }
   
-  const tx=city.x+city.w*.08+Math.random()*city.w*.84;
-  const ty=GS.groundY; // target: ground level
+  // target point remains inside the designated city
+  const tx = city.x + city.w * .08 + Math.random() * city.w * .84;
+  const ty = GS.groundY; // target: ground level
+
+  // pick a random start x across the entire top (with 200px margins)
+  const startX = -200 + Math.random() * (W + 400);
   
   let sx, sy, ang;
   
-  switch(GS.meteorDirection) {
-    case 0: // Normal (right to left)
-      ang = (-55 + Math.random() * 35) * Math.PI / 180;
-      const fd = GS.groundY + 80;
-      sx = tx - Math.sin(ang) * fd;
+  switch (GS.meteorDirection) {
+    case 0: // Normal, drop from top toward target
+      sx = startX;
       sy = -30;
+      ang = Math.atan2(ty - sy, tx - sx);
       break;
       
     case 1: // Diagonal right
@@ -1329,18 +1333,17 @@ function spawnMeteor(team) {
       break;
       
     case 3: // From top
-      ang = (85 + Math.random() * 10) * Math.PI / 180;
-      sx = tx + (Math.random() - 0.5) * 400;
+      sx = startX;
       sy = -100;
+      ang = Math.atan2(ty - sy, tx - sx);
       break;
       
     case 4: // Varied/random
       const angleType = Math.random();
       if (angleType < 0.25) { // Normal
-        ang = (-55 + Math.random() * 35) * Math.PI / 180;
-        const fd = GS.groundY + 80;
-        sx = tx - Math.sin(ang) * fd;
+        sx = startX;
         sy = -30;
+        ang = Math.atan2(ty - sy, tx - sx);
       } else if (angleType < 0.5) { // From right
         ang = (-30 + Math.random() * 40) * Math.PI / 180;
         sx = W + 100;
@@ -1350,9 +1353,9 @@ function spawnMeteor(team) {
         sx = -100;
         sy = -200 - Math.random() * 300;
       } else { // From top
-        ang = (80 + Math.random() * 20) * Math.PI / 180;
-        sx = tx + (Math.random() - 0.5) * 600;
+        sx = startX;
         sy = -100;
+        ang = Math.atan2(ty - sy, tx - sx);
       }
       break;
   }
@@ -1360,67 +1363,151 @@ function spawnMeteor(team) {
   const ft = 5000 + Math.random() * 5000;
   const sz = 4 + Math.random() * 6.5;
   GS.meteors.push({
-    x:sx, y:sy, tx, ty, sx, sy, 
-    st:Date.now(), ft, sz, team, ang, 
-    id:Math.random(), trail:[], done:false, 
-    intercepted:false, br:.7+Math.random()*.3
+    x: sx, y: sy, tx, ty, sx, sy,
+    st: Date.now(), ft, sz, team, ang,
+    id: Math.random(), trail: [], done: false,
+    intercepted: false, br: .7 + Math.random() * .3
   });
 }
+
+// Gravity constant: how much vy grows per ms²  (tune here)
+const REPEL_GRAV = 0.000055;
 
 function updateMeteors(now) {
   const rem=[];
   GS.meteors.forEach((m,i)=>{
     if(m.done){rem.push(i);return;}
-    const p=Math.min(1,(now-m.st)/m.ft);
-    m.x=m.sx+(m.tx-m.sx)*p;
-    m.y=m.sy+(m.ty-m.sy)*p;
-    m.trail.push({x:m.x,y:m.y,t:now});
-    if(m.trail.length>60)m.trail.shift();
-    const city=m.team===0?GS.cityL:GS.cityR;
-    const cx=city.x+city.w/2, cy=GS.groundY;
-    const dr=GS.domeR||200;
-    const sh=GS.shield[m.team];
-    // Dome collision only when shield > 0 (perfect sphere check)
-    const inDome=sh>0&&m.y<cy&&((m.x-cx)**2+(m.y-cy)**2)<=dr*dr;
-    if(inDome){
-      const sk=TEAMS[m.team].streak;
-      if(sk>=STREAK_REPEL){repelMeteor(m);rem.push(i);return;}
-      if(GS.team===m.team) GS.shield[m.team]=Math.max(0,sh-METEOR_SHIELD_DMG);
-      const gc=TEAMS[m.team].streak>=STREAK_DOUBLE?[0,255,136]:[0,207,255];
-      addDomeHit(m.x,m.y,gc);
-      mkExplosion(m.x,m.y,'shield',m.sz);
-      rem.push(i); updateShieldHUD(); return;
-    }
-    // Meteor hits ground (shield=0 — travels all the way to building)
-    if(p>=1||m.y>=GS.groundY){
-      // Find building top for visual impact point
-      const bl=(GS.buildings[m.team]||[]).filter(b=>!b.collapsed);
-      let impactY=GS.groundY;
-      if(bl.length){
-        let near=bl[0],nd=Infinity;
-        bl.forEach(b=>{const d=Math.abs(b.x+b.w/2-m.tx);if(d<nd){nd=d;near=b;}});
-        impactY=near.y-near.h*(1-near.colProg);
+
+    if(m.repelled){
+      // ── Physics-based movement with gentle gravity ──
+      const dt = Math.min(50, now - (m._pt || m.st));  // delta-time ms, capped
+      m._pt = now;
+      m.vy += REPEL_GRAV * dt;   // gravity gradually pulls the meteor down
+      m.x  += m.vx * dt;
+      m.y  += m.vy * dt;
+      m.trail.push({x:m.x, y:m.y, t:now});
+      if(m.trail.length>60) m.trail.shift();
+
+      // Off-screen → discard
+      if(m.x < -300 || m.x > W+300 || m.y > H+100){ rem.push(i); return; }
+
+      const city = m.team===0 ? GS.cityL : GS.cityR;
+      const cx = city.x+city.w/2, cy = GS.groundY;
+      const dr = GS.domeR||200;
+      const sh = GS.shield[m.team];
+
+      // Check if repelled meteor collides with the ENEMY dome
+      // (m.team is already the enemy — repelMeteor flipped it)
+      const inEnemyDome = m.y < cy && ((m.x-cx)**2 + (m.y-cy)**2) <= dr*dr;
+      if(inEnemyDome){
+        // Always damages shield, even when > 0  (feature req #2)
+        const dmg = METEOR_SHIELD_DMG * 2.5;
+        GS.shield[m.team] = Math.max(0, sh - dmg);
+        addDomeHit(m.x, m.y, [255,140,20]);    // orange hit colour
+        mkExplosion(m.x, m.y, 'shield', m.sz);
+        // If the enemy ALSO has STREAK_REPEL they can bounce it back
+        if(TEAMS[m.team].streak >= STREAK_REPEL){
+          repelMeteor(m);
+        }
+        rem.push(i); updateShieldHUD(); return;
       }
-      GS.meteorSeq=(GS.meteorSeq||0)+1; if(GS.team===m.team) hitBuilding(m.team,m.tx,GS.meteorSeq);
-      mkExplosion(m.tx,impactY,'ground',m.sz);
-      rem.push(i); updateShieldHUD(); return;
+      // Hits the ground
+      if(m.y >= GS.groundY){
+        const bl = (GS.buildings[m.team]||[]).filter(b=>!b.collapsed);
+        let impactY = GS.groundY;
+        if(bl.length){
+          let nr=bl[0],nd=Infinity;
+          bl.forEach(b=>{const d=Math.abs(b.x+b.w/2-m.x);if(d<nd){nd=d;nr=b;}});
+          impactY = nr.y - nr.h*(1-nr.colProg);
+        }
+        GS.meteorSeq = (GS.meteorSeq||0)+1;
+        hitBuilding(m.team, m.x, GS.meteorSeq);   // hitBuilding already guards sh>0
+        mkExplosion(m.x, impactY, 'ground', m.sz);
+        rem.push(i); updateShieldHUD(); return;
+      }
+
+    } else {
+      // ── Normal lerp-based movement ──
+      const p = Math.min(1,(now-m.st)/m.ft);
+      m.x = m.sx+(m.tx-m.sx)*p;
+      m.y = m.sy+(m.ty-m.sy)*p;
+      m.trail.push({x:m.x,y:m.y,t:now});
+      if(m.trail.length>60) m.trail.shift();
+
+      const city = m.team===0?GS.cityL:GS.cityR;
+      const cx = city.x+city.w/2, cy = GS.groundY;
+      const dr = GS.domeR||200;
+      const sh = GS.shield[m.team];
+
+      // Dome collision when shield > 0
+      const inDome = sh>0 && m.y<cy && ((m.x-cx)**2+(m.y-cy)**2)<=dr*dr;
+      if(inDome){
+        const sk = TEAMS[m.team].streak;
+        if(sk >= STREAK_REPEL){
+          if(GS.team===m.team) GS.shield[m.team]=Math.max(0,sh-METEOR_SHIELD_DMG);
+          const gc = sk>=STREAK_DOUBLE ? [0,255,136] : [0,207,255];
+          addDomeHit(m.x,m.y,gc);
+          mkExplosion(m.x,m.y,'shield',m.sz);
+          repelMeteor(m);
+          rem.push(i); updateShieldHUD(); return;
+        }
+        if(GS.team===m.team) GS.shield[m.team]=Math.max(0,sh-METEOR_SHIELD_DMG);
+        const gc = TEAMS[m.team].streak>=STREAK_DOUBLE ? [0,255,136] : [0,207,255];
+        addDomeHit(m.x,m.y,gc);
+        mkExplosion(m.x,m.y,'shield',m.sz);
+        rem.push(i); updateShieldHUD(); return;
+      }
+      // Hits ground
+      if(p>=1 || m.y>=GS.groundY){
+        const bl = (GS.buildings[m.team]||[]).filter(b=>!b.collapsed);
+        let impactY = GS.groundY;
+        if(bl.length){
+          let near=bl[0],nd=Infinity;
+          bl.forEach(b=>{const d=Math.abs(b.x+b.w/2-m.tx);if(d<nd){nd=d;near=b;}});
+          impactY = near.y-near.h*(1-near.colProg);
+        }
+        GS.meteorSeq=(GS.meteorSeq||0)+1;
+        if(GS.team===m.team) hitBuilding(m.team,m.tx,GS.meteorSeq);
+        mkExplosion(m.tx,impactY,'ground',m.sz);
+        rem.push(i); updateShieldHUD(); return;
+      }
     }
   });
   rem.reverse().forEach(i=>GS.meteors.splice(i,1));
 }
 
 function repelMeteor(m) {
-  const city=m.team===0?GS.cityL:GS.cityR;
-  const cx=city.x+city.w/2, cy=GS.groundY;
-  const nx=m.x-cx, ny=m.y-cy, len=Math.sqrt(nx*nx+ny*ny);
-  const ix=m.tx-m.sx,iy=m.ty-m.sy;
-  const dot=(ix*nx+iy*ny)/(len*len);
-  const rx2=ix-2*dot*nx, ry2=iy-2*dot*ny;
-  const norm=Math.sqrt(rx2*rx2+ry2*ry2)||1;
-  const ot=m.team===0?1:0;
-  GS.meteors.push({x:m.x,y:m.y,tx:m.x+(rx2/norm)*1200,ty:m.y+(ry2/norm)*1200,sx:m.x,sy:m.y,
-    st:Date.now(),ft:2500,sz:m.sz,team:ot,ang:0,id:Math.random(),trail:[],done:false,intercepted:false,br:m.br});
-  mkExplosion(m.x,m.y,'repel',m.sz);
+  const city = m.team===0 ? GS.cityL : GS.cityR;
+  const cx = city.x+city.w/2, cy = GS.groundY;
+  // Reflect incoming direction off the dome's surface normal
+  const nx = m.x-cx, ny = m.y-cy;
+  const len = Math.sqrt(nx*nx+ny*ny) || 1;
+  const ix = m.tx-m.sx, iy = m.ty-m.sy;
+  const inorm = Math.sqrt(ix*ix+iy*iy) || 1;
+  const idx = ix/inorm, idy = iy/inorm;           // unit incoming direction
+  const nnx = nx/len,   nny = ny/len;             // unit surface normal
+  const dot2 = idx*nnx + idy*nny;
+  // Reflected unit direction
+  const rdx = idx - 2*dot2*nnx;
+  const rdy = idy - 2*dot2*nny;
+  // Speed in px/ms — comparable to original meteor feel
+  const spd = 0.38 + Math.random()*0.12;
+  const ot = m.team===0 ? 1 : 0;
+  GS.meteors.push({
+    x: m.x, y: m.y,
+    sx: m.x, sy: m.y,
+    tx: m.x + rdx*1400, ty: m.y + rdy*1400,  // nominal target (for dome-check ref)
+    vx: rdx * spd,      // velocity in px/ms
+    vy: rdy * spd,
+    gravAccum: 0,        // accumulated gravity offset (px/ms²)
+    st: Date.now(), ft: 3200,
+    sz: m.sz, team: ot, ang: 0,
+    id: Math.random(), trail: [], done: false,
+    intercepted: true,   // ← enemy missiles cannot chase this
+    repelled: true,      // ← physics mode + bypass enemy shield
+    br: m.br
+  });
+  mkExplosion(m.x, m.y, 'repel', m.sz);
 }
 
 function hitBuilding(ti,ix,meteorSeq) {
@@ -1691,7 +1778,16 @@ function gameLoop() {
         const alive=(GS.buildings[m.team]||[]).some(b=>!b.collapsed);
         if(!alive)return;
         const cx=city.x+city.w/2;
-        if(Math.abs(m.x-cx)<city.w*.75){m.intercepted=true;spawnMissile(m,m.team);}
+        // calculate distance from meteor to dome center
+        const dx=m.x-cx;
+        const dy=m.y-GS.groundY;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        const dr=GS.domeR||200;
+        // spawn missile when meteor is just outside the shield (within 100px)
+        if(dist < dr+100 && dist > dr){
+          m.intercepted=true;
+          spawnMissile(m,m.team);
+        }
       }
     }
   });
@@ -1811,8 +1907,12 @@ function _showG(w,cx,cy){const g=_ghost();g.textContent=w;g.style.display='block
 function _moveG(cx,cy){const g=_ghost();if(g.style.display==='none')return;g.style.left=(cx-g.offsetWidth/2)+'px';g.style.top=(cy-g.offsetHeight/2)+'px';const sr=document.getElementById('slots').getBoundingClientRect();document.getElementById('slots').classList.toggle('drag-over',cx>=sr.left&&cx<=sr.right&&cy>=sr.top&&cy<=sr.bottom);}
 function _hideG(){_ghost().style.display='none';document.getElementById('slots').classList.remove('drag-over');}
 
+let _hoveredWbat = null;
+let _hoveredSlotIdx = null;
+
 function renderSlots(){
   const box=document.getElementById('slots');box.innerHTML='';
+  _hoveredSlotIdx = null;
   if(!GS.sentence)return;
   const total=GS.sentence.correct.length;
   // Compute fixed battery width: fill slot perfectly when all placed
@@ -1826,6 +1926,8 @@ function renderSlots(){
     slot.style.width=batW+'px';
     slot.innerHTML='<div class="bat-body '+(ok?'ok':'bad')+'" style="width:'+batW+'px;min-width:0">'+word+'</div><div class="bat-led '+(ok?'ok':'bad')+'"></div>';
     slot.querySelector('.bat-body').addEventListener('click',function(e){e.stopPropagation();removeFromSlot(idx);});
+    slot.addEventListener('mouseenter',()=>{ _hoveredSlotIdx = idx; });
+    slot.addEventListener('mouseleave',()=>{ if(_hoveredSlotIdx===idx) _hoveredSlotIdx = null; });
     slot.addEventListener('mousedown',function(e){if(e.button!==0)return;e.preventDefault();e.stopPropagation();_dWord=word;_dFromSlot=true;_dSlotIdx=idx;_dSrcEl=null;GS.timerPaused=true;_showG(word,e.clientX,e.clientY);document.addEventListener('mousemove',_mm);document.addEventListener('mouseup',_mu);});
     slot.addEventListener('touchstart',function(e){e.preventDefault();e.stopPropagation();const t=e.touches[0];_dWord=word;_dFromSlot=true;_dSlotIdx=idx;_dSrcEl=null;GS.timerPaused=true;_showG(word,t.clientX,t.clientY);document.addEventListener('touchmove',_tm,{passive:false});document.addEventListener('touchend',_te);},{passive:false});
     box.appendChild(slot);
@@ -1844,6 +1946,8 @@ function renderWords(words){
     el.style.width=batW+'px';el.style.textAlign='center';
     el.addEventListener('mousedown',function(e){if(e.button!==0||el.classList.contains('used'))return;e.preventDefault();_dWord=w;_dFromSlot=false;_dSrcEl=el;GS.timerPaused=true;_showG(w,e.clientX,e.clientY);document.addEventListener('mousemove',_mm);document.addEventListener('mouseup',_mu);});
     el.addEventListener('touchstart',function(e){if(el.classList.contains('used'))return;e.preventDefault();const t=e.touches[0];_dWord=w;_dFromSlot=false;_dSrcEl=el;GS.timerPaused=true;_showG(w,t.clientX,t.clientY);document.addEventListener('touchmove',_tm,{passive:false});document.addEventListener('touchend',_te);},{passive:false});
+    el.addEventListener('mouseenter',()=>{ if(!el.classList.contains('used')) _hoveredWbat = el; });
+    el.addEventListener('mouseleave',()=>{ if(_hoveredWbat===el) _hoveredWbat = null; });
     el.addEventListener('dblclick',function(){if(!el.classList.contains('used')){el.classList.add('used');addToSlot(w);}});
     c.appendChild(el);
   });
@@ -1893,7 +1997,10 @@ function handleCorrect(){
   setTimeout(()=>document.getElementById('slots').classList.remove('success'),800);
   const wc=GS.sentence.correct.length;
   const team=TEAMS[GS.team];
-  let amt=wc*SHIELD_PER_WORD*(team.streak>=STREAK_DOUBLE?SHIELD_MULT_5X:1);
+  // base amount is words × per‑word value
+  const baseAmt = wc * SHIELD_PER_WORD;
+  // recharge scales with current streak level (1x at streak 1, etc.)
+  const amt = baseAmt * Math.max(1, team.streak);
   GS.shield[GS.team]=Math.min(100,GS.shield[GS.team]+amt);
   updateShieldHUD();
   team.score+=wc*10;
@@ -1938,28 +2045,90 @@ function updateStreakUI(ti){
 }
 
 function triggerNova(ti){
-  GS.meteors=[];
-  GS.noMeteorUntil=Date.now()+NOVA_FREE_MS;
-  const nc=document.getElementById('nova-canvas');
-  nc.width=W;nc.height=H;nc.style.display='block';
-  const nctx=nc.getContext('2d');
-  const city=ti===0?GS.cityL:GS.cityR;
-  const cx=city?city.x+city.w/2:W/2;
-  let rad=GS.domeR||200, al=1;
-  function expand(){
-    nctx.clearRect(0,0,W,H);
-    nctx.beginPath();
-    const g=nctx.createRadialGradient(cx,GS.groundY,rad*.4,cx,GS.groundY,rad);
-    g.addColorStop(0,'rgba(255,215,90,'+al*.55+')');
-    g.addColorStop(.5,'rgba(0,200,255,'+al*.28+')');
-    g.addColorStop(1,'rgba(0,0,0,0)');
-    nctx.fillStyle=g;nctx.arc(cx,GS.groundY,rad,0,Math.PI*2);nctx.fill();
-    rad+=28;al-=.016;
-    if(al>0)requestAnimationFrame(expand); else nc.style.display='none';
+  // Pause game systems for the whole animation
+  GS.timerPaused = true;
+  GS.popupOpen   = true;   // blocks spawner and intercept loop
+
+  const ANIM_MS  = 4000;   // animation lasts exactly 4 s
+  // Peace period begins AFTER the popup is closed
+  // (we set noMeteorUntil once popup opens, below)
+
+  const nc   = document.getElementById('nova-canvas');
+  nc.width   = W; nc.height = H; nc.style.display = 'block';
+  const nctx = nc.getContext('2d');
+  const city = ti===0 ? GS.cityL : GS.cityR;
+  const cx   = city ? city.x+city.w/2 : W/2;
+  const cy   = GS.groundY;
+
+  // Sphere grows from dome radius to the full screen diagonal
+  const startR  = GS.domeR || 200;
+  const maxR    = Math.sqrt(W*W + H*H) * 1.05;
+  const t0      = performance.now();
+
+  function expandNova(ts){
+    const elapsed = ts - t0;
+    const prog    = Math.min(1, elapsed / ANIM_MS);
+
+    // Ease-out quad: fast burst, slows near edge
+    const ease = 1 - (1 - prog) * (1 - prog);
+    const rad  = startR + ease * (maxR - startR);
+
+    // Opacity envelope: opaque → starts fading at 65% → gone at 100%
+    const al = prog < 0.65 ? 1 : Math.max(0, 1 - (prog - 0.65) / 0.35);
+
+    nctx.clearRect(0, 0, W, H);
+
+    // ── Filled radial sphere ──
+    if(al > 0.005){
+      const innerAl = prog < 0.4 ? al : al * Math.max(0, 1 - (prog-0.4)/0.45);
+      if(innerAl > 0.005){
+        const g = nctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        g.addColorStop(0,   'rgba(255,255,255,' + innerAl*0.98 + ')');
+        g.addColorStop(0.12,'rgba(255,240,100,' + innerAl*0.92 + ')');
+        g.addColorStop(0.40,'rgba(255,100,20,'  + innerAl*0.55 + ')');
+        g.addColorStop(0.72,'rgba(30,180,255,'  + innerAl*0.28 + ')');
+        g.addColorStop(1,   'rgba(0,0,0,0)');
+        nctx.beginPath();
+        nctx.arc(cx, cy, rad, 0, Math.PI*2);
+        nctx.fillStyle = g;
+        nctx.fill();
+      }
+      // ── Shockwave ring ──
+      const ringW = Math.max(4, rad * 0.035 * (1 - prog*0.55));
+      nctx.beginPath();
+      nctx.arc(cx, cy, rad, 0, Math.PI*2);
+      nctx.strokeStyle = 'rgba(255,255,200,' + al*0.92 + ')';
+      nctx.lineWidth   = ringW;
+      nctx.stroke();
+    }
+
+    // ── Sweep-kill: any meteor inside the current wavefront explodes ──
+    GS.meteors.forEach(met => {
+      if(!met.done){
+        const dx = met.x - cx, dy = met.y - cy;
+        if(Math.sqrt(dx*dx + dy*dy) <= rad + 10){
+          mkExplosion(met.x, met.y, 'repel', met.sz * 1.4);
+          met.done = true;
+        }
+      }
+    });
+    GS.meteors = GS.meteors.filter(met => !met.done);
+
+    if(prog < 1){
+      requestAnimationFrame(expandNova);
+    } else {
+      // Animation done → hide canvas, show popup, then re-enable
+      nc.style.display = 'none';
+      GS.popupOpen     = false;
+      GS.timerPaused   = false;
+      GS.noMeteorUntil = Date.now() + NOVA_FREE_MS;
+      showPopup('💥 SUPERNOVA!',
+        '15X Streak! All meteors cleared — ' + (NOVA_FREE_MS/1000) + ' seconds of peace!',
+        'AWESOME!', null);
+      setTimeout(closePopup, 2800);
+    }
   }
-  requestAnimationFrame(expand);
-  showPopup('💥 SUPERNOVA!','15X Streak! All meteors cleared — 4 seconds of peace!','AWESOME!',null);
-  setTimeout(closePopup,2800);
+  requestAnimationFrame(expandNova);
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -2125,6 +2294,18 @@ function initLayout(){
 let _kbuf='';
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&document.getElementById('popup').classList.contains('open')){closePopup();return;}
+  // spacebar used for battery placement/removal when hovering
+  if(e.key===' '||e.key==='Spacebar'){
+    if(_hoveredWbat && !_hoveredWbat.classList.contains('used')){
+      _hoveredWbat.classList.add('used');
+      addToSlot(_hoveredWbat.dataset.word);
+      return;
+    }
+    if(_hoveredSlotIdx!=null){
+      removeFromSlot(_hoveredSlotIdx);
+      return;
+    }
+  }
   if(/^[0-9A-Z]$/.test(e.key)){
     _kbuf=(_kbuf+e.key).slice(-16); // Increased buffer for longer cheats
     if(_kbuf==='44556677'){document.getElementById('privacy-veil').classList.add('active');}
