@@ -2501,7 +2501,7 @@
     }
 
     // Gravity constant: how much vy grows per ms²  (tune here)
-    const REPEL_GRAV = 0.000055;
+    const REPEL_GRAV = 0.000225;
 
     function updateMeteors(now) {
       const rem = [];
@@ -3216,7 +3216,7 @@
       updateStreakUI(ti);
 
       const s = TEAMS[ti].streak;
-      if (s >= STREAK_NOVA && s % 5 === 0) { // 15,20,25,30...
+      if (s >= STREAK_NOVA && s % 10 === 0) { // 15,20,25,30...
         triggerNova(ti); // não reseta streak
       }
 
