@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cavaleiros do Destino</title>
+<style>
+/* ============================================================
+   CAVALEIROS DO DESTINO - CSS
+   Tema: Medieval clássico com paleta #d65d00, #ff9a1f, #fbbf6a, #a7d7b8, #5d5c6a
+   Cantos: clip-path em 45º (sem border-radius arredondado)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root {
+  --orange-deep: #d65d00;
+  --orange-mid: #ff9a1f;
+  --orange-light: #fbbf6a;
+  --mint: #a7d7b8;
+  --slate: #5d5c6a;
+  --dark-bg: #1a1410;
+  --dark-panel: #2a2018;
+  --dark-border: #3d2e1a;
+  --hp-green: #4caf50;
+  --hp-red: #e53935;
+  --gold: #ffd700;
+  --white: #f5e8d0;
+  --shadow: rgba(0,0,0,0.7);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Crimson Text', serif;
+  background: var(--dark-bg);
+  color: var(--white);
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+  user-select: none;
+}
+
+/* ---- Clip corners 45deg ---- */
+.clip { clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px); }
+.clip-sm { clip-path: polygon(5px 0%, calc(100% - 5px) 0%, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0% calc(100% - 5px), 0% 5px); }
+.clip-lg { clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px); }
+
+/* ---- SCREENS ---- */
+.screen { position: absolute; inset: 0; display: none; }
+.screen.active { display: flex; }
+
+/* ================================================================
+   MENU INICIAL
+   ================================================================ */
+#screen-menu {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #0d0a06 0%, #1f1408 50%, #0a0d0a 100%);
+  overflow: hidden;
+}
+
+.menu-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(214,93,0,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(93,92,106,0.2) 0%, transparent 50%);
+}
+
+.menu-stars {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(251,191,106,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 60%, rgba(251,191,106,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 25%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 70%, rgba(251,191,106,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 85%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 40%, rgba(251,191,106,0.6) 0%, transparent 100%);
+}
+
+.menu-img-bg {
+  position: absolute; inset: 0;
+  background: url('assets/images/backgrounds/menu_bg.png') center/cover no-repeat;
+  opacity: 0.3;
+}
+
+.menu-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 900;
+  color: var(--orange-light);
+  text-shadow: 0 0 30px rgba(255,154,31,0.8), 2px 2px 0 var(--orange-deep), 4px 4px 0 rgba(0,0,0,0.5);
+  letter-spacing: 0.05em;
+  text-align: center;
+  z-index: 1;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+  margin-bottom: 0.3em;
+}
+
+.menu-subtitle {
+  font-family: 'Crimson Text', serif;
+  font-style: italic;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  color: var(--mint);
+  z-index: 1;
+  margin-bottom: 3rem;
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 10px rgba(167,215,184,0.5);
+}
+
+@keyframes titleGlow {
+  from { text-shadow: 0 0 20px rgba(255,154,31,0.6), 2px 2px 0 var(--orange-deep); }
+  to   { text-shadow: 0 0 50px rgba(255,154,31,1), 2px 2px 0 var(--orange-deep), 0 0 80px rgba(214,93,0,0.5); }
+}
+
+.menu-buttons { display: flex; flex-direction: column; gap: 1rem; z-index: 1; width: 320px; }
+
+.btn-menu {
+  font-family: 'Cinzel', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 1rem 2rem;
+  background: linear-gradient(135deg, var(--dark-panel) 0%, #3d2a10 100%);
+  color: var(--orange-light);
+  border: 2px solid var(--orange-deep);
+  cursor: pointer;
+  clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px);
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-menu::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,154,31,0.1) 100%);
+  opacity: 0; transition: opacity 0.2s;
+}
+.btn-menu:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--orange-deep) 0%, #ff6a00 100%);
+  color: var(--dark-bg);
+  transform: translateX(6px);
+  border-color: var(--orange-light);
+  box-shadow: -4px 0 0 var(--orange-light), 0 0 20px rgba(255,154,31,0.4);
+}
+.btn-menu:hover::before { opacity: 1; }
+.btn-menu:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.5); }
+.btn-menu:active:not(:disabled) { transform: translateX(2px) scale(0.98); }
+
+/* ================================================================
+   MENU NOVO JOGO
+   ================================================================ */
+#screen-newgame {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #0d0a06 0%, #1f1408 100%);
+  gap: 1.5rem;
+}
+
+.panel-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--orange-light);
+  text-align: center;
+  text-shadow: 0 0 20px rgba(255,154,31,0.5);
+  margin-bottom: 0.5rem;
+}
+
+.mode-grid { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+
+.mode-card {
+  background: linear-gradient(135deg, var(--dark-panel) 0%, #3d2a10 100%);
+  border: 2px solid var(--orange-deep);
+  clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px);
+  padding: 2rem;
+  width: 260px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+}
+.mode-card:hover {
+  border-color: var(--orange-light);
+  transform: translateY(-6px);
+  box-shadow: 0 12px 40px rgba(255,154,31,0.3);
+}
+.mode-card .mode-icon { font-size: 3rem; display: block; margin-bottom: 0.8rem; }
+.mode-card h3 { font-family: 'Cinzel', serif; font-size: 1.3rem; color: var(--orange-mid); margin-bottom: 0.5rem; }
+.mode-card p { font-size: 1rem; color: var(--mint); line-height: 1.5; }
+
+/* Stage select */
+#stage-select-panel {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 700px;
+}
+#stage-select-panel.visible { display: flex; }
+
+.stage-grid { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+.stage-card {
+  background: var(--dark-panel);
+  border: 2px solid var(--slate);
+  clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px);
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  min-width: 180px;
+}
+.stage-card:hover {
+  border-color: var(--orange-mid);
+  background: linear-gradient(135deg, var(--dark-panel), #3d2a10);
+  transform: scale(1.04);
+}
+.stage-card .stage-icon { font-size: 2rem; display: block; margin-bottom: 0.4rem; }
+.stage-card h4 { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--orange-light); }
+.stage-card p { font-size: 0.85rem; color: var(--mint); margin-top: 0.3rem; }
+
+.btn-back {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  padding: 0.6rem 1.5rem;
+  background: transparent;
+  color: var(--slate);
+  border: 1px solid var(--slate);
+  cursor: pointer;
+  clip-path: polygon(5px 0%, calc(100% - 5px) 0%, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0% calc(100% - 5px), 0% 5px);
+  transition: all 0.2s;
+  margin-top: 1rem;
+}
+.btn-back:hover { color: var(--white); border-color: var(--white); }
+
+/* ================================================================
+   TELA DE BATALHA
+   ================================================================ */
+#screen-battle {
+  flex-direction: column;
+  background: var(--dark-bg);
+  overflow: hidden;
+}
+
+/* Top HUD bar */
+#hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 16px;
+  background: linear-gradient(90deg, var(--dark-panel), #2e2010, var(--dark-panel));
+  border-bottom: 2px solid var(--orange-deep);
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  z-index: 10;
+  flex-shrink: 0;
+}
+#stage-progress-bar-wrap {
+  flex: 1;
+  height: 10px;
+  background: #1a1410;
+  border: 1px solid var(--slate);
+  clip-path: polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px);
+  margin: 0 1rem;
+}
+#stage-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--orange-deep), var(--orange-mid));
+  width: 20%;
+  transition: width 1s ease;
+}
+#gold-display { color: var(--gold); font-weight: 700; }
+
+/* CENA DE BATALHA */
+#battle-scene {
+  position: relative;
+  width: 100%;
+  height: 48vh;
+  overflow: hidden;
+  flex-shrink: 0;
+  border-bottom: 3px solid var(--orange-deep);
+}
+
+#scene-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+
+/* Personagens */
+.char-wrap {
+  position: absolute;
+  bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 5;
+  transition: left 1.5s ease, right 1.5s ease;
+}
+#hero-wrap { left: 60px; }
+#enemy-wrap { right: 80px; }
+
+.char-sprite {
+  font-size: 5rem;
+  line-height: 1;
+  filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.8));
+  transition: transform 0.15s;
+}
+.char-sprite.attack-anim { animation: charAttack 0.5s ease-in-out; }
+.char-sprite.hit-anim { animation: charHit 0.4s ease-in-out; }
+.char-sprite.idle-anim { animation: charIdle 2s ease-in-out infinite; }
+
+@keyframes charAttack {
+  0%   { transform: translateX(0) scaleX(1); }
+  30%  { transform: translateX(60px) scaleX(1.1); }
+  60%  { transform: translateX(10px) scaleX(0.9); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+@keyframes charHit {
+  0%,100% { transform: translateX(0); filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.8)); }
+  25%  { transform: translateX(-10px); filter: drop-shadow(0 0 20px red) drop-shadow(2px 4px 8px rgba(0,0,0,0.8)); }
+  75%  { transform: translateX(10px); filter: drop-shadow(0 0 20px red) drop-shadow(2px 4px 8px rgba(0,0,0,0.8)); }
+}
+@keyframes charIdle {
+  0%,100% { transform: translateY(0); }
+  50%  { transform: translateY(-4px); }
+}
+
+.char-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  color: var(--orange-light);
+  text-shadow: 1px 1px 4px #000;
+}
+
+/* HP Bars */
+.hp-bar-wrap {
+  width: 120px;
+  background: #111;
+  height: 14px;
+  border: 1px solid var(--dark-border);
+  clip-path: polygon(4px 0%, calc(100% - 4px) 0%, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0% calc(100% - 4px), 0% 4px);
+  overflow: hidden;
+}
+.hp-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--hp-green), #8bc34a);
+  transition: width 0.5s ease, background 0.5s ease;
+}
+.hp-bar.low { background: linear-gradient(90deg, var(--hp-red), #ff5722); }
+.hp-text {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  color: var(--white);
+  text-shadow: 1px 1px 2px #000;
+  text-align: center;
+}
+
+/* Damage number floater */
+.damage-float {
+  position: absolute;
+  font-family: 'Cinzel', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  pointer-events: none;
+  z-index: 100;
+  text-shadow: 2px 2px 0 #000, 0 0 10px currentColor;
+  animation: floatUp 1.5s ease-out forwards;
+}
+.damage-float.enemy { color: var(--orange-mid); }
+.damage-float.hero  { color: var(--hp-red); }
+.damage-float.heal  { color: var(--mint); }
+
+@keyframes floatUp {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  50%  { opacity: 1; transform: translateY(-60px) scale(1.2); }
+  100% { opacity: 0; transform: translateY(-100px) scale(0.8); }
+}
+
+/* Red flash overlay */
+#red-flash {
+  position: absolute; inset: 0;
+  background: rgba(220,0,0,0.35);
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#red-flash.flash { animation: redFlash 0.5s ease-out; }
+@keyframes redFlash {
+  0%,100% { opacity: 0; }
+  30%  { opacity: 1; }
+}
+
+/* ---- WORD AREA ---- */
+#word-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, var(--dark-bg), var(--dark-panel), var(--dark-bg));
+  border-bottom: 2px solid var(--dark-border);
+  min-height: 70px;
+  flex-shrink: 0;
+}
+
+#word-display {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 900;
+  color: var(--orange-light);
+  letter-spacing: 0.12em;
+  min-width: 200px;
+  text-align: center;
+  text-shadow: 0 0 20px rgba(255,154,31,0.6);
+  transition: all 0.15s;
+}
+
+#word-message {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  color: var(--hp-red);
+  min-height: 1.2em;
+  text-align: center;
+  position: absolute;
+  bottom: 2px;
+  left: 50%; transform: translateX(-50%);
+  white-space: nowrap;
+  animation: msgFade 2s ease-out forwards;
+}
+@keyframes msgFade {
+  0%  { opacity: 1; }
+  70% { opacity: 1; }
+  100%{ opacity: 0; }
+}
+
+.btn-action {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid;
+  cursor: pointer;
+  clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0% calc(100% - 6px), 0% 6px);
+  transition: all 0.2s;
+  letter-spacing: 0.08em;
+}
+#btn-attack {
+  background: linear-gradient(135deg, var(--orange-deep), #c04a00);
+  color: var(--white);
+  border-color: var(--orange-light);
+}
+#btn-attack:hover {
+  background: linear-gradient(135deg, var(--orange-mid), var(--orange-deep));
+  box-shadow: 0 0 20px rgba(255,154,31,0.5);
+  transform: scale(1.05);
+}
+#btn-clear {
+  background: linear-gradient(135deg, #3a3040, #2a2030);
+  color: var(--mint);
+  border-color: var(--slate);
+}
+#btn-clear:hover { background: #4a3050; border-color: var(--mint); }
+
+/* ---- BOARD ---- */
+#board-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dark-bg);
+  padding: 8px;
+  overflow: hidden;
+}
+
+#letter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+  width: min(42vh, 380px);
+  height: min(42vh, 380px);
+}
+
+.letter-cell {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #2a2018 0%, #1e1810 100%);
+  border: 2px solid var(--dark-border);
+  clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px);
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.letter-cell:hover { border-color: var(--orange-mid); background: linear-gradient(135deg, #3a2820, #2e2015); }
+.letter-cell.selected {
+  background: linear-gradient(135deg, var(--orange-deep), #a04000);
+  border-color: var(--orange-light);
+  transform: scale(0.93);
+  box-shadow: 0 0 14px rgba(255,154,31,0.5);
+}
+.letter-cell.magic {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 12px rgba(255,215,0,0.7), inset 0 0 8px rgba(255,215,0,0.15);
+}
+.letter-cell.magic .cell-letter { color: var(--gold) !important; }
+.letter-cell.falling { animation: cellFall 0.35s ease-in; }
+.letter-cell.spawning { animation: cellSpawn 0.3s ease-out; }
+
+@keyframes cellFall {
+  from { transform: translateY(-60px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+@keyframes cellSpawn {
+  from { transform: scale(0) rotate(15deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.cell-letter {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+  font-weight: 900;
+  color: var(--orange-light);
+  text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* ================================================================
+   TELA DE PAUSA
+   ================================================================ */
+#screen-pause {
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.pause-panel {
+  background: linear-gradient(160deg, var(--dark-panel), #1a1208);
+  border: 2px solid var(--orange-deep);
+  clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px);
+  padding: 2.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 340px;
+}
+
+/* ================================================================
+   INVENTÁRIO
+   ================================================================ */
+#screen-inventory {
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  z-index: 190;
+}
+
+.inventory-panel {
+  background: linear-gradient(160deg, var(--dark-panel), #1a1208);
+  border: 2px solid var(--orange-deep);
+  clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px);
+  padding: 1.5rem;
+  width: min(90vw, 700px);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+  margin-top: 1rem;
+}
+
+.inv-slot {
+  background: #1a1208;
+  border: 2px solid var(--dark-border);
+  clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0% calc(100% - 6px), 0% 6px);
+  padding: 0.7rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.inv-slot:hover { border-color: var(--orange-mid); background: #2a2010; }
+.inv-slot.equipped { border-color: var(--gold); background: rgba(255,215,0,0.08); }
+.inv-slot .item-icon { font-size: 2rem; }
+.inv-slot .item-name { font-family: 'Cinzel', serif; font-size: 0.7rem; color: var(--orange-light); }
+.inv-slot .item-qty { font-size: 0.75rem; color: var(--mint); }
+
+/* ================================================================
+   LOJA
+   ================================================================ */
+#screen-shop {
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(160deg, #0d0a06, #1f1408);
+  padding: 1rem;
+  overflow-y: auto;
+  z-index: 150;
+}
+
+.shop-layout {
+  display: flex;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 900px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.shop-vendor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 5rem;
+  animation: vendorIdle 2s ease-in-out infinite alternate;
+}
+@keyframes vendorIdle {
+  from { transform: translateY(0) rotate(-1deg); }
+  to   { transform: translateY(-6px) rotate(1deg); }
+}
+
+.shop-section {
+  flex: 1;
+  min-width: 280px;
+}
+
+.shop-section h3 {
+  font-family: 'Cinzel', serif;
+  color: var(--orange-mid);
+  font-size: 1.1rem;
+  border-bottom: 1px solid var(--dark-border);
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: var(--dark-panel);
+  border: 2px solid var(--dark-border);
+  clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0% calc(100% - 6px), 0% 6px);
+  padding: 0.7rem;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.shop-item:hover { border-color: var(--orange-mid); background: #3a2810; }
+.shop-item .s-icon { font-size: 1.8rem; flex-shrink: 0; }
+.shop-item .s-info { flex: 1; }
+.shop-item .s-name { font-family: 'Cinzel', serif; font-size: 0.95rem; color: var(--orange-light); }
+.shop-item .s-desc { font-size: 0.82rem; color: var(--mint); }
+.shop-item .s-cost { font-family: 'Cinzel', serif; color: var(--gold); font-weight: 700; white-space: nowrap; }
+
+/* ================================================================
+   TELA DE GAME OVER / VITÓRIA
+   ================================================================ */
+#screen-gameover, #screen-victory {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.9);
+  z-index: 300;
+}
+.result-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 900;
+  text-align: center;
+  animation: resultPop 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+.result-title.game-over { color: var(--hp-red); text-shadow: 0 0 40px rgba(220,0,0,0.8); }
+.result-title.victory { color: var(--gold); text-shadow: 0 0 40px rgba(255,215,0,0.8); }
+@keyframes resultPop {
+  from { transform: scale(0) rotate(-10deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* ================================================================
+   NOTIFICAÇÃO TOAST
+   ================================================================ */
+#toast-container {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.toast {
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--dark-panel);
+  border: 2px solid var(--orange-deep);
+  clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px);
+  color: var(--orange-light);
+  text-shadow: 1px 1px 4px #000;
+  animation: toastIn 0.3s ease, toastOut 0.4s ease 1.8s forwards;
+}
+.toast.error { border-color: var(--hp-red); color: #ff6060; }
+.toast.success { border-color: var(--mint); color: var(--mint); }
+@keyframes toastIn  { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateY(-10px); } }
+
+/* ================================================================
+   MISC
+   ================================================================ */
+.section-divider {
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--orange-deep), transparent);
+  margin: 0.5rem 0;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--dark-bg); }
+::-webkit-scrollbar-thumb { background: var(--orange-deep); clip-path: none; }
+
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     TOAST CONTAINER
+     ================================================================ -->
+<div id="toast-container"></div>
+
+<!-- ================================================================
+     SCREEN: MENU INICIAL
+     ================================================================ -->
+<div id="screen-menu" class="screen active">
+  <div class="menu-bg"></div>
+  <div class="menu-stars"></div>
+  <div class="menu-img-bg"></div>
+  <h1 class="menu-title">⚔️ Cavaleiros do Destino</h1>
+  <p class="menu-subtitle">~ A Saga das Palavras ~</p>
+  <div class="menu-buttons">
+    <button class="btn-menu" id="btn-new-game">⚔️ Novo Jogo</button>
+    <button class="btn-menu" id="btn-continue" disabled>📜 Continuar</button>
+    <button class="btn-menu" id="btn-load" disabled>💾 Carregar Jogo</button>
+    <button class="btn-menu" id="btn-language">🌐 Configurar Idioma</button>
+    <button class="btn-menu" id="btn-exit">🚪 Sair</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCREEN: NOVO JOGO
+     ================================================================ -->
+<div id="screen-newgame" class="screen">
+  <h2 class="panel-title" id="newgame-title">⚔️ Escolha seu Destino</h2>
+
+  <!-- Modo de jogo -->
+  <div class="mode-grid" id="mode-grid">
+    <div class="mode-card" id="btn-quick-match">
+      <span class="mode-icon">⚡</span>
+      <h3>Partida Rápida</h3>
+      <p>Batalhe em fases sem história. Escolha sua arena e lute!</p>
+    </div>
+    <div class="mode-card" id="btn-story-mode">
+      <span class="mode-icon">📖</span>
+      <h3>Modo História</h3>
+      <p>Uma jornada épica com diálogos, mapas e segredos a descobrir.</p>
+    </div>
+  </div>
+
+  <!-- Stage select (aparece após escolher Partida Rápida) -->
+  <div id="stage-select-panel">
+    <h2 class="panel-title">🗺️ Escolha a Arena</h2>
+    <div class="stage-grid" id="stage-grid"></div>
+    <button class="btn-back" id="btn-back-mode">← Voltar</button>
+  </div>
+
+  <button class="btn-back" id="btn-back-menu">← Menu Principal</button>
+</div>
+
+<!-- ================================================================
+     SCREEN: BATALHA
+     ================================================================ -->
+<div id="screen-battle" class="screen">
+
+  <!-- HUD Superior -->
+  <div id="hud-top">
+    <span id="stage-name-hud" style="font-size:0.9rem; color:var(--orange-light);">Selvas Densas</span>
+    <div id="stage-progress-bar-wrap">
+      <div id="stage-progress-bar"></div>
+    </div>
+    <span id="gold-display">💰 0</span>
+  </div>
+
+  <!-- Cena de Batalha -->
+  <div id="battle-scene">
+    <canvas id="scene-canvas"></canvas>
+    <div id="red-flash"></div>
+
+    <!-- Herói -->
+    <div class="char-wrap" id="hero-wrap">
+      <div class="char-sprite idle-anim" id="hero-sprite">🧙</div>
+      <div class="hp-bar-wrap"><div class="hp-bar" id="hero-hp-bar" style="width:100%"></div></div>
+      <div class="hp-text" id="hero-hp-text">100 / 100</div>
+      <div class="char-name">Herói</div>
+    </div>
+
+    <!-- Inimigo -->
+    <div class="char-wrap" id="enemy-wrap">
+      <div class="char-sprite idle-anim" id="enemy-sprite">👹</div>
+      <div class="hp-bar-wrap"><div class="hp-bar" id="enemy-hp-bar" style="width:100%"></div></div>
+      <div class="hp-text" id="enemy-hp-text">50 / 50</div>
+      <div class="char-name" id="enemy-name-label">Goblin</div>
+    </div>
+  </div>
+
+  <!-- Área de Palavra -->
+  <div id="word-area" style="position:relative;">
+    <button class="btn-action" id="btn-clear">🗑️ LIMPAR</button>
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <div id="word-display">_</div>
+    </div>
+    <button class="btn-action" id="btn-attack">⚔️ ATACAR</button>
+    <div id="word-message" style="display:none;"></div>
+  </div>
+
+  <!-- Tabuleiro -->
+  <div id="board-area">
+    <div id="letter-grid"></div>
+  </div>
+
+  <!-- Botão Inventário hint -->
+  <div style="position:absolute; bottom:8px; left:8px; font-size:0.75rem; color:var(--slate); z-index:10; pointer-events:none;">
+    [TAB] Inventário &nbsp; [ESC] Pausar
+  </div>
+  <!-- Botão Loja (aparece entre batalhas) -->
+  <button class="btn-action" id="btn-open-shop" style="display:none; position:absolute; bottom:12px; right:12px; z-index:20; background:linear-gradient(135deg,#2a6040,#1a4030); border-color:var(--mint); color:var(--mint);">🏪 Ir para a Loja</button>
+</div>
+
+<!-- ================================================================
+     SCREEN: PAUSE
+     ================================================================ -->
+<div id="screen-pause" class="screen">
+  <div class="pause-panel">
+    <h2 class="panel-title" style="font-size:2rem;">⏸ Pausado</h2>
+    <div class="section-divider"></div>
+    <button class="btn-menu" id="btn-resume">▶ Resumir</button>
+    <button class="btn-menu" id="btn-save-game">💾 Salvar Jogo</button>
+    <button class="btn-menu" id="btn-load-game-pause">📂 Carregar Jogo</button>
+    <button class="btn-menu" id="btn-pause-to-menu">🚪 Menu Principal</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCREEN: INVENTÁRIO
+     ================================================================ -->
+<div id="screen-inventory" class="screen">
+  <div class="inventory-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 class="panel-title" style="font-size:1.6rem;">🎒 Inventário</h2>
+      <button class="btn-back" id="btn-close-inv">✕ Fechar [TAB]</button>
+    </div>
+    <div class="section-divider"></div>
+    <h3 style="font-family:'Cinzel',serif; color:var(--orange-mid); font-size:1rem; margin-top:0.5rem;">Equipamentos</h3>
+    <div class="inv-grid" id="inv-equipment-grid"></div>
+    <h3 style="font-family:'Cinzel',serif; color:var(--orange-mid); font-size:1rem; margin-top:1rem;">Consumíveis</h3>
+    <div class="inv-grid" id="inv-consumable-grid"></div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCREEN: LOJA
+     ================================================================ -->
+<div id="screen-shop" class="screen">
+  <h2 class="panel-title" style="margin-bottom:0.5rem;">🏪 Loja do Aventureiro</h2>
+  <div class="shop-layout">
+    <!-- Vendedor -->
+    <div class="shop-vendor">
+      <div>🧙‍♂️</div>
+      <div style="font-size:0.85rem; color:var(--mint); font-family:'Crimson Text',serif; font-style:italic; text-align:center; max-width:120px;">"Bons itens<br>para um bravo<br>guerreiro!"</div>
+    </div>
+    <!-- Itens Passivos -->
+    <div class="shop-section">
+      <h3>⚔️ Equipamentos</h3>
+      <div id="shop-items-passive"></div>
+    </div>
+    <!-- Consumíveis -->
+    <div class="shop-section">
+      <h3>🧪 Consumíveis</h3>
+      <div id="shop-items-consumable"></div>
+    </div>
+  </div>
+  <div style="display:flex; gap:1rem; margin-top:1rem; align-items:center;">
+    <span style="font-family:'Cinzel',serif; color:var(--gold); font-size:1.2rem;" id="shop-gold-display">💰 0</span>
+    <button class="btn-menu" id="btn-leave-shop" style="width:200px;">🚪 Sair da Loja</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCREEN: GAME OVER
+     ================================================================ -->
+<div id="screen-gameover" class="screen">
+  <div class="result-title game-over">💀 GAME OVER</div>
+  <p style="font-family:'Crimson Text',serif; font-size:1.5rem; color:var(--slate); margin-top:1.5rem; font-style:italic;">Sua jornada terminou aqui...</p>
+  <button class="btn-menu" id="btn-gameover-menu" style="margin-top:2rem; width:220px;">🏠 Menu Principal</button>
+</div>
+
+<!-- ================================================================
+     SCREEN: VITÓRIA
+     ================================================================ -->
+<div id="screen-victory" class="screen">
+  <div class="result-title victory">🏆 VITÓRIA!</div>
+  <p style="font-family:'Crimson Text',serif; font-size:1.5rem; color:var(--mint); margin-top:1.5rem; font-style:italic;">Você conquistou a fase!</p>
+  <button class="btn-menu" id="btn-victory-menu" style="margin-top:2rem; width:220px;">🏠 Menu Principal</button>
+</div>
+
+<script>
+/* ================================================================
+   CAVALEIROS DO DESTINO - Script Principal
+   ---------------------------------------------------------------
+   Versão: 1.0.0
+   Propósito: Jogo de luta por turnos onde o jogador forma palavras
+              em inglês para atacar monstros.
+   Como usar: Abra o arquivo HTML em um navegador moderno.
+   Como atualizar: Adicione novos inimigos em ENEMIES_DATA,
+                   novas fases em STAGES_DATA, novos itens em
+                   SHOP_ITEMS_DATA, e palavras nos dicionários.
+   Estrutura:
+     1. CONFIG & DADOS (dicionário, inimigos, fases, itens)
+     2. ESTADO DO JOGO
+     3. UTILITÁRIOS
+     4. GERENCIAMENTO DE TELAS
+     5. ÁUDIO
+     6. CANVAS - CENA PROCEDURAL
+     7. TABULEIRO DE LETRAS
+     8. LÓGICA DE BATALHA
+     9. LOJA & INVENTÁRIO
+    10. EVENTOS & INICIALIZAÇÃO
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   1. CONFIG & DADOS
+   ---------------------------------------------------------------- */
+
+/** Configuração geral do jogo */
+const CONFIG = {
+  BOARD_SIZE: 4,
+  BASE_DAMAGE: 10,
+  MAGIC_LETTER_CHANCE: 0.10,   // 10% base de letra mágica
+  MAGIC_LETTER_CHANCE_AMULET: 0.25,
+  MAGIC_LETTER_BONUS_DMG: 15,
+  MAGIC_LETTER_BONUS_HEAL: 5,
+  MONSTER_DMG_MIN: 10,
+  MONSTER_DMG_MAX: 20,
+  TURN_DELAY_MS: 800,          // ms entre fim do ataque do player e ataque do monstro
+  HERO_MAX_HP: 100,
+};
+
+/** Distribuição de letras ponderada para o tabuleiro.
+ *  Vogais têm maior peso; consoantes raras têm menor peso. */
+const LETTER_WEIGHTS = {
+  A:9, E:9, I:8, O:8, U:7,
+  B:3, C:4, D:4, F:2, G:3, H:3,
+  J:1, K:1, L:5, M:4, N:5, P:3,
+  Q:1, R:6, S:6, T:6, V:2,
+  W:1, X:1, Y:1, Z:1,
+};
+
+/** Dicionários divididos por letra inicial (facilita busca rápida).
+ *  Adicione mais palavras aqui conforme necessário. */
+const DICTIONARY = {
+  A: ["ABLE","ACID","AEON","AGED","AGILE","AIDE","ALSO","AMBER","ARC","ARCH","ARM","ART","ARROW","ATLAS","AURA","AZURE","ALARM","ARMY","ACTOR","ANGEL"],
+  B: ["BACK","BALE","BALL","BAND","BARE","BARK","BASE","BATH","BEAM","BEAR","BEAT","BEST","BIND","BITE","BLADE","BLAST","BLAZE","BLOW","BLUE","BOLD","BONE","BOOK","BORN","BOSS","BOUT","BRAVE","BREW","BUFF","BULK","BURN"],
+  C: ["CAKE","CALL","CALM","CANE","CAPE","CARE","CART","CASE","CAVE","CHOP","CITY","CLAN","CLAW","CLAY","CLUE","COAT","COIL","COLD","CORE","COUP","CRAG","CREW","CROP","CURE","CURL","CUTE","CHANT","CHAIN","CRUSH"],
+  D: ["DAMP","DARK","DART","DASH","DAWN","DEAD","DEAL","DEAR","DECK","DEEP","DEFT","DENT","DUSK","DOME","DOOM","DOSE","DOWN","DRAW","DRIP","DROP","DRUM","DUAL","DUNE","DUSK","DUTY","DICE","DARE","DUST"],
+  E: ["EACH","EARL","EARN","EAST","EDGE","EPIC","EVEN","EVER","EVIL","EXACT","EXAM","ECHO","EMIT","ENVY","EVADE","ELITE","EMBER","EPOCH","EQUIP","ERUPT"],
+  F: ["FACE","FACT","FADE","FAIL","FALL","FAME","FANG","FAST","FATE","FAZE","FEAR","FEAT","FEEL","FELL","FEND","FERN","FIST","FIVE","FLAIR","FLAK","FLAP","FLAW","FLAY","FLED","FLEE","FLEW","FLIT","FLOW","FOAM","FOES","FOLD","FOLK","FOND","FONT","FORD","FORE","FORM","FORT","FOUL","FOUR","FRAY","FREE","FUME","FURY","FUSE"],
+  G: ["GAIN","GALE","GAME","GAPE","GASH","GASP","GATE","GAVE","GAZE","GEAR","GERM","GILD","GIVE","GLAD","GLOW","GLYPH","GOAL","GOLD","GORE","GOWN","GRAB","GRIT","GROG","GROW","GROWL","GRUB","GULF","GUST","GALE","GHOST"],
+  H: ["HAIL","HALF","HALT","HAND","HARD","HARE","HARM","HATE","HAUL","HEAD","HEAL","HEAP","HEAT","HELM","HELP","HERO","HIGH","HILL","HINT","HOLD","HOLE","HOLY","HOOK","HOPE","HORN","HOST","HOWL","HUGE","HUNT","HURT","HAZE"],
+  I: ["ICON","IDLE","IRON","ISLE","ITCH","IDEA","IMBUE","INFUSE","IGNORE","IMPACT","INDEX","INLET"],
+  J: ["JADE","JEST","JOIN","JOLT","JUMP","JUST","JAB","JAM","JAW"],
+  K: ["KEEN","KEPT","KILL","KING","KNEEL","KNOW","KITE","KIND","KEEN"],
+  L: ["LACK","LAIR","LAND","LASH","LAST","LATE","LAUD","LEAD","LEAF","LEAN","LEAP","LEND","LIFE","LIFT","LIMB","LORE","LOSS","LURE","LUSH","LUST","LANCE","LAVA","LACE","LAYER"],
+  M: ["MAKE","MANA","MARK","MASH","MASK","MAST","MATE","MAUL","MAZE","MELT","MEND","MERE","MESH","MIST","MODE","MOLT","MOON","MOVE","MUCH","MUTT","MYTH","MAGIC","MIGHT","MOAT"],
+  N: ["NAIL","NAME","NEAR","NECK","NEED","NIGH","NIMB","NOCK","NODE","NONE","NORM","NOTE","NOVA","NULL","NUMB","NOBLE","NIGHT","NEXUS"],
+  O: ["OATH","ODOR","OMEN","ONCE","ONLY","OPEN","OVER","ORBS","ORCA","OOZE","ORDER","ORBIT"],
+  P: ["PACE","PACK","PAGE","PAIN","PALE","PALM","PART","PASS","PAST","PATH","PAWN","PEAK","PEEL","PELT","PERK","PEST","PICK","PIER","PIKE","PILL","PINE","PLAN","PLAY","PLOW","PLUG","PLUS","PLOY","POLE","POND","POOL","PORE","POSE","POST","POUR","PREY","PROD","PULL","PUSH","PLOT","PYRE","PACT"],
+  Q: ["QUAKE","QUEST","QUIT","QUILL","QUICK","QUAFF"],
+  R: ["RACE","RACK","RAGE","RAID","RAIN","RAKE","RAMP","RANK","RAVE","RAYS","READ","REEL","REND","REST","RISE","RISK","RITE","ROAD","ROAR","ROBE","ROCK","ROLE","ROOT","ROPE","ROUT","RUNE","RUSH","RAZE","REALM","RELIC"],
+  S: ["SACK","SAFE","SAGA","SALT","SAVE","SCAR","SEAL","SEAM","SEEK","SEEP","SEND","SETS","SHUN","SIDE","SIGH","SILK","SING","SIRE","SITE","SLAM","SLAY","SLIP","SLOW","SLUR","SMITE","SOUL","SPAN","SPAR","SPIT","SPOT","STAB","STAR","STEM","STEP","STOP","STING","STRIP","STUN","SURE","SWAM","SWIPE","SWAY","SWIFT","SYMBOL","SMASH","SPEAR"],
+  T: ["TAKE","TALE","TALL","TAME","TANG","TASK","TEAR","TELL","TEND","THORN","TIDE","TIER","TIED","TILE","TOLL","TOME","TOIL","TORN","TRAP","TRIM","TRIP","TROD","TRUE","TUNE","TURN","TWICE","TWIRL","TUSK","TERROR","TORCH","TOWER"],
+  U: ["UPON","URGE","USED","UNDO","UNIT","UBER","ULTRA"],
+  V: ["VALE","VAST","VEIL","VEIN","VILE","VINE","VOID","VILE","VALOR","VAULT","VIGOR"],
+  W: ["WADE","WAGE","WAKE","WALL","WAND","WARD","WARE","WARM","WARP","WARY","WAVE","WEAK","WEAR","WELD","WEND","WILL","WILT","WIND","WISE","WISH","WITH","WOLF","WORN","WRAP","WRIT","WRATH"],
+  X: ["XENO"],
+  Y: ["YELL","YORE","YOKE"],
+  Z: ["ZEAL","ZERO","ZONE","ZAP"],
+};
+
+/** Dados de fases (escalável - adicione novas fases aqui) */
+const STAGES_DATA = [
+  {
+    id: "jungle",
+    name: "Selvas Densas",
+    icon: "🌿",
+    desc: "Florestas sombrias repletas de criaturas selvagens.",
+    skyColor: "#1a3a2a",
+    groundColor: "#2d5a1e",
+    treePalette: ["#1e4a10","#2a6a18","#3a8a20"],
+    mountainColor: "#162a10",
+    bgColor: "#0d2015",
+    enemies: ["goblin","troll","spider"],
+    enemyCount: 5,
+  },
+  {
+    id: "desert",
+    name: "Deserto de Hammeron",
+    icon: "🏜️",
+    desc: "Dunas sem fim sob um sol implacável.",
+    skyColor: "#4a2e10",
+    groundColor: "#c8a050",
+    treePalette: ["#8a6020","#a07830"],
+    mountainColor: "#7a5020",
+    bgColor: "#2a1a08",
+    enemies: ["scorpion","bandit","sandworm"],
+    enemyCount: 5,
+  },
+  {
+    id: "dungeon",
+    name: "Masmorras de Krath",
+    icon: "🏰",
+    desc: "Corredores escuros repletos de mortos-vivos.",
+    skyColor: "#0a0a1a",
+    groundColor: "#3a3040",
+    treePalette: ["#1a1025","#2a2035"],
+    mountainColor: "#151020",
+    bgColor: "#080810",
+    enemies: ["skeleton","zombie","wraith"],
+    enemyCount: 6,
+  },
+  {
+    id: "volcano",
+    name: "Pico Vulcânico",
+    icon: "🌋",
+    desc: "Terra de fogo e enxofre. Apenas os mais bravos sobrevivem.",
+    skyColor: "#3a0a00",
+    groundColor: "#5a2010",
+    treePalette: ["#3a1010","#5a2010"],
+    mountainColor: "#2a0808",
+    bgColor: "#1a0500",
+    enemies: ["demon","golem","dragon"],
+    enemyCount: 4,
+  },
+];
+
+/** Dados de inimigos (escalável - adicione novos inimigos aqui) */
+const ENEMIES_DATA = {
+  goblin:   { name:"Goblin",     emoji:"👺", hp:40,  atk:[8,14],  gold:[5,15],  xp:10 },
+  troll:    { name:"Troll",      emoji:"👾", hp:70,  atk:[12,20], gold:[10,25], xp:20 },
+  spider:   { name:"Aranha",     emoji:"🕷️", hp:35,  atk:[7,12],  gold:[5,12],  xp:8  },
+  scorpion: { name:"Escorpião",  emoji:"🦂", hp:55,  atk:[10,18], gold:[8,20],  xp:15 },
+  bandit:   { name:"Bandido",    emoji:"🗡️", hp:60,  atk:[12,18], gold:[12,30], xp:18 },
+  sandworm: { name:"Verme",      emoji:"🐛", hp:90,  atk:[15,22], gold:[15,35], xp:25 },
+  skeleton: { name:"Esqueleto",  emoji:"💀", hp:45,  atk:[10,16], gold:[8,18],  xp:12 },
+  zombie:   { name:"Zumbi",      emoji:"🧟", hp:80,  atk:[14,22], gold:[12,28], xp:22 },
+  wraith:   { name:"Espectro",   emoji:"👻", hp:65,  atk:[12,20], gold:[10,25], xp:18 },
+  demon:    { name:"Demônio",    emoji:"😈", hp:120, atk:[18,28], gold:[20,45], xp:35 },
+  golem:    { name:"Golem",      emoji:"🗿", hp:150, atk:[20,30], gold:[25,50], xp:40 },
+  dragon:   { name:"Dragão",     emoji:"🐉", hp:200, atk:[25,40], gold:[40,80], xp:60 },
+};
+
+/** Itens da loja (escalável - adicione novos itens aqui) */
+const SHOP_ITEMS_DATA = {
+  // Equipamentos passivos
+  espada_longa: {
+    id:"espada_longa", name:"Espada Longa", icon:"⚔️", cost:50, type:"equipment",
+    desc:"Palavras com 5+ letras ganham +20 de dano.",
+    effect: (state, dmg, word) => word.length > 5 ? dmg + 20 : dmg,
+  },
+  anel_raro: {
+    id:"anel_raro", name:"Anel Raro", icon:"💍", cost:80, type:"equipment",
+    desc:"Letras X,Z,J,Q dobram o dano da palavra.",
+    effect: (state, dmg, word) => /[XZJQ]/.test(word) ? dmg * 2 : dmg,
+  },
+  escudo_forte: {
+    id:"escudo_forte", name:"Escudo Forte", icon:"🛡️", cost:60, type:"equipment",
+    desc:"Reduz 5 pontos do dano recebido.",
+    effect: null, // handled in monster attack
+  },
+  amuleto_brilhante: {
+    id:"amuleto_brilhante", name:"Amuleto Brilhante", icon:"🔮", cost:70, type:"equipment",
+    desc:"Letras mágicas surgem 25% das vezes.",
+    effect: null,
+  },
+  // Consumíveis
+  pocao_leve: {
+    id:"pocao_leve", name:"Poção Leve", icon:"🧪", cost:20, type:"consumable",
+    desc:"Cura 20% do HP máximo.",
+    use: (state) => { state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + state.hero.maxHp * 0.2); },
+  },
+  pocao_forte: {
+    id:"pocao_forte", name:"Poção Forte", icon:"⚗️", cost:45, type:"consumable",
+    desc:"Cura 50% do HP máximo.",
+    use: (state) => { state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + state.hero.maxHp * 0.5); },
+  },
+};
+
+/* ----------------------------------------------------------------
+   2. ESTADO DO JOGO
+   ---------------------------------------------------------------- */
+
+/** Estado global da partida */
+let GS = {
+  // Telas ativas
+  currentScreen: "menu",
+  previousScreen: null,
+
+  // Dados da partida
+  stage: null,         // Fase atual (objeto de STAGES_DATA)
+  enemyQueue: [],      // Fila de inimigos da fase
+  currentEnemy: null,  // Inimigo atual em batalha
+  enemyIndex: 0,
+
+  hero: {
+    hp: CONFIG.HERO_MAX_HP,
+    maxHp: CONFIG.HERO_MAX_HP,
+    gold: 0,
+  },
+
+  // Tabuleiro
+  board: [],          // Array de 16 células: { letter, magic, selected }
+  selectedCells: [],  // Índices das células selecionadas
+  currentWord: "",
+
+  // Estado de turno
+  isBattling: false,
+  playerTurn: true,
+
+  // Inventário
+  inventory: {
+    equipment: [],    // IDs dos equipamentos comprados
+    equipped: [],     // IDs dos equipamentos ativos/equipados
+    consumables: [],  // { id, qty }
+  },
+
+  // Progresso da fase
+  stageProgress: 0,   // 0-100
+};
+
+/* ----------------------------------------------------------------
+   3. UTILITÁRIOS
+   ---------------------------------------------------------------- */
+
+/** Gera número inteiro aleatório entre min e max (inclusive) */
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+/** Escolhe elemento aleatório de um array */
+function randFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/** Retorna letra aleatória ponderada pelos pesos */
+function weightedLetter() {
+  const letters = Object.keys(LETTER_WEIGHTS);
+  const weights = Object.values(LETTER_WEIGHTS);
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < letters.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return letters[i];
+  }
+  return letters[letters.length - 1];
+}
+
+/** Verifica se uma palavra existe no dicionário */
+function wordExists(word) {
+  const key = word.toUpperCase()[0];
+  const dict = DICTIONARY[key] || [];
+  return dict.includes(word.toUpperCase());
+}
+
+/** Atualiza barra de HP visual */
+function updateHpBar(barEl, textEl, current, max) {
+  const pct = Math.max(0, Math.min(100, (current / max) * 100));
+  barEl.style.width = pct + "%";
+  barEl.classList.toggle("low", pct < 40);
+  if (textEl) textEl.textContent = `${Math.max(0,Math.round(current))} / ${max}`;
+}
+
+/** Exibe mensagem de dano flutuando na tela */
+function showDamageFloat(x, y, value, type = "enemy") {
+  const el = document.createElement("div");
+  el.className = `damage-float ${type}`;
+  el.textContent = (type === "enemy" ? "-" : (type === "heal" ? "+" : "-")) + Math.round(value);
+  el.style.left = x + "px";
+  el.style.top  = y + "px";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1600);
+}
+
+/** Exibe mensagem toast */
+function showToast(msg, type = "info") {
+  const container = document.getElementById("toast-container");
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 2300);
+}
+
+/** Exibe mensagem temporária na palavra */
+function showWordMessage(msg, color = "var(--hp-red)") {
+  const el = document.getElementById("word-message");
+  el.textContent = msg;
+  el.style.color = color;
+  el.style.display = "block";
+  el.style.animation = "none";
+  void el.offsetWidth; // reflow
+  el.style.animation = "msgFade 2s ease-out forwards";
+  setTimeout(() => { el.style.display = "none"; }, 2100);
+}
+
+/** Salva o jogo no localStorage */
+function saveGame() {
+  const save = {
+    hero: GS.hero,
+    stage: GS.stage ? GS.stage.id : null,
+    enemyIndex: GS.enemyIndex,
+    stageProgress: GS.stageProgress,
+    inventory: GS.inventory,
+  };
+  localStorage.setItem("cavaleiros_save", JSON.stringify(save));
+  showToast("💾 Jogo salvo!", "success");
+}
+
+/** Carrega jogo do localStorage */
+function loadGame() {
+  const raw = localStorage.getItem("cavaleiros_save");
+  if (!raw) { showToast("Nenhum save encontrado.", "error"); return false; }
+  const save = JSON.parse(raw);
+  GS.hero = save.hero;
+  GS.stage = STAGES_DATA.find(s => s.id === save.stage) || null;
+  GS.enemyIndex = save.enemyIndex || 0;
+  GS.stageProgress = save.stageProgress || 0;
+  GS.inventory = save.inventory || { equipment:[], equipped:[], consumables:[] };
+  showToast("📂 Jogo carregado!", "success");
+  document.getElementById("btn-continue").disabled = false;
+  return true;
+}
+
+/* ----------------------------------------------------------------
+   4. GERENCIAMENTO DE TELAS
+   ---------------------------------------------------------------- */
+
+const SCREENS = {
+  menu:      document.getElementById("screen-menu"),
+  newgame:   document.getElementById("screen-newgame"),
+  battle:    document.getElementById("screen-battle"),
+  pause:     document.getElementById("screen-pause"),
+  inventory: document.getElementById("screen-inventory"),
+  shop:      document.getElementById("screen-shop"),
+  gameover:  document.getElementById("screen-gameover"),
+  victory:   document.getElementById("screen-victory"),
+};
+
+/** Mostra apenas a tela especificada. Overlay screens acumulam. */
+function showScreen(name, overlay = false) {
+  if (!overlay) {
+    Object.values(SCREENS).forEach(s => s.classList.remove("active"));
+    if (GS.currentScreen !== name) GS.previousScreen = GS.currentScreen;
+  }
+  SCREENS[name].classList.add("active");
+  GS.currentScreen = name;
+}
+
+function hideScreen(name) {
+  SCREENS[name].classList.remove("active");
+}
+
+/* ----------------------------------------------------------------
+   5. ÁUDIO (gerenciado com Web Audio API + <audio>)
+      Tenta carregar arquivos MP3; usa beep sintético se não encontrar.
+   ---------------------------------------------------------------- */
+
+const AudioMgr = (() => {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const musicFiles = [
+    "assets/audio/music/battle1.mp3",
+    "assets/audio/music/battle2.mp3",
+    "assets/audio/music/battle3.mp3",
+    "assets/audio/music/battle4.mp3",
+  ];
+  const menuMusicFile = "assets/audio/music/menu.mp3";
+  let musicQueue = [...musicFiles];
+  let currentMusic = null;
+
+  /** Toca beep sintético como fallback */
+  function beep(freq = 440, dur = 0.15, type = "square", vol = 0.18) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.type = type;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + dur);
+  }
+
+  function tryPlayAudio(src, loop = false, vol = 0.4) {
+    const audio = new Audio(src);
+    audio.loop = loop;
+    audio.volume = vol;
+    audio.play().catch(() => {}); // silently fail if file not found
+    return audio;
+  }
+
+  function stopMusic() {
+    if (currentMusic) { currentMusic.pause(); currentMusic = null; }
+  }
+
+  function playNextBattle() {
+    stopMusic();
+    if (musicQueue.length === 0) musicQueue = [...musicFiles].sort(() => Math.random() - 0.5);
+    const file = musicQueue.pop();
+    currentMusic = tryPlayAudio(file, false, 0.25);
+    currentMusic.addEventListener("ended", playNextBattle);
+  }
+
+  function playMenu() {
+    stopMusic();
+    currentMusic = tryPlayAudio(menuMusicFile, true, 0.3);
+  }
+
+  // SFX fallbacks
+  const SFX = {
+    click:   () => beep(600, 0.08, "sine", 0.12),
+    select:  () => beep(880, 0.06, "sine", 0.10),
+    attack:  () => { beep(220, 0.2, "sawtooth", 0.2); setTimeout(() => beep(180, 0.15, "square", 0.15), 80); },
+    hit:     () => { beep(150, 0.25, "square", 0.25); },
+    invalid: () => beep(200, 0.2, "square", 0.15),
+    magic:   () => { beep(1200, 0.1, "sine", 0.15); setTimeout(() => beep(1600, 0.08, "sine", 0.12), 100); },
+    buy:     () => { beep(660, 0.1, "sine", 0.1); setTimeout(() => beep(880, 0.1, "sine", 0.1), 120); },
+    heal:    () => { beep(660, 0.15, "sine", 0.15); setTimeout(() => beep(1100, 0.15, "sine", 0.12), 160); },
+    victory: () => { [660,880,1100,1320].forEach((f,i) => setTimeout(() => beep(f, 0.2, "sine", 0.15), i*120)); },
+    gameover:() => { [440,330,220].forEach((f,i) => setTimeout(() => beep(f, 0.3, "sawtooth", 0.2), i*200)); },
+  };
+
+  return { playMenu, playNextBattle, stopMusic, SFX, ctx };
+})();
+
+/* ----------------------------------------------------------------
+   6. CANVAS - CENA PROCEDURAL
+      Gera um cenário plataformer visualmente baseado nos dados da fase.
+   ---------------------------------------------------------------- */
+
+const SceneCanvas = (() => {
+  const canvas = document.getElementById("scene-canvas");
+  const c = canvas.getContext("2d");
+
+  let stage = null;       // Dados da fase atual
+  let scrollX = 0;        // Posição de rolagem horizontal
+  let animFrame = null;
+
+  // Elementos procedurais gerados para a fase
+  let trees = [], mountains = [], clouds = [], groundDetails = [];
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    generate(stage);
+  }
+
+  /** Gera elementos aleatórios da cena baseado na fase */
+  function generate(stageData) {
+    stage = stageData;
+    if (!stage) return;
+    trees = []; mountains = []; clouds = []; groundDetails = [];
+    const W = canvas.width * 3; // cena mais larga que o canvas para scroll
+
+    // Montanhas ao fundo
+    for (let i = 0; i < 8; i++) {
+      mountains.push({
+        x: (W / 8) * i + randInt(-30,30),
+        h: randInt(80, 200),
+        w: randInt(150, 300),
+      });
+    }
+    // Árvores / objetos de plataforma
+    for (let i = 0; i < 20; i++) {
+      trees.push({
+        x: randInt(0, W),
+        h: randInt(30, 80),
+        w: randInt(15, 35),
+        color: randFrom(stage.treePalette),
+        type: stage.id, // para renderização especial
+      });
+    }
+    // Nuvens
+    for (let i = 0; i < 10; i++) {
+      clouds.push({ x: randInt(0, W), y: randInt(20, 100), w: randInt(60,140), h: randInt(20,45), speed: Math.random()*0.3+0.05 });
+    }
+  }
+
+  /** Renderiza um frame da cena */
+  function draw() {
+    if (!stage) return;
+    const W = canvas.width, H = canvas.height;
+    const groundY = H * 0.72;
+
+    // Fundo (céu)
+    const skyGrad = c.createLinearGradient(0, 0, 0, groundY);
+    skyGrad.addColorStop(0, stage.bgColor);
+    skyGrad.addColorStop(1, stage.skyColor);
+    c.fillStyle = skyGrad;
+    c.fillRect(0, 0, W, H);
+
+    // Nuvens
+    c.fillStyle = "rgba(255,255,255,0.06)";
+    clouds.forEach(cl => {
+      const cx = ((cl.x - scrollX * 0.2) % (W + 200)) - 100;
+      c.beginPath();
+      c.ellipse(cx, cl.y, cl.w/2, cl.h/2, 0, 0, Math.PI*2);
+      c.fill();
+    });
+
+    // Montanhas
+    mountains.forEach(m => {
+      const mx = m.x - scrollX * 0.4;
+      c.fillStyle = stage.mountainColor;
+      c.beginPath();
+      c.moveTo(mx, groundY);
+      c.lineTo(mx + m.w/2, groundY - m.h);
+      c.lineTo(mx + m.w, groundY);
+      c.closePath();
+      c.fill();
+    });
+
+    // Terreno (ground)
+    const groundGrad = c.createLinearGradient(0, groundY, 0, H);
+    groundGrad.addColorStop(0, stage.groundColor);
+    groundGrad.addColorStop(1, stage.bgColor);
+    c.fillStyle = groundGrad;
+    c.fillRect(0, groundY, W, H - groundY);
+
+    // Linha topo do ground
+    c.strokeStyle = "rgba(255,255,255,0.06)";
+    c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0, groundY); c.lineTo(W, groundY); c.stroke();
+
+    // Árvores / Cactos / Pilares
+    trees.forEach(t => {
+      const tx = ((t.x - scrollX) % (W * 3 + W)) - W;
+      if (tx < -100 || tx > W + 100) return;
+      c.fillStyle = t.color;
+      if (stage.id === "desert") {
+        // Cacto
+        c.fillRect(tx, groundY - t.h, t.w * 0.5, t.h);
+        c.fillRect(tx - t.w*0.4, groundY - t.h*0.6, t.w*0.4, t.h*0.2);
+        c.fillRect(tx + t.w*0.5, groundY - t.h*0.5, t.w*0.4, t.h*0.2);
+      } else if (stage.id === "dungeon") {
+        // Pilares
+        c.fillRect(tx, groundY - t.h, t.w, t.h);
+        c.fillStyle = "rgba(0,0,0,0.3)";
+        c.fillRect(tx + t.w*0.7, groundY - t.h, t.w*0.3, t.h);
+      } else if (stage.id === "volcano") {
+        // Rochas
+        c.beginPath();
+        c.arc(tx + t.w/2, groundY - t.h/2, t.w/2, 0, Math.PI*2);
+        c.fill();
+        c.fillStyle = "rgba(255,80,0,0.15)";
+        c.beginPath();
+        c.arc(tx + t.w/2, groundY - t.h/2, t.w/3, 0, Math.PI*2);
+        c.fill();
+      } else {
+        // Árvores (jungle)
+        c.fillStyle = "#3a2010";
+        c.fillRect(tx + t.w*0.3, groundY - t.h, t.w*0.4, t.h);
+        c.fillStyle = t.color;
+        c.beginPath();
+        c.arc(tx + t.w/2, groundY - t.h, t.w*0.8, 0, Math.PI*2);
+        c.fill();
+      }
+    });
+  }
+
+  /** Loop de animação */
+  function startLoop() {
+    if (animFrame) cancelAnimationFrame(animFrame);
+    function loop() {
+      draw();
+      animFrame = requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
+  function stopLoop() {
+    if (animFrame) cancelAnimationFrame(animFrame);
+  }
+
+  /** Move a cena (herói avança) */
+  function scrollTo(target, duration = 1500) {
+    const start = scrollX;
+    const startTime = performance.now();
+    function anim(now) {
+      const t = Math.min((now - startTime) / duration, 1);
+      const ease = t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+      scrollX = start + (target - start) * ease;
+      if (t < 1) requestAnimationFrame(anim);
+    }
+    requestAnimationFrame(anim);
+  }
+
+  window.addEventListener("resize", resize);
+
+  return { generate, startLoop, stopLoop, resize, scrollTo, getScrollX: () => scrollX };
+})();
+
+/* ----------------------------------------------------------------
+   7. TABULEIRO DE LETRAS
+   ---------------------------------------------------------------- */
+
+const Board = (() => {
+  /** Gera uma célula com letra e se é mágica */
+  function generateCell(existing = []) {
+    const magicChance = GS.inventory.equipped.includes("amuleto_brilhante")
+      ? CONFIG.MAGIC_LETTER_CHANCE_AMULET
+      : CONFIG.MAGIC_LETTER_CHANCE;
+
+    let letter, tries = 0;
+    do {
+      letter = weightedLetter();
+      tries++;
+    } while (tries < 20 && existing.filter(c => c.letter === letter).length >= 3);
+
+    const magic = Math.random() < magicChance;
+    // Letra mágica não pode ter cópias
+    if (magic) {
+      while (existing.some(c => c.letter === letter)) {
+        letter = weightedLetter();
+      }
+    }
+    return { letter, magic, selected: false };
+  }
+
+  /** Inicializa o tabuleiro completo */
+  function init() {
+    GS.board = [];
+    GS.selectedCells = [];
+    GS.currentWord = "";
+    for (let i = 0; i < 16; i++) {
+      GS.board.push(generateCell(GS.board));
+    }
+    render();
+  }
+
+  /** Renderiza o grid no DOM */
+  function render() {
+    const grid = document.getElementById("letter-grid");
+    grid.innerHTML = "";
+    GS.board.forEach((cell, idx) => {
+      const div = document.createElement("div");
+      div.className = "letter-cell" + (cell.magic ? " magic" : "") + (cell.selected ? " selected" : "");
+      div.innerHTML = `<span class="cell-letter">${cell.letter}</span>`;
+      div.addEventListener("click", () => selectCell(idx));
+      grid.appendChild(div);
+    });
+    document.getElementById("word-display").textContent = GS.currentWord || "_";
+  }
+
+  /** Seleciona ou deseleciona uma célula */
+  function selectCell(idx) {
+    if (!GS.playerTurn || !GS.isBattling) return;
+    const cell = GS.board[idx];
+
+    const selIdx = GS.selectedCells.indexOf(idx);
+    if (selIdx !== -1) {
+      // Deselecionar a última selecionada apenas
+      if (GS.selectedCells[GS.selectedCells.length - 1] === idx) {
+        GS.selectedCells.pop();
+        cell.selected = false;
+      }
+    } else {
+      cell.selected = true;
+      GS.selectedCells.push(idx);
+      if (cell.magic) AudioMgr.SFX.magic();
+      else AudioMgr.SFX.select();
+    }
+    GS.currentWord = GS.selectedCells.map(i => GS.board[i].letter).join("");
+    render();
+    // Animação da palavra
+    const wd = document.getElementById("word-display");
+    wd.style.transform = "scale(1.15)";
+    setTimeout(() => wd.style.transform = "scale(1)", 100);
+  }
+
+  /** Limpa a seleção */
+  function clearSelection() {
+    GS.selectedCells.forEach(i => GS.board[i].selected = false);
+    GS.selectedCells = [];
+    GS.currentWord = "";
+    AudioMgr.SFX.click();
+    render();
+  }
+
+  /** Remove letras usadas e faz as de cima caírem */
+  function removeUsedLetters(indices) {
+    const sorted = [...indices].sort((a,b) => b - a);
+    // Marca como vazio
+    sorted.forEach(i => { GS.board[i] = null; });
+    // Faz letras caírem por coluna
+    for (let col = 0; col < 4; col++) {
+      let emptyRow = 3;
+      for (let row = 3; row >= 0; row--) {
+        const i = row * 4 + col;
+        if (GS.board[i] !== null) {
+          const dest = emptyRow * 4 + col;
+          if (dest !== i) {
+            GS.board[dest] = GS.board[i];
+            GS.board[i] = null;
+          }
+          emptyRow--;
+        }
+      }
+      // Preenche topos com novas letras
+      for (let row = emptyRow; row >= 0; row--) {
+        const i = row * 4 + col;
+        GS.board[i] = generateCell(GS.board.filter(Boolean));
+      }
+    }
+    GS.selectedCells = [];
+    GS.currentWord = "";
+
+    // Renderiza com animação de queda
+    const grid = document.getElementById("letter-grid");
+    grid.innerHTML = "";
+    GS.board.forEach((cell, idx) => {
+      const div = document.createElement("div");
+      div.className = "letter-cell spawning" + (cell.magic ? " magic" : "");
+      div.innerHTML = `<span class="cell-letter">${cell.letter}</span>`;
+      div.addEventListener("click", () => selectCell(idx));
+      grid.appendChild(div);
+    });
+    document.getElementById("word-display").textContent = "_";
+  }
+
+  return { init, render, selectCell, clearSelection, removeUsedLetters };
+})();
+
+/* ----------------------------------------------------------------
+   8. LÓGICA DE BATALHA
+   ---------------------------------------------------------------- */
+
+const Battle = (() => {
+
+  /** Inicializa a batalha para a fase selecionada */
+  function startStage(stageData) {
+    GS.stage = stageData;
+    GS.enemyIndex = 0;
+    GS.stageProgress = 0;
+    GS.hero.hp = GS.hero.maxHp;
+    GS.isBattling = false;
+    GS.playerTurn = true;
+
+    // Gera fila de inimigos
+    const enemyIds = stageData.enemies;
+    GS.enemyQueue = [];
+    for (let i = 0; i < stageData.enemyCount; i++) {
+      const eid = enemyIds[i % enemyIds.length];
+      const base = ENEMIES_DATA[eid];
+      GS.enemyQueue.push({ ...base, currentHp: base.hp, id: eid });
+    }
+
+    // Setup UI
+    document.getElementById("stage-name-hud").textContent = stageData.name;
+    updateGoldUI();
+    updateHeroHP();
+
+    // Canvas
+    SceneCanvas.generate(stageData);
+    SceneCanvas.resize();
+    setTimeout(() => SceneCanvas.startLoop(), 100);
+
+    // Tabuleiro
+    Board.init();
+
+    // Inicia batalha com primeiro inimigo
+    spawnNextEnemy();
+
+    showScreen("battle");
+    AudioMgr.stopMusic();
+    AudioMgr.playNextBattle();
+  }
+
+  /** Spawna o próximo inimigo da fila */
+  function spawnNextEnemy() {
+    document.getElementById("btn-open-shop").style.display = "none";
+    if (GS.enemyIndex >= GS.enemyQueue.length) {
+      // Fase completa - vitória!
+      endVictory();
+      return;
+    }
+    GS.currentEnemy = GS.enemyQueue[GS.enemyIndex];
+    GS.currentEnemy.currentHp = GS.currentEnemy.hp;
+
+    document.getElementById("enemy-sprite").textContent = GS.currentEnemy.emoji;
+    document.getElementById("enemy-name-label").textContent = GS.currentEnemy.name;
+    updateEnemyHP();
+    updateProgress();
+
+    GS.isBattling = true;
+    GS.playerTurn = true;
+    Board.init();
+  }
+
+  /** Calcula e executa o ataque do jogador */
+  function playerAttack() {
+    if (!GS.playerTurn || !GS.isBattling) return;
+    const word = GS.currentWord.toUpperCase();
+
+    // Validação mínima
+    if (word.length < 3) {
+      showWordMessage("Palavra muito curta! (min 3 letras)");
+      AudioMgr.SFX.invalid();
+      return;
+    }
+    // Verificação no dicionário
+    if (!wordExists(word)) {
+      showWordMessage(`"${word}" não é válida!`);
+      AudioMgr.SFX.invalid();
+      Board.clearSelection();
+      return;
+    }
+
+    // Calcula dano base
+    let dmg = CONFIG.BASE_DAMAGE + word.length * 2;
+    let healBonus = 0;
+    let usedMagic = false;
+
+    // Verifica letras mágicas usadas
+    GS.selectedCells.forEach(i => {
+      if (GS.board[i] && GS.board[i].magic) {
+        dmg += CONFIG.MAGIC_LETTER_BONUS_DMG;
+        healBonus += CONFIG.MAGIC_LETTER_BONUS_HEAL;
+        usedMagic = true;
+      }
+    });
+
+    // Aplica bônus de equipamentos
+    const equipped = GS.inventory.equipped;
+    if (equipped.includes("espada_longa") && SHOP_ITEMS_DATA.espada_longa.effect) {
+      dmg = SHOP_ITEMS_DATA.espada_longa.effect(GS, dmg, word);
+    }
+    if (equipped.includes("anel_raro") && SHOP_ITEMS_DATA.anel_raro.effect) {
+      dmg = SHOP_ITEMS_DATA.anel_raro.effect(GS, dmg, word);
+    }
+
+    dmg = Math.round(dmg);
+
+    // Bloqueia input
+    GS.playerTurn = false;
+    const usedIndices = [...GS.selectedCells];
+
+    // Animação de ataque
+    const heroSprite = document.getElementById("hero-sprite");
+    heroSprite.classList.remove("idle-anim");
+    heroSprite.classList.add("attack-anim");
+    AudioMgr.SFX.attack();
+
+    setTimeout(() => {
+      // Aplica dano ao inimigo
+      GS.currentEnemy.currentHp = Math.max(0, GS.currentEnemy.currentHp - dmg);
+      updateEnemyHP();
+
+      // Float de dano
+      const ew = document.getElementById("enemy-wrap");
+      const rect = ew.getBoundingClientRect();
+      showDamageFloat(rect.left + 20, rect.top + 20, dmg, "enemy");
+
+      // Animação inimigo tomando hit
+      const enemySprite = document.getElementById("enemy-sprite");
+      enemySprite.classList.remove("idle-anim");
+      enemySprite.classList.add("hit-anim");
+
+      if (usedMagic && healBonus > 0) {
+        GS.hero.hp = Math.min(GS.hero.maxHp, GS.hero.hp + healBonus);
+        updateHeroHP();
+        const hw = document.getElementById("hero-wrap");
+        const hr = hw.getBoundingClientRect();
+        showDamageFloat(hr.left + 20, hr.top + 20, healBonus, "heal");
+      }
+
+      AudioMgr.SFX.hit();
+      showToast(`⚔️ ${word} → ${dmg} dano!`, "success");
+
+      setTimeout(() => {
+        enemySprite.classList.remove("hit-anim");
+        enemySprite.classList.add("idle-anim");
+        heroSprite.classList.remove("attack-anim");
+        heroSprite.classList.add("idle-anim");
+
+        // Remove letras usadas e recarrega tabuleiro
+        Board.removeUsedLetters(usedIndices);
+
+        if (GS.currentEnemy.currentHp <= 0) {
+          // Inimigo derrotado
+          const goldGained = randInt(GS.currentEnemy.gold[0], GS.currentEnemy.gold[1]);
+          GS.hero.gold += goldGained;
+          updateGoldUI();
+          showToast(`💰 +${goldGained} ouro! ${GS.currentEnemy.name} derrotado!`, "success");
+          AudioMgr.SFX.victory();
+
+          GS.enemyIndex++;
+          GS.isBattling = false;
+
+          // Herói avança
+          SceneCanvas.scrollTo(SceneCanvas.getScrollX() + 400, 1500);
+
+          setTimeout(() => {
+            // Mostrar botão de loja antes do próximo inimigo
+            document.getElementById("btn-open-shop").style.display = "block";
+          }, 1600);
+
+        } else {
+          // Vez do monstro
+          setTimeout(() => monsterTurn(), CONFIG.TURN_DELAY_MS);
+        }
+      }, 600);
+    }, 600);
+  }
+
+  /** Turno do monstro */
+  function monsterTurn() {
+    if (!GS.currentEnemy || GS.currentEnemy.currentHp <= 0) return;
+
+    let dmg = randInt(CONFIG.MONSTER_DMG_MIN, CONFIG.MONSTER_DMG_MAX);
+
+    // Escudo reduz dano
+    if (GS.inventory.equipped.includes("escudo_forte")) {
+      dmg = Math.max(0, dmg - 5);
+    }
+
+    // Animação do monstro atacando
+    const enemySprite = document.getElementById("enemy-sprite");
+    enemySprite.classList.remove("idle-anim");
+    enemySprite.style.transform = "translateX(-50px)";
+    AudioMgr.SFX.attack();
+
+    setTimeout(() => {
+      enemySprite.style.transform = "";
+      enemySprite.classList.add("idle-anim");
+
+      // Flash vermelho
+      const flash = document.getElementById("red-flash");
+      flash.classList.add("flash");
+      setTimeout(() => flash.classList.remove("flash"), 600);
+
+      GS.hero.hp = Math.max(0, GS.hero.hp - dmg);
+      updateHeroHP();
+
+      const hw = document.getElementById("hero-wrap");
+      const hr = hw.getBoundingClientRect();
+      showDamageFloat(hr.left + 20, hr.top + 20, dmg, "hero");
+
+      const heroSprite = document.getElementById("hero-sprite");
+      heroSprite.classList.remove("idle-anim");
+      heroSprite.classList.add("hit-anim");
+      setTimeout(() => { heroSprite.classList.remove("hit-anim"); heroSprite.classList.add("idle-anim"); }, 500);
+
+      AudioMgr.SFX.hit();
+
+      if (GS.hero.hp <= 0) {
+        setTimeout(() => endGameOver(), 800);
+      } else {
+        // Devolve controle ao jogador
+        GS.playerTurn = true;
+      }
+    }, 600);
+  }
+
+  /** Atualiza UI de HP do herói */
+  function updateHeroHP() {
+    updateHpBar(
+      document.getElementById("hero-hp-bar"),
+      document.getElementById("hero-hp-text"),
+      GS.hero.hp, GS.hero.maxHp
+    );
+  }
+
+  /** Atualiza UI de HP do inimigo */
+  function updateEnemyHP() {
+    if (!GS.currentEnemy) return;
+    updateHpBar(
+      document.getElementById("enemy-hp-bar"),
+      document.getElementById("enemy-hp-text"),
+      GS.currentEnemy.currentHp, GS.currentEnemy.hp
+    );
+  }
+
+  /** Atualiza HUD de ouro */
+  function updateGoldUI() {
+    document.getElementById("gold-display").textContent = `💰 ${GS.hero.gold}`;
+    document.getElementById("shop-gold-display").textContent = `💰 ${GS.hero.gold}`;
+  }
+
+  /** Atualiza barra de progresso da fase */
+  function updateProgress() {
+    GS.stageProgress = Math.round((GS.enemyIndex / (GS.enemyQueue.length)) * 100);
+    document.getElementById("stage-progress-bar").style.width = GS.stageProgress + "%";
+  }
+
+  /** Game Over */
+  function endGameOver() {
+    GS.isBattling = false;
+    SceneCanvas.stopLoop();
+    AudioMgr.stopMusic();
+    AudioMgr.SFX.gameover();
+    showScreen("gameover", true);
+  }
+
+  /** Vitória da fase */
+  function endVictory() {
+    SceneCanvas.stopLoop();
+    AudioMgr.stopMusic();
+    AudioMgr.SFX.victory();
+    showScreen("victory", true);
+  }
+
+  return { startStage, playerAttack, monsterTurn, spawnNextEnemy, updateHeroHP, updateGoldUI };
+})();
+
+/* ----------------------------------------------------------------
+   9. LOJA & INVENTÁRIO
+   ---------------------------------------------------------------- */
+
+const Shop = (() => {
+  /** Renderiza os itens da loja */
+  function render() {
+    document.getElementById("shop-gold-display").textContent = `💰 ${GS.hero.gold}`;
+
+    const passiveContainer  = document.getElementById("shop-items-passive");
+    const consumContainer   = document.getElementById("shop-items-consumable");
+    passiveContainer.innerHTML  = "";
+    consumContainer.innerHTML   = "";
+
+    Object.values(SHOP_ITEMS_DATA).forEach(item => {
+      const owned = item.type === "equipment"
+        ? GS.inventory.equipment.includes(item.id)
+        : (GS.inventory.consumables.find(c => c.id === item.id) || {qty:0}).qty > 0;
+
+      const el = document.createElement("div");
+      el.className = "shop-item";
+      const ownedLabel = item.type === "equipment" && owned ? " <span style='color:var(--gold);font-size:0.75rem;'>[Comprado]</span>" : "";
+      el.innerHTML = `
+        <span class="s-icon">${item.icon}</span>
+        <div class="s-info">
+          <div class="s-name">${item.name}${ownedLabel}</div>
+          <div class="s-desc">${item.desc}</div>
+        </div>
+        <div class="s-cost">${item.cost}💰</div>
+      `;
+      el.addEventListener("click", () => buyItem(item.id));
+
+      if (item.type === "equipment") passiveContainer.appendChild(el);
+      else consumContainer.appendChild(el);
+    });
+  }
+
+  /** Compra um item */
+  function buyItem(itemId) {
+    const item = SHOP_ITEMS_DATA[itemId];
+    if (!item) return;
+    if (GS.hero.gold < item.cost) { showToast("💰 Ouro insuficiente!", "error"); AudioMgr.SFX.invalid(); return; }
+
+    if (item.type === "equipment") {
+      if (GS.inventory.equipment.includes(itemId)) { showToast("Você já possui este item!", "error"); return; }
+      GS.inventory.equipment.push(itemId);
+      GS.inventory.equipped.push(itemId); // auto-equipa
+    } else {
+      let slot = GS.inventory.consumables.find(c => c.id === itemId);
+      if (!slot) { slot = { id: itemId, qty: 0 }; GS.inventory.consumables.push(slot); }
+      slot.qty++;
+    }
+
+    GS.hero.gold -= item.cost;
+    showToast(`✅ ${item.name} comprado!`, "success");
+    AudioMgr.SFX.buy();
+    Battle.updateGoldUI();
+    render();
+  }
+
+  return { render, buyItem };
+})();
+
+const Inventory = (() => {
+  function render() {
+    const eqGrid   = document.getElementById("inv-equipment-grid");
+    const conGrid  = document.getElementById("inv-consumable-grid");
+    eqGrid.innerHTML  = "";
+    conGrid.innerHTML = "";
+
+    if (GS.inventory.equipment.length === 0) {
+      eqGrid.innerHTML = "<p style='color:var(--slate); font-size:0.9rem; padding:0.5rem;'>Nenhum equipamento</p>";
+    }
+
+    GS.inventory.equipment.forEach(id => {
+      const item = SHOP_ITEMS_DATA[id];
+      const isEquipped = GS.inventory.equipped.includes(id);
+      const el = document.createElement("div");
+      el.className = "inv-slot" + (isEquipped ? " equipped" : "");
+      el.innerHTML = `<span class="item-icon">${item.icon}</span><span class="item-name">${item.name}</span><span class="item-qty" style="color:${isEquipped ? 'var(--gold)' : 'var(--slate)'}">${isEquipped ? '✓ Equipado' : 'Clique p/ equipar'}</span>`;
+      el.addEventListener("click", () => toggleEquip(id));
+      eqGrid.appendChild(el);
+    });
+
+    if (GS.inventory.consumables.length === 0) {
+      conGrid.innerHTML = "<p style='color:var(--slate); font-size:0.9rem; padding:0.5rem;'>Nenhum consumível</p>";
+    }
+
+    GS.inventory.consumables.filter(c => c.qty > 0).forEach(c => {
+      const item = SHOP_ITEMS_DATA[c.id];
+      const el = document.createElement("div");
+      el.className = "inv-slot";
+      el.innerHTML = `<span class="item-icon">${item.icon}</span><span class="item-name">${item.name}</span><span class="item-qty">x${c.qty}</span>`;
+      el.addEventListener("click", () => useConsumable(c.id));
+      conGrid.appendChild(el);
+    });
+  }
+
+  function toggleEquip(id) {
+    const idx = GS.inventory.equipped.indexOf(id);
+    if (idx !== -1) GS.inventory.equipped.splice(idx, 1);
+    else GS.inventory.equipped.push(id);
+    AudioMgr.SFX.click();
+    render();
+  }
+
+  function useConsumable(id) {
+    const item = SHOP_ITEMS_DATA[id];
+    const slot = GS.inventory.consumables.find(c => c.id === id);
+    if (!slot || slot.qty <= 0) return;
+    item.use(GS);
+    slot.qty--;
+    showToast(`🧪 ${item.name} usado!`, "success");
+    AudioMgr.SFX.heal();
+    Battle.updateHeroHP();
+    render();
+  }
+
+  return { render };
+})();
+
+/* ----------------------------------------------------------------
+   10. EVENTOS & INICIALIZAÇÃO
+   ---------------------------------------------------------------- */
+
+/** Popula o grid de fases */
+function renderStageGrid() {
+  const grid = document.getElementById("stage-grid");
+  grid.innerHTML = "";
+  STAGES_DATA.forEach(stage => {
+    const card = document.createElement("div");
+    card.className = "stage-card";
+    card.innerHTML = `<span class="stage-icon">${stage.icon}</span><h4>${stage.name}</h4><p>${stage.desc}</p>`;
+    card.addEventListener("click", () => {
+      AudioMgr.SFX.click();
+      Battle.startStage(stage);
+    });
+    grid.appendChild(card);
+  });
+}
+
+/** Menu Inicial */
+document.getElementById("btn-new-game").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  // Reset estado
+  GS.hero = { hp: CONFIG.HERO_MAX_HP, maxHp: CONFIG.HERO_MAX_HP, gold: 0 };
+  GS.inventory = { equipment:[], equipped:[], consumables:[] };
+  renderStageGrid();
+  showScreen("newgame");
+});
+
+document.getElementById("btn-continue").addEventListener("click", () => {
+  if (GS.stage) { Battle.startStage(GS.stage); }
+  else showToast("Nenhum jogo para continuar.", "error");
+});
+
+document.getElementById("btn-load").addEventListener("click", () => {
+  loadGame();
+});
+
+document.getElementById("btn-language").addEventListener("click", () => {
+  showToast("🌐 Idioma: Português (em desenvolvimento)", "info");
+  AudioMgr.SFX.click();
+});
+
+document.getElementById("btn-exit").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  if (window.nw) window.nw.App.quit(); // NW.js
+  else showToast("Para sair, feche a aba do navegador.", "info");
+});
+
+/** Novo Jogo - Modo */
+document.getElementById("btn-quick-match").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  document.getElementById("mode-grid").style.display = "none";
+  document.getElementById("stage-select-panel").classList.add("visible");
+  document.getElementById("newgame-title").textContent = "⚡ Partida Rápida";
+});
+
+document.getElementById("btn-story-mode").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  showToast("📖 Modo História em desenvolvimento!", "info");
+});
+
+document.getElementById("btn-back-mode").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  document.getElementById("mode-grid").style.display = "flex";
+  document.getElementById("stage-select-panel").classList.remove("visible");
+  document.getElementById("newgame-title").textContent = "⚔️ Escolha seu Destino";
+});
+
+document.getElementById("btn-back-menu").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  document.getElementById("mode-grid").style.display = "flex";
+  document.getElementById("stage-select-panel").classList.remove("visible");
+  showScreen("menu");
+});
+
+/** Batalha */
+document.getElementById("btn-attack").addEventListener("click", () => {
+  AudioMgr.ctx.resume(); // unlock AudioContext
+  Battle.playerAttack();
+});
+
+document.getElementById("btn-clear").addEventListener("click", () => {
+  Board.clearSelection();
+});
+
+document.getElementById("btn-open-shop").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  Shop.render();
+  showScreen("shop", true);
+});
+
+/** Pausa */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (GS.currentScreen === "battle") {
+      AudioMgr.SFX.click();
+      showScreen("pause", true);
+    } else if (GS.currentScreen === "pause") {
+      hideScreen("pause");
+      GS.currentScreen = "battle";
+    } else if (GS.currentScreen === "inventory") {
+      hideScreen("inventory");
+      GS.currentScreen = "battle";
+    }
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    if (GS.currentScreen === "battle") {
+      Inventory.render();
+      showScreen("inventory", true);
+    } else if (GS.currentScreen === "inventory") {
+      hideScreen("inventory");
+      GS.currentScreen = "battle";
+    }
+  }
+});
+
+document.getElementById("btn-resume").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  hideScreen("pause");
+  GS.currentScreen = "battle";
+});
+
+document.getElementById("btn-save-game").addEventListener("click", () => {
+  saveGame();
+  AudioMgr.SFX.buy();
+});
+
+document.getElementById("btn-load-game-pause").addEventListener("click", () => {
+  loadGame();
+  hideScreen("pause");
+  GS.currentScreen = "battle";
+});
+
+document.getElementById("btn-pause-to-menu").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  SceneCanvas.stopLoop();
+  hideScreen("pause");
+  GS.currentScreen = "menu";
+  AudioMgr.stopMusic();
+  AudioMgr.playMenu();
+  showScreen("menu");
+});
+
+/** Inventário */
+document.getElementById("btn-close-inv").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  hideScreen("inventory");
+  GS.currentScreen = "battle";
+});
+
+/** Loja */
+document.getElementById("btn-leave-shop").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  hideScreen("shop");
+  GS.currentScreen = "battle";
+  Battle.spawnNextEnemy();
+});
+
+/** Game Over / Vitória */
+document.getElementById("btn-gameover-menu").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  hideScreen("gameover");
+  showScreen("menu");
+  AudioMgr.playMenu();
+});
+
+document.getElementById("btn-victory-menu").addEventListener("click", () => {
+  AudioMgr.SFX.click();
+  hideScreen("victory");
+  showScreen("menu");
+  AudioMgr.playMenu();
+});
+
+/** Verifica se há save e habilita botão Continuar */
+function checkSaveExists() {
+  if (localStorage.getItem("cavaleiros_save")) {
+    document.getElementById("btn-continue").disabled = false;
+  }
+}
+
+/** Inicialização */
+function init() {
+  checkSaveExists();
+  AudioMgr.playMenu();
+  showScreen("menu");
+}
+
+init();
+</script>
+</body>
+</html>
