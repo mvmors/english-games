@@ -127,7 +127,7 @@ body{font-family:'Crimson Text',serif;background:var(--bg);color:var(--white);ov
 /* Layout de batalha inferior */
 #battle-bottom{flex:1;display:flex;overflow:hidden;min-height:0;}
 
-/* Lado esquerdo: consumíveis + timer */
+/* Lado esquerdo: só consumíveis */
 #side-left{width:90px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding:6px 4px;background:linear-gradient(180deg,var(--panel),var(--bg));border-right:2px solid var(--border);gap:4px;overflow-y:auto;}
 .side-title{font-family:'Cinzel',serif;font-size:.65rem;color:var(--slate);letter-spacing:.05em;text-align:center;text-transform:uppercase;}
 .consumable-slot{width:68px;height:68px;background:#1a1208;border:2px solid var(--border);clip-path:polygon(6px 0%,calc(100% - 6px) 0%,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0% calc(100% - 6px),0% 6px);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;position:relative;flex-shrink:0;}
@@ -137,14 +137,31 @@ body{font-family:'Crimson Text',serif;background:var(--bg);color:var(--white);ov
 .consumable-slot .cs-qty{position:absolute;top:2px;right:4px;font-size:.7rem;font-weight:700;color:var(--gold);}
 .consumable-slot.empty{opacity:.25;cursor:default;}
 
+/* Painel central-direito: timer + botões de refill */
+#mid-panel{width:110px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding:6px 4px;background:linear-gradient(180deg,var(--panel),var(--bg));border-left:2px solid var(--border);border-right:2px solid var(--border);gap:6px;overflow:hidden;}
 /* Timer / força */
-#turn-timer-wrap{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px;border-top:1px solid var(--border);}
-#turn-timer-display{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;color:var(--om);text-align:center;}
-.power-squares{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:68px;}
-.power-sq{height:18px;clip-path:polygon(4px 0%,calc(100% - 4px) 0%,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0% calc(100% - 4px),0% 4px);transition:all .4s;}
+#turn-timer-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+#turn-timer-display{font-family:'Cinzel',serif;font-size:1.1rem;font-weight:700;color:var(--om);text-align:center;}
+.power-squares{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:72px;}
+.power-sq{height:20px;clip-path:polygon(4px 0%,calc(100% - 4px) 0%,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0% calc(100% - 4px),0% 4px);transition:all .4s;}
 .power-sq.full{background:#8b00ff;}
 .power-sq.empty{background:#2a1830;border:1px solid #4a2860;}
-#power-label{font-size:.6rem;color:var(--slate);font-family:'Cinzel',serif;text-align:center;}
+#power-label{font-size:.65rem;color:var(--slate);font-family:'Cinzel',serif;text-align:center;}
+/* Botões de comprar letras — dentro do mid-panel */
+#board-refill-btns{display:none;flex-direction:column;gap:5px;width:100%;padding-top:4px;}
+.btn-refill{font-family:'Cinzel',serif;font-size:.68rem;font-weight:700;padding:.4rem .5rem;border:1px solid;cursor:pointer;clip-path:polygon(4px 0%,calc(100% - 4px) 0%,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0% calc(100% - 4px),0% 4px);transition:all .2s;white-space:normal;text-align:center;line-height:1.3;}
+#btn-buy-missing{background:linear-gradient(135deg,#1a2a10,#0d1a08);color:var(--mint);border-color:#3a6020;}
+#btn-buy-missing:hover{background:linear-gradient(135deg,#2a4018,#1a3010);box-shadow:0 0 8px rgba(80,200,80,.3);}
+#btn-renew-all{background:linear-gradient(135deg,#1a1030,#0d0820);color:#cc88ff;border-color:#5a3080;}
+#btn-renew-all:hover{background:linear-gradient(135deg,#2a1840,#1a1030);box-shadow:0 0 8px rgba(150,80,220,.3);}
+
+/* Lado direito: histórico de palavras — fonte aumentada 50% */
+#side-right{width:165px;flex-shrink:0;display:flex;flex-direction:column;padding:6px 5px;background:linear-gradient(180deg,var(--panel),var(--bg));border-left:2px solid var(--border);overflow:hidden;}
+#word-history{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;}
+.word-hist-item{background:#1a1208;border:1px solid var(--border);clip-path:polygon(4px 0%,calc(100% - 4px) 0%,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0% calc(100% - 4px),0% 4px);padding:4px 6px;}
+.word-hist-item .wh-word{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--om);font-weight:700;}
+.word-hist-item .wh-trans{font-size:.95rem;color:var(--slate);font-style:italic;}
+.word-hist-item .wh-stats{display:flex;justify-content:space-between;font-size:.9rem;color:var(--mint);}
 
 /* Área central (tabuleiro) */
 #board-area{flex:1;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden;position:relative;}
@@ -165,22 +182,6 @@ body{font-family:'Crimson Text',serif;background:var(--bg);color:var(--white);ov
 #between-battles .bb-title{font-family:'Cinzel',serif;font-size:1.8rem;color:var(--gold);text-shadow:0 0 20px rgba(255,215,0,.6);}
 #between-battles .bb-sub{font-size:1rem;color:var(--mint);font-style:italic;}
 .bb-buttons{display:flex;gap:1rem;}
-
-/* Botões de comprar letras */
-#board-refill-btns{display:flex;flex-direction:column;gap:4px;position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:10;}
-.btn-refill{font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;padding:.35rem .8rem;border:1px solid;cursor:pointer;clip-path:polygon(4px 0%,calc(100% - 4px) 0%,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0% calc(100% - 4px),0% 4px);transition:all .2s;white-space:nowrap;}
-#btn-buy-missing{background:linear-gradient(135deg,#1a2a10,#0d1a08);color:var(--mint);border-color:#3a6020;}
-#btn-buy-missing:hover{background:linear-gradient(135deg,#2a4018,#1a3010);box-shadow:0 0 10px rgba(80,200,80,.3);}
-#btn-renew-all{background:linear-gradient(135deg,#1a1030,#0d0820);color:#cc88ff;border-color:#5a3080;}
-#btn-renew-all:hover{background:linear-gradient(135deg,#2a1840,#1a1030);box-shadow:0 0 10px rgba(150,80,220,.3);}
-
-/* Lado direito: histórico de palavras */
-#side-right{width:150px;flex-shrink:0;display:flex;flex-direction:column;padding:6px 4px;background:linear-gradient(180deg,var(--panel),var(--bg));border-left:2px solid var(--border);overflow:hidden;}
-#word-history{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
-.word-hist-item{background:#1a1208;border:1px solid var(--border);clip-path:polygon(4px 0%,calc(100% - 4px) 0%,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0% calc(100% - 4px),0% 4px);padding:3px 5px;}
-.word-hist-item .wh-word{font-family:'Cinzel',serif;font-size:.75rem;color:var(--om);font-weight:700;}
-.word-hist-item .wh-trans{font-size:.65rem;color:var(--slate);font-style:italic;}
-.word-hist-item .wh-stats{display:flex;justify-content:space-between;font-size:.62rem;color:var(--mint);}
 ::-webkit-scrollbar{width:4px;}
 ::-webkit-scrollbar-track{background:var(--bg);}
 ::-webkit-scrollbar-thumb{background:var(--od);}
@@ -312,24 +313,13 @@ body{font-family:'Crimson Text',serif;background:var(--bg);color:var(--white);ov
     <div id="word-message" style="display:none;"></div>
   </div>
 
-  <!-- Bottom: left / board / right -->
+  <!-- Bottom: left / board / mid-panel / right -->
   <div id="battle-bottom">
 
-    <!-- Esquerda: consumíveis + timer -->
+    <!-- Esquerda: consumíveis -->
     <div id="side-left">
       <div class="side-title">Itens</div>
       <div id="consumable-slots-wrap"></div>
-      <div id="turn-timer-wrap">
-        <div class="side-title">Tempo</div>
-        <div id="turn-timer-display">0:00</div>
-        <div class="side-title" id="power-label">Força: 100%</div>
-        <div class="power-squares" id="power-squares">
-          <div class="power-sq full" id="psq0"></div>
-          <div class="power-sq full" id="psq1"></div>
-          <div class="power-sq full" id="psq2"></div>
-          <div class="power-sq full" id="psq3"></div>
-        </div>
-      </div>
     </div>
 
     <!-- Centro: tabuleiro -->
@@ -344,10 +334,24 @@ body{font-family:'Crimson Text',serif;background:var(--bg);color:var(--white);ov
           <button class="btn-action" id="btn-goto-shop" style="background:linear-gradient(135deg,#1a2a10,#0d1a08);border-color:var(--mint);color:var(--mint);">🏪 Loja</button>
         </div>
       </div>
-      <!-- Botões de compra de letras -->
-      <div id="board-refill-btns" style="display:none;">
-        <button class="btn-refill" id="btn-buy-missing">🔤 Comprar letras (10💰)</button>
-        <button class="btn-refill" id="btn-renew-all">✨ Renovar todas (25💰)</button>
+    </div>
+
+    <!-- Painel do meio: timer + botões de refill -->
+    <div id="mid-panel">
+      <div id="turn-timer-wrap">
+        <div class="side-title">Tempo</div>
+        <div id="turn-timer-display">0:00</div>
+        <div class="side-title" id="power-label">Força: 100%</div>
+        <div class="power-squares">
+          <div class="power-sq full" id="psq0"></div>
+          <div class="power-sq full" id="psq1"></div>
+          <div class="power-sq full" id="psq2"></div>
+          <div class="power-sq full" id="psq3"></div>
+        </div>
+      </div>
+      <div id="board-refill-btns">
+        <button class="btn-refill" id="btn-buy-missing">🔤 Comprar letras faltantes (10💰)</button>
+        <button class="btn-refill" id="btn-renew-all">✨ Renovar todas as letras (25💰)</button>
       </div>
     </div>
 
@@ -415,9 +419,10 @@ body{font-family:'Crimson Text',serif;background:var(--bg);color:var(--white);ov
   <button class="btn-menu" id="btn-victory-menu" style="margin-top:2rem;width:220px;">🏠 Menu Principal</button>
 </div>
 
+<script src="dictionary.js"></script>
 <script>
 /* ================================================================
-   CAVALEIROS DO DESTINO v2.0 — Script Principal
+   CAVALEIROS DO DESTINO v2.1 — Script Principal
    ---------------------------------------------------------------
    Versão: 2.0.0
    Mudanças v2: tabuleiro persistente com espaços vazios, grupos de
@@ -455,160 +460,31 @@ const LANGUAGES = {
   fr: { label:"🇫🇷 Français",  code:"fr" },
 };
 
-/* Cada array: [palavra_no_idioma, tradução_pt].
-   Formato: [string_palavra, string_traducao_pt] */
-
-const DICT = {
-en: {
-  A:[["ABLE","capaz"],["ACID","ácido"],["AEON","éon"],["AGILE","ágil"],["AMBER","âmbar"],["ARC","arco"],["ARCH","arco/arcada"],["ARMY","exército"],["ARROW","flecha"],["AURA","aura"],["AZURE","azul-celeste"],["ACE","ás"],["APEX","ápice"],["AVID","ávido"],["AXLE","eixo"],["ALLY","aliado"]],
-  B:[["BACK","costas"],["BALE","fardo"],["BAND","banda"],["BARE","nu/descoberto"],["BARK","latido/casca"],["BASE","base"],["BEAM","viga/raio"],["BEAR","urso/suportar"],["BEAT","bater"],["BEST","melhor"],["BIND","ligar"],["BLADE","lâmina"],["BLAST","explosão"],["BLAZE","chamas"],["BOLD","ousado"],["BONE","osso"],["BREW","fermentar"],["BUFF","reforço"],["BURN","queimar"],["BRAVE","corajoso"],["BRAWL","briga"],["BRACE","suporte"],["BRUTE","brutamontes"],["BLADE","lâmina"],["BOOST","impulsionar"]],
-  C:[["CALL","chamar"],["CALM","calmo"],["CAPE","capa/cabo"],["CARE","cuidado"],["CAVE","caverna"],["CHOP","cortar"],["CLAN","clã"],["CLAW","garra"],["CLAY","argila"],["COAT","casaco"],["CORE","núcleo"],["COUP","golpe"],["CREW","tripulação"],["CURE","cura"],["CHANT","cântico"],["CHAIN","corrente"],["CRUSH","esmagar"],["CRAFT","artesanato"],["CLASH","choque"],["CLOAK","manto"],["CROWN","coroa"],["CREST","crista"],["CYCLE","ciclo"],["CARVE","esculpir"],["CREED","credo"]],
-  D:[["DARK","escuro"],["DART","dardo"],["DAWN","amanhecer"],["DEAD","morto"],["DEAL","acordo"],["DEEP","profundo"],["DEFT","hábil"],["DOOM","perdição"],["DRAW","desenhar"],["DRUM","tambor"],["DUNE","duna"],["DUST","poeira"],["DUSK","crepúsculo"],["DIRE","terrível"],["DUEL","duelo"],["DRIVE","dirigir"],["DRAIN","drenar"],["DODGE","esquivar"],["DENSE","denso"],["DWARF","anão"],["DREAD","pavor"],["DRIFT","deriva"],["DASH","arremessar"],["DRAKE","dragão jovem"],["DEMON","demônio"]],
-  E:[["EACH","cada"],["EDGE","borda"],["EPIC","épico"],["EVIL","mau"],["ECHO","eco"],["EMIT","emitir"],["ENVY","inveja"],["ERUPT","erupcionar"],["ELITE","elite"],["EMBER","brasa"],["EQUIP","equipar"],["EARTH","terra"],["EAGLE","águia"],["ELBOW","cotovelo"],["EXILE","exílio"],["ENDURE","suportar"],["ENERGY","energia"],["EMPOWER","empoderar"],["EVADE","esquivar"],["EXACT","exato"]],
-  F:[["FACE","rosto"],["FADE","desaparecer"],["FALL","cair"],["FAME","fama"],["FANG","presa"],["FATE","destino"],["FEAR","medo"],["FEAT","façanha"],["FELL","abater"],["FIST","punho"],["FLAME","chama"],["FLAK","crítica"],["FLAW","falha"],["FLOW","fluxo"],["FOAM","espuma"],["FOLD","dobrar"],["FOND","afetuoso"],["FORT","forte"],["FURY","fúria"],["FUSE","fusível"],["FLAIR","talento"],["FEND","defender"],["FORGE","forja"],["FLANK","flanco"],["FROST","geada"]],
-  G:[["GAIN","ganho"],["GALE","vendaval"],["GAME","jogo"],["GATE","portão"],["GAZE","olhar fixo"],["GEAR","engrenagem"],["GILD","dourar"],["GIVE","dar"],["GLOW","brilho"],["GOLD","ouro"],["GORE","sangue/evisceração"],["GRAB","agarrar"],["GRIT","determinação"],["GROW","crescer"],["GULF","golfo"],["GUST","rajada"],["GHOST","fantasma"],["GRANT","conceder"],["GUARD","guarda"],["GRIND","moer"],["GROVE","arvoredo"],["GRACE","graça"],["GLORY","glória"],["GRAIL","graal"],["GROWL","rosnar"]],
-  H:[["HAIL","granizo/saudar"],["HALF","metade"],["HAND","mão"],["HARD","duro"],["HARM","dano"],["HATE","ódio"],["HEAD","cabeça"],["HEAL","curar"],["HEAT","calor"],["HELM","elmo"],["HELP","ajudar"],["HERO","herói"],["HIGH","alto"],["HILL","colina"],["HOLD","segurar"],["HOLY","sagrado"],["HOOK","gancho"],["HOPE","esperança"],["HORN","chifre"],["HUNT","caçar"],["HAZE","névoa"],["HASTE","pressa"],["HARSH","severo"],["HOWL","uivar"],["HONOR","honra"]],
-  I:[["ICON","ícone"],["IDLE","ocioso"],["IRON","ferro"],["ISLE","ilha"],["ITCH","coceira"],["IDEA","ideia"],["INFER","inferir"],["INFUSE","infundir"],["INVOKE","invocar"],["IGNITE","ignitar"],["IMPACT","impacto"],["INTENSE","intenso"],["IMPALE","empalar"],["INDEX","índice"],["INLET","enseada"]],
-  J:[["JADE","jade"],["JEST","gracejo"],["JOIN","juntar"],["JOLT","solavanco"],["JUMP","pular"],["JUST","justo"],["JAB","jab/soco rápido"],["JAW","mandíbula"],["JEWEL","joia"],["JUDGE","julgar"]],
-  K:[["KEEN","afiado"],["KILL","matar"],["KING","rei"],["KITE","pipa/kite"],["KIND","gentil"],["KNEEL","ajoelhar"],["KNIFE","faca"],["KNACK","talento"],["KNIGHT","cavaleiro"]],
-  L:[["LACK","falta"],["LAIR","covil"],["LAND","terra"],["LASH","chicote"],["LAST","último/durar"],["LEAD","liderar"],["LEAP","salto"],["LEND","emprestar"],["LORE","lendas"],["LURE","atrair"],["LUSH","exuberante"],["LANCE","lança"],["LAVA","lava"],["LACE","laço"],["LAYER","camada"],["LIGHT","luz"],["LOYAL","leal"],["LUNGE","estocada"],["LAMENT","lamento"],["LYRIC","lírico"]],
-  M:[["MAKE","fazer"],["MANA","mana"],["MARK","marca"],["MASH","esmagar"],["MASK","máscara"],["MAUL","atacar"],["MAZE","labirinto"],["MELT","derreter"],["MEND","consertar"],["MIST","névoa"],["MOON","lua"],["MOVE","mover"],["MYTH","mito"],["MAGIC","magia"],["MIGHT","poder"],["MOAT","fosso"],["MORTAL","mortal"],["MYSTIC","místico"],["MARCH","marchar"],["METAL","metal"]],
-  N:[["NAIL","prego/cravo"],["NAME","nome"],["NEAR","perto"],["NECK","pescoço"],["NOBLE","nobre"],["NIGHT","noite"],["NEXUS","nexo"],["NULL","nulo"],["NUMB","entorpecido"],["NOVA","nova"],["NOTCH","entalhe"],["NERVE","nervo"],["NORTH","norte"]],
-  O:[["OATH","juramento"],["OMEN","presságio"],["ONCE","uma vez"],["OPEN","aberto"],["OOZE","escorrer"],["ORDER","ordem"],["ORBIT","órbita"],["ONSET","início"],["OUTRUN","ultrapassar"],["OVOID","ovoide"],["OAKEN","de carvalho"],["OFFER","oferecer"]],
-  P:[["PACE","ritmo/passo"],["PACK","pacote"],["PAIN","dor"],["PALE","pálido"],["PART","parte"],["PATH","caminho"],["PEAK","pico"],["PEST","praga"],["PIKE","pique"],["PLAN","plano"],["PLAY","jogar"],["POLE","polo"],["POUR","derramar"],["PREY","presa"],["PULL","puxar"],["PUSH","empurrar"],["PYRE","pira"],["PACT","pacto"],["PLOT","trama"],["PIERCE","perfurar"],["POWER","poder"],["PRIDE","orgulho"],["PLUNGE","mergulhar"],["PATROL","patrulha"],["PURGE","purgar"]],
-  Q:[["QUAKE","tremor"],["QUEST","missão"],["QUIT","desistir"],["QUILL","pena/pluma"],["QUICK","rápido"],["QUAFF","beber"],["QUEEN","rainha"],["QUERY","consulta"]],
-  R:[["RACE","corrida"],["RAGE","raiva"],["RAID","incursão"],["RAIN","chuva"],["RANK","posição"],["RAVE","delirar"],["READ","ler"],["REND","rasgar"],["REST","descanso"],["RISE","subir"],["RISK","risco"],["ROAD","estrada"],["ROAR","rugido"],["ROBE","manto"],["ROCK","rocha"],["RUNE","runa"],["RUSH","pressa"],["RAZE","destruir"],["REALM","reino"],["RELIC","relíquia"],["RALLY","reunir"],["REPEL","repelir"],["REIGN","reinar"],["RIVET","rebite"],["RAZOR","navalha"]],
-  S:[["SAFE","seguro"],["SAGA","saga"],["SALT","sal"],["SAVE","salvar"],["SCAR","cicatriz"],["SEAL","selar"],["SEND","enviar"],["SIDE","lado"],["SILK","seda"],["SING","cantar"],["SLAM","bater"],["SLAY","matar"],["SLIP","escorregar"],["SOUL","alma"],["STAR","estrela"],["STOP","parar"],["STUN","atordoar"],["SWIFT","veloz"],["SMASH","esmagar"],["SPEAR","lança"],["SHADE","sombra"],["STING","ferroar"],["SURGE","sobretensão"],["STORM","tempestade"],["SWORD","espada"],["SMITE","golpear"],["SCOUT","explorador"],["SHROUD","mortalha"],["SNARE","armadilha"],["SCORCH","chamuscar"]],
-  T:[["TAKE","pegar"],["TALE","história"],["TALL","alto"],["TAME","domar"],["TASK","tarefa"],["THORN","espinho"],["TIDE","maré"],["TILE","telha/azulejo"],["TOLL","pedágio"],["TOME","tomo"],["TRAP","armadilha"],["TRIM","aparar"],["TRUE","verdadeiro"],["TURN","virar"],["TUSK","presa"],["TORCH","tocha"],["TOWER","torre"],["TALON","garra"],["TERROR","terror"],["TRIAL","julgamento"],["TRUCE","trégua"],["TREMBLE","tremer"],["TEMPEST","tempestade"],["THRUST","estocada"],["TACTICS","táticas"]],
-  U:[["UPON","sobre"],["URGE","urgir"],["UNDO","desfazer"],["UNIT","unidade"],["ULTRA","ultra"],["UNITE","unir"],["UNARM","desarmar"],["UPROOT","arrancar"],["UPLIFT","elevar"]],
-  V:[["VALE","vale"],["VAST","vasto"],["VEIL","véu"],["VEIN","veia"],["VILE","vil"],["VINE","trepadeira"],["VOID","vazio"],["VALOR","valor"],["VAULT","abóbada"],["VIGOR","vigor"],["VENOM","veneno"],["VORTEX","vórtice"]],
-  W:[["WADE","vadear"],["WAGE","salário"],["WAKE","acordar"],["WALL","muro"],["WAND","varinha"],["WARD","guardar"],["WARM","quente"],["WARP","torcer"],["WAVE","onda"],["WEAR","usar"],["WILL","vontade"],["WIND","vento"],["WISE","sábio"],["WOLF","lobo"],["WRAP","embrulhar"],["WRATH","ira"],["WHIRL","remoinho"],["WOUND","ferida"],["WITCH","bruxa"],["WATCH","vigiar"]],
-  X:[["XENON","xênon"],["XEROX","xérox"]],
-  Y:[["YELL","gritar"],["YOKE","jugo"],["YIELD","render"]],
-  Z:[["ZEAL","zelo"],["ZERO","zero"],["ZONE","zona"],["ZENITH","zênite"]],
-},
-
-pt: {
-  A:[["AMAR","to love"],["ARMA","weapon"],["ATAQUE","attack"],["ALMA","soul"],["ARDOR","ardor"],["ÂNIMO","spirit"],["AÇÚCAR","sugar"],["ABISMO","abyss"],["ALDEIA","village"],["ALIANÇA","alliance"],["ALTIVO","proud"],["AMULETO","amulet"],["ANCIÃO","elder"],["ANTIGO","ancient"],["ARMADURA","armor"]],
-  B:[["BATALHA","battle"],["BRAVO","brave"],["BÊNÇÃO","blessing"],["BRUMA","mist"],["BANDO","gang"],["BOSQUE","grove"],["BRUXO","wizard"],["BASTIÃO","bastion"],["BIGORNA","anvil"],["BRAVURA","bravery"]],
-  C:[["CORAGEM","courage"],["COMBATE","combat"],["CRISTAL","crystal"],["CÁLICE","chalice"],["CINTO","belt"],["CLUBE","club"],["CRIPTA","crypt"],["CAVALEIRO","knight"],["CHAMA","flame"],["CLARIM","bugle"]],
-  D:[["DANO","damage"],["DEFESA","defense"],["DRAGÃO","dragon"],["DESTINO","destiny"],["DUELO","duel"],["DESTREZA","dexterity"],["DOMÍNIO","domain"],["DIPLOMA","diploma"],["DIVINO","divine"],["DUQUE","duke"]],
-  E:[["ESPADA","sword"],["ELMO","helmet"],["ESCUDO","shield"],["ESTANDARTE","banner"],["ÉLAN","élan"],["ESPADACHIM","swordsman"],["ESPOLETA","fuse"],["ESTRATÉGIA","strategy"]],
-  F:[["FORÇA","strength"],["FEITIÇO","spell"],["FLECHA","arrow"],["FORJA","forge"],["FÚRIA","fury"],["FAGULHA","spark"],["FALCÃO","falcon"],["FERIDA","wound"],["FERRO","iron"],["FRONTEIRA","border"]],
-  G:[["GLÓRIA","glory"],["GUERREIRO","warrior"],["GRIFO","griffin"],["GUARDA","guard"],["GOLPE","blow"],["GALOPE","gallop"],["GRIMÓRIO","grimoire"],["GRUTA","grotto"]],
-  H:[["HERÓI","hero"],["HONRA","honor"],["HASTE","shaft"],["HORDA","horde"],["HEROÍSMO","heroism"]],
-  I:[["ÍCONE","icon"],["ÍMPETO","impetus"],["INVEJA","envy"],["ILUSÃO","illusion"],["INVICTO","undefeated"]],
-  J:[["JORNADA","journey"],["JUSTIÇA","justice"],["JURAMENTO","oath"],["JATO","jet"]],
-  L:[["LANÇA","spear"],["LENDA","legend"],["LUTA","fight"],["LEALDADE","loyalty"],["LINHAGEM","lineage"],["LIMIAR","threshold"]],
-  M:[["MAGIA","magic"],["MONSTRO","monster"],["MISSÃO","mission"],["MALDIÇÃO","curse"],["MENTOR","mentor"],["MURALHA","wall"]],
-  N:[["NOBRE","noble"],["NÉVOA","mist"],["NEXO","nexus"]],
-  O:[["OURO","gold"],["ORDEM","order"],["ORBE","orb"],["ÓDIO","hate"]],
-  P:[["PODER","power"],["PORTAL","portal"],["PROFECIA","prophecy"],["PACTO","pact"],["PALADINO","paladin"],["PUNHAL","dagger"]],
-  Q:[["QUEDA","fall"],["QUEIMAR","burn"]],
-  R:[["REINO","kingdom"],["RELÍQUIA","relic"],["RUÍNA","ruin"],["RUNA","rune"],["RUGIDO","roar"],["RITUAL","ritual"]],
-  S:[["SABRE","saber"],["SAGRADO","sacred"],["SETA","arrow"],["SOMBRA","shadow"],["SORTE","luck"],["SANGUE","blood"],["SENTINELA","sentinel"]],
-  T:[["TROVOADA","thunderstorm"],["TRIBO","tribe"],["TEMPLO","temple"],["TROVÃO","thunder"],["TRAIÇÃO","betrayal"],["TOCHA","torch"]],
-  U:[["ULULAR","to howl"],["UNGIR","to anoint"]],
-  V:[["VENENO","poison"],["VITÓRIA","victory"],["VALENTE","valiant"],["VÓRTICE","vortex"]],
-  Z:[["ZÊNITE","zenith"],["ZEALOSO","zealous"]],
-},
-
-it: {
-  A:[["ARMA","weapon"],["ANIMA","soul"],["ARDORE","ardor"],["ABISSO","abyss"],["ALLEANZA","alliance"],["ANTICO","ancient"]],
-  B:[["BATTAGLIA","battle"],["BRAVO","brave"],["BOSCO","forest"],["BESTIA","beast"],["BASTONE","staff"]],
-  C:[["CORAGGIO","courage"],["COMBATTERE","to fight"],["CAVALIERE","knight"],["CRISTALLO","crystal"],["CAPPA","cloak"]],
-  D:[["DANNO","damage"],["DIFESA","defense"],["DESTINO","destiny"],["DRAGO","dragon"],["DUELLO","duel"]],
-  E:[["ELMO","helmet"],["EROE","hero"],["ESERCITO","army"],["ENTITÀ","entity"]],
-  F:[["FORZA","strength"],["FUOCO","fire"],["FRECCIA","arrow"],["FURIA","fury"],["FALCO","falcon"]],
-  G:[["GLORIA","glory"],["GUERRIERO","warrior"],["GRIFONE","griffin"],["GUARDIA","guard"]],
-  L:[["LANCIA","spear"],["LEGGENDA","legend"],["LOTTA","fight"],["LAME","blade"]],
-  M:[["MAGIA","magic"],["MOSTRO","monster"],["MISSIONE","mission"],["MURO","wall"]],
-  N:[["NOBILE","noble"],["NEBBIA","fog"]],
-  O:[["ORO","gold"],["ORDINE","order"]],
-  P:[["POTERE","power"],["PORTALE","portal"],["PROFEZIA","prophecy"],["PATTO","pact"]],
-  R:[["REGNO","kingdom"],["RELIQUIA","relic"],["ROVINA","ruin"],["RUGGITO","roar"]],
-  S:[["SABRE","saber"],["SACRO","sacred"],["OMBRA","shadow"],["SANGUE","blood"]],
-  T:[["TUONO","thunder"],["TEMPIO","temple"],["TORCIA","torch"],["TRIBÙ","tribe"]],
-  V:[["VELENO","poison"],["VITTORIA","victory"],["VALOROSO","valiant"],["VORTICE","vortex"]],
-},
-
-de: {
-  A:[["ANGRIFF","attack"],["ATEM","breath"],["AUGE","eye"],["ABGRUND","abyss"],["AUFSTIEG","ascent"]],
-  B:[["BEUTE","loot"],["BLITZ","lightning"],["BLUT","blood"],["BURG","castle"],["BOGEN","bow"]],
-  C:[["CHRONIK","chronicle"]],
-  D:[["DEGEN","rapier"],["DUNKEL","dark"],["DRACHE","dragon"],["DORF","village"],["DUELL","duel"]],
-  E:[["EHRE","honor"],["ERBE","heritage"],["EISEN","iron"],["ERDE","earth"],["EDELSTEIN","gemstone"]],
-  F:[["FEIND","enemy"],["FEUER","fire"],["FLUCH","curse"],["FELS","rock"],["FESTUNG","fortress"]],
-  G:[["GLAUBE","faith"],["GOLD","gold"],["GREIF","griffin"],["GRENZE","border"],["GEIST","spirit"]],
-  H:[["HELD","hero"],["HERZ","heart"],["HEER","army"],["HEXE","witch"],["HOHEIT","highness"]],
-  K:[["KAMPF","fight"],["KLINGE","blade"],["KRONE","crown"],["KRAFT","strength"],["KRIEGER","warrior"]],
-  L:[["LAND","land"],["LANZE","spear"],["LICHT","light"],["LEGENDE","legend"],["LORBEEREN","laurels"]],
-  M:[["MAGIE","magic"],["MACHT","power"],["MONSTER","monster"],["MAUER","wall"],["MUTIG","brave"]],
-  N:[["NACHT","night"],["NEBEL","fog"],["NORM","norm"]],
-  O:[["OPFER","sacrifice"],["ORDEN","order"],["ORT","place"]],
-  P:[["PFEIL","arrow"],["PORTAL","portal"],["PROPHET","prophet"],["PAKT","pact"]],
-  R:[["REICH","kingdom"],["RITTER","knight"],["RUNE","rune"],["RÜSTUNG","armor"],["RUHE","peace"]],
-  S:[["SCHATTEN","shadow"],["SCHILD","shield"],["SCHWERT","sword"],["SIEG","victory"],["STEIN","stone"]],
-  T:[["TAT","deed"],["TEMPEL","temple"],["TIER","animal"],["TRIUMPH","triumph"],["TURM","tower"]],
-  W:[["WEHR","defense"],["WILLE","will"],["WALD","forest"],["WAFFE","weapon"],["WACHT","watch"]],
-  Z:[["ZEIT","time"],["ZORN","wrath"],["ZAUBER","magic"]],
-},
-
-es: {
-  A:[["ARMA","weapon"],["ALMA","soul"],["ARDOR","ardor"],["ABISMO","abyss"],["ALIANZA","alliance"],["ANTIGUO","ancient"],["ATAQUE","attack"]],
-  B:[["BATALLA","battle"],["BRAVO","brave"],["BOSQUE","forest"],["BESTIA","beast"],["BASTÓN","staff"]],
-  C:[["CORAJE","courage"],["COMBATE","combat"],["CABALLERO","knight"],["CRISTAL","crystal"],["CAPA","cloak"],["CÁLIZ","chalice"]],
-  D:[["DAÑO","damage"],["DEFENSA","defense"],["DESTINO","destiny"],["DRAGÓN","dragon"],["DUELO","duel"]],
-  E:[["YELMO","helmet"],["HÉROE","hero"],["EJÉRCITO","army"],["ENTIDAD","entity"],["ESPADA","sword"],["ESCUDO","shield"]],
-  F:[["FUERZA","strength"],["FUEGO","fire"],["FLECHA","arrow"],["FURIA","fury"],["FALCÓN","falcon"]],
-  G:[["GLORIA","glory"],["GUERRERO","warrior"],["GRIFO","griffin"],["GUARDIA","guard"],["GOLPE","blow"]],
-  H:[["HONOR","honor"],["HORDA","horde"],["HIERRO","iron"]],
-  L:[["LANZA","spear"],["LEYENDA","legend"],["LUCHA","fight"],["LEALTAD","loyalty"]],
-  M:[["MAGIA","magic"],["MONSTRUO","monster"],["MISIÓN","mission"],["MURO","wall"],["MALDICIÓN","curse"]],
-  N:[["NOBLE","noble"],["NIEBLA","fog"]],
-  O:[["ORO","gold"],["ORDEN","order"]],
-  P:[["PODER","power"],["PORTAL","portal"],["PROFECÍA","prophecy"],["PACTO","pact"],["PALADÍN","paladin"]],
-  R:[["REINO","kingdom"],["RELIQUIA","relic"],["RUINA","ruin"],["RUGIDO","roar"]],
-  S:[["SABLE","saber"],["SAGRADO","sacred"],["SOMBRA","shadow"],["SANGRE","blood"]],
-  T:[["TRUENO","thunder"],["TEMPLO","temple"],["TRAICIÓN","betrayal"],["ANTORCHA","torch"]],
-  V:[["VENENO","poison"],["VICTORIA","victory"],["VALIENTE","valiant"],["VÓRTICE","vortex"]],
-  Z:[["ZÉNIT","zenith"]],
-},
-
-fr: {
-  A:[["ARME","weapon"],["ÂME","soul"],["ARDEUR","ardor"],["ABÎME","abyss"],["ALLIANCE","alliance"],["ANCIEN","ancient"],["ATTAQUE","attack"]],
-  B:[["BATAILLE","battle"],["BRAVE","brave"],["BOIS","forest"],["BÊTE","beast"],["BÂTON","staff"]],
-  C:[["COURAGE","courage"],["COMBAT","combat"],["CHEVALIER","knight"],["CRISTAL","crystal"],["CAPE","cloak"],["CALICE","chalice"]],
-  D:[["DÉGAT","damage"],["DÉFENSE","defense"],["DESTIN","destiny"],["DRAGON","dragon"],["DUEL","duel"]],
-  E:[["HEAUME","helmet"],["HÉROS","hero"],["ARMÉE","army"],["ENTITÉ","entity"],["ÉPÉE","sword"],["ÉGIDE","shield"]],
-  F:[["FORCE","strength"],["FEU","fire"],["FLÈCHE","arrow"],["FUREUR","fury"],["FAUCON","falcon"]],
-  G:[["GLOIRE","glory"],["GUERRIER","warrior"],["GRIFFON","griffin"],["GARDE","guard"],["GÉANT","giant"]],
-  H:[["HONNEUR","honor"],["HORDE","horde"],["FER","iron"]],
-  L:[["LANCE","spear"],["LÉGENDE","legend"],["LUTTE","fight"],["LOYAUTÉ","loyalty"]],
-  M:[["MAGIE","magic"],["MONSTRE","monster"],["MISSION","mission"],["MUR","wall"],["MALÉDICTION","curse"]],
-  N:[["NOBLE","noble"],["BROUILLARD","fog"]],
-  O:[["OR","gold"],["ORDRE","order"]],
-  P:[["POUVOIR","power"],["PORTAIL","portal"],["PROPHÉTIE","prophecy"],["PACTE","pact"],["PALADIN","paladin"]],
-  R:[["ROYAUME","kingdom"],["RELIQUE","relic"],["RUINE","ruin"],["RUGISSEMENT","roar"]],
-  S:[["SABRE","saber"],["SACRÉ","sacred"],["OMBRE","shadow"],["SANG","blood"]],
-  T:[["TONNERRE","thunder"],["TEMPLE","temple"],["TRAHISON","betrayal"],["TORCHE","torch"]],
-  V:[["VENIN","poison"],["VICTOIRE","victory"],["VAILLANT","valiant"],["VORTEX","vortex"]],
-  Z:[["ZÉNITH","zenith"]],
-},
-};
-
+/* DICT carregado de dictionary.js — arrays paralelos por idioma:
+   DICT.en.A[i] e DICT.pt.A[i] são traduções uma da outra (mesmo índice). */
 /* Idioma atual */
 let CURRENT_LANG = "en";
 
-function getActiveDictionary() { return DICT[CURRENT_LANG] || DICT.en; }
-
-/** Verifica palavra no dicionário ativo; retorna [palavra, tradução] ou null */
+/**
+ * lookupWord — busca a palavra no dicionário ativo pelo índice paralelo.
+ * Retorna { word, translation } ou null.
+ * "translation" é sempre a palavra no idioma PT (índice paralelo em DICT.pt).
+ * Se o idioma ativo já for PT, mostra a tradução em EN no lugar.
+ */
 function lookupWord(word) {
-  const dict = getActiveDictionary();
-  const key  = word.toUpperCase()[0];
-  const entries = dict[key] || [];
-  const found = entries.find(e => e[0].toUpperCase() === word.toUpperCase());
-  return found || null;
+  const w     = word.toUpperCase();
+  const key   = w[0];
+  const activeLang = CURRENT_LANG;
+  const activeArr  = (DICT[activeLang] || DICT.en)[key] || [];
+  const idx   = activeArr.findIndex(e => e.toUpperCase() === w);
+  if (idx === -1) return null;
+
+  // Idioma de tradução: se ativo=pt, mostra en; caso contrário mostra pt
+  const transLang  = activeLang === "pt" ? "en" : "pt";
+  const transArr   = (DICT[transLang] || DICT.pt)[key] || [];
+  const translation = (transArr[idx] || "").toLowerCase() || "—";
+
+  return { word: w, translation };
 }
 
 /* ── 3. DADOS DE FASES, INIMIGOS, ITENS ────────────────────────── */
@@ -1134,7 +1010,7 @@ const Battle=(()=>{
     SceneCanvas.start();
     Board.init();
     document.getElementById("between-battles").classList.remove("visible");
-    document.getElementById("board-refill-btns").style.display="none";
+    Board.init(); // init already calls updateRefillBtns
     spawnNextGroup();
     showScreen("battle");
     Audio2.stopMusic();Audio2.playNextBattle();
@@ -1214,8 +1090,8 @@ const Battle=(()=>{
       showToast(`⚔️ ${word} → ${dmg} dano! (${Math.round(powerMult*100)}% força)${elementalBonus?" "+elementLabel:""}`,dmg>30?"success":"info");
 
       // Adiciona ao histórico
-      const translation=entry[1]||"—";
-      addWordHistory(word,translation,dmg,timeSeconds);
+      const translation = entry.translation || "—";
+      addWordHistory(word, translation, dmg, timeSeconds);
 
       heroEl.classList.remove("attack-anim");heroEl.classList.add("idle-anim");
       Board.markUsedEmpty(usedIndices);
@@ -1260,7 +1136,7 @@ const Battle=(()=>{
     // Oculta tabuleiro, mostra painel entre batalhas
     setTimeout(()=>{
       document.getElementById("letter-grid").style.opacity="0";
-      document.getElementById("board-refill-btns").style.display="none";
+      Board.updateRefillBtns(); // hides refill since isBattling=false
       const panel=document.getElementById("between-battles");
       const isFinal=GS.groupIndex>=GS.enemyQueue.length;
       document.getElementById("bb-title").textContent=isFinal?"🏆 Fase Concluída!":"⚔️ Inimigo Derrotado!";
