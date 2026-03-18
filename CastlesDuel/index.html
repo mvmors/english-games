@@ -776,6 +776,44 @@
         border-bottom-color: #e74c3c;
         color: #e74c3c;
       }
+      /* ── Autocomplete dropdown ──────────────────────────── */
+      .blank-wrap {
+        position: relative;
+        display: inline-block;
+        vertical-align: middle;
+      }
+      .ac-dropdown {
+        position: absolute;
+        top: calc(100% + 3px);
+        left: 0;
+        z-index: 200;
+        display: none;
+        background: #f4e6c2;
+        border: 2px solid var(--gold);
+        border-radius: 8px;
+        list-style: none;
+        margin: 0;
+        padding: 4px 0;
+        min-width: 100%;
+        max-width: 200px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+        font-family: "Lora", serif;
+      }
+      .ac-dropdown li {
+        padding: 5px 14px;
+        cursor: pointer;
+        color: var(--ink);
+        font-size: 0.97em;
+        border-radius: 4px;
+        transition: background 0.12s;
+        white-space: nowrap;
+      }
+      .ac-dropdown li:hover,
+      .ac-dropdown li.ac-active {
+        background: rgba(212,160,23,0.28);
+        font-weight: 600;
+      }
+
       .phrase-result-icon {
         font-size: 20px;
         opacity: 0;
@@ -3216,6 +3254,95 @@
           "Are you feeling [[cold]]? I can give you my sweater. (low temperature)",
           "He wants to [[help]] other young people become inventors. (assist)",
         ],
+        "Sports - Past Continuous vs Simple Past": [
+          // ── Story context (narrative) ──────────────────────────────────────
+          "Eight athletes [[were flying]] down the track. (past continuous: action in progress)",
+          "The race [[was over]]. (simple past: completed event)",
+          "Usain Bolt [[was walking]] around the stadium after the race. (past continuous: ongoing action)",
+          "He [[became]] the first man to win both sprints at two Olympics. (simple past: achievement)",
+          "He [[won]] both the 100m and 200m at the same Games. (simple past: completed result)",
+          "He [[was]] a double Olympic champion again! (simple past: state)",
+          "The crowd [[was cheering]] when Bolt crossed the finish line. (past continuous: background action)",
+          "Reporters [[were taking]] photos as he ran the final lap. (past continuous: ongoing at that time)",
+
+          // ── Exercise sentences – Past Continuous ──────────────────────────
+          "Lucy [[was talking]] on her phone when the match started. (past continuous)",
+          "Daniel and Sophie [[were playing]] basketball in the gym. (past continuous)",
+          "Samuel [[was reading]] a book during the break. (past continuous)",
+          "Ken and Sarah [[were climbing]] up the ropes when the coach arrived. (past continuous)",
+          "Lisa [[wasn't thinking]] about sports at all during the lesson. (past continuous negative)",
+          "She [[was dreaming]] about her holidays instead. (past continuous)",
+          "Andy and Matt [[weren't playing]]. They were looking at photos. (past continuous negative)",
+          "They [[were looking]] at photos on their phones. (past continuous)",
+          "The players [[were warming]] up before the big game. (past continuous)",
+          "The coach [[was shouting]] instructions from the sideline. (past continuous)",
+          "Everyone [[was watching]] the final race with excitement. (past continuous)",
+
+          // ── Mixed tenses: Past Continuous + Simple Past ───────────────────
+          "I [[was writing]] an email when my phone rang. (past continuous + simple past)",
+          "She [[cut]] her hand while she was opening a bottle. (simple past + past continuous)",
+          "I [[was playing]] volleyball when I jumped up and hurt my knee. (past continuous + simple past)",
+          "We [[were training]] when the storm suddenly started. (past continuous + simple past)",
+          "He [[was running]] his best race when he pulled a muscle. (past continuous + simple past)",
+          "They [[were celebrating]] when the referee blew the final whistle. (past continuous + simple past)",
+          "She [[was swimming]] her fastest lap when the timer stopped. (past continuous + simple past)",
+
+          // ── When vs While ─────────────────────────────────────────────────
+          "[[When]] I arrived, they were already playing. (short action interrupts = when)",
+          "[[While]] she was opening the bottle, she cut her hand. (two actions at same time = while)",
+          "[[When]] the phone rang, I was writing an email. (interruption = when)",
+          "[[While]] they were training, it started to rain. (simultaneous = while)",
+          "He scored the goal [[when]] the goalkeeper wasn't looking. (sudden moment = when)",
+          "[[While]] Bolt was walking around the stadium, fans were cheering. (both ongoing = while)",
+          "[[When]] I jumped, I heard a loud crack in my knee. (sudden action = when)",
+          "She [[was listening]] to music while she was running. (two simultaneous actions)",
+
+          // ── Multi-answer: shouldn't / should not ──────────────────────────
+          "You [[shouldn't|should not]] give up after making one mistake. (bad idea)",
+          "Athletes [[shouldn't|should not]] train with an injury. (dangerous)",
+          "You [[shouldn't|should not]] eat a big meal right before a race. (bad idea)",
+          "He [[shouldn't|should not]] have skipped his warm-up routine. (mistake)",
+
+          // ── Useful expressions ─────────────────────────────────────────────
+          "Every athlete wants to [[win a medal]] at the Olympic Games. (expression: achieve top result)",
+          "The coach told him to [[break a leg]] before the final race. (expression: good luck)",
+          "Olympic champions [[train for hours]] every single day. (expression: practice intensely)",
+          "It is easy to [[make a mistake]] when you are under pressure. (expression: do something wrong)",
+          "One bad decision can [[spoil]] all your hard work. (expression: ruin effort)",
+          "She trained for months and [[didn't give up]] even once. (expression: persevere)",
+
+          // ── Time sequence adverbs ──────────────────────────────────────────
+          "He was leading the race [[when]] [[suddenly]] the other runner overtook him. (time word: without warning)",
+          "[[Four years earlier]], he had already broken the world record. (time expression: before a past moment)",
+          "She finished the race, and [[then]] she collapsed on the track. (sequence: next)",
+          "[[Later]], the team discovered she had broken her ankle. (time: after a while)",
+          "He crossed the line first. [[Then]] he looked at the scoreboard. (sequence word)",
+          "[[Suddenly]], the crowd went completely silent. (unexpected moment)",
+
+          // ── Simple Past – completed events ────────────────────────────────
+          "Bolt [[set]] a new world record at the 2009 World Championships. (simple past: completed action)",
+          "She [[finished]] the marathon in under three hours. (simple past)",
+          "The team [[lost]] the final by just one point. (simple past)",
+          "He [[broke]] the world record for the 100 metres. (simple past)",
+          "The athlete [[trained]] every morning at five o'clock. (simple past: habit in the past)",
+          "They [[won]] the gold medal at the last Olympics. (simple past)",
+          "The referee [[stopped]] the match because of the rain. (simple past)",
+          "She [[dropped]] the baton during the relay race. (simple past: accident)",
+          "The gymnast [[fell]] off the beam but got back up. (simple past)",
+          "Our team [[came]] second in the national championship. (simple past)",
+
+          // ── Vocab – sports and performance ─────────────────────────────────
+          "He [[trained]] for six hours a day to prepare for the race. (verb: to practise hard)",
+          "Athletes need a lot of [[determination]] to reach the top. (noun: willpower)",
+          "The [[referee]] stopped the game after the foul. (noun: person who enforces rules)",
+          "She wore her gold [[medal]] around her neck all day. (noun: prize disc on ribbon)",
+          "The [[champion]] shook hands with every opponent after the race. (noun: winner)",
+          "The stadium was full and the [[atmosphere]] was electric. (noun: mood/feeling)",
+          "He pulled a [[muscle]] in his left leg during training. (noun: tissue that moves your body)",
+          "The team's [[performance]] improved a lot after the new coach arrived. (noun: how well you do)",
+          "She set a personal [[record]] in the 400m hurdles. (noun: best time/result ever)",
+          "The [[relay]] team passed the baton perfectly in every round. (noun: team race with baton)",
+        ],
       };
 
       // ── SECTION 3: GAME STATE ──────────────────────────────────────────────────────
@@ -4750,10 +4877,15 @@
        * @param {string} raw - e.g. "He [[has]] a dog."
        * @returns {{ raw: string, segments: Array, answers: string[], theme: string }}
        */
+      /**
+       * Parse a raw phrase string into structured segments.
+       * Supports single answers [[word]] AND multi-answer [[a|b|c]] with | separator.
+       * answers[i] is an array of all accepted strings for blank i (lowercased).
+       * The first variant is used for display sizing and hint.
+       */
       function parsePhrase(raw, theme = "") {
         const segments = [];
         const answers = [];
-        let remaining = raw;
         const regex = /\[\[(.+?)\]\]/g;
         let lastIndex = 0;
         let match;
@@ -4765,8 +4897,14 @@
               value: raw.slice(lastIndex, match.index),
             });
           }
-          segments.push({ type: "blank", answer: match[1].toLowerCase() });
-          answers.push(match[1].toLowerCase());
+          // Split by | to get all accepted variants
+          const variants = match[1].split("|").map((v) => v.trim().toLowerCase());
+          segments.push({
+            type: "blank",
+            answer: variants[0],   // primary (for sizing/display)
+            variants,              // all accepted answers
+          });
+          answers.push(variants);  // array-of-arrays
           lastIndex = match.index + match[0].length;
         }
         if (lastIndex < raw.length) {
@@ -4901,6 +5039,12 @@
               const blankIdx = phrase.segments
                 .slice(0, segIdx)
                 .filter((s) => s.type === "blank").length;
+
+              // Wrap input + dropdown in a relative container
+              const blankWrap = document.createElement("span");
+              blankWrap.className = "blank-wrap";
+              blankWrap.style.cssText = "position:relative;display:inline-block;";
+
               const input = document.createElement("input");
               input.type = "text";
               input.className = "phrase-blank-input";
@@ -4909,19 +5053,127 @@
               input.setAttribute("autocorrect", "off");
               input.setAttribute("spellcheck", "false");
               input.placeholder = "___";
-              input.size = Math.max(5, seg.answer.length + 2);
+              // Size based on longest accepted variant
+              const longestVariant = seg.variants
+                ? seg.variants.reduce((a,b) => a.length > b.length ? a : b, seg.answer)
+                : seg.answer;
+              input.size = Math.max(5, longestVariant.length + 2);
+
+              // Autocomplete dropdown
+              const dropdown = document.createElement("ul");
+              dropdown.className = "ac-dropdown";
+              dropdown.style.cssText = `
+                display:none; position:absolute; top:100%; left:0; z-index:200;
+                background:var(--parchment); border:2px solid var(--gold);
+                border-radius:6px; list-style:none; margin:2px 0 0 0; padding:4px 0;
+                min-width:100%; box-shadow:0 4px 12px rgba(0,0,0,0.4);
+                max-height:140px; overflow-y:auto;
+              `;
+
+              // Store variants on the input for reference
+              input._variants = seg.variants || [seg.answer];
+
+              let acHighlight = -1; // keyboard-selected index
+
+              function buildDropdown(typed) {
+                dropdown.innerHTML = "";
+                acHighlight = 0;
+                const matches = input._variants.filter(
+                  (v) => v.startsWith(typed.toLowerCase()) && v !== typed.toLowerCase()
+                );
+                if (matches.length === 0 || typed.length < 2) {
+                  dropdown.style.display = "none";
+                  return;
+                }
+                matches.forEach((v, i) => {
+                  const li = document.createElement("li");
+                  li.textContent = v;
+                  li.style.cssText = `
+                    padding:5px 12px; cursor:pointer; font-size:1em;
+                    color:var(--ink); font-family:Lora,serif;
+                    border-radius:4px; transition:background 0.15s;
+                  `;
+                  li.addEventListener("mouseenter", () => {
+                    acHighlight = i;
+                    updateHighlight();
+                  });
+                  li.addEventListener("mousedown", (e) => {
+                    e.preventDefault();
+                    applyAcItem(v);
+                  });
+                  dropdown.appendChild(li);
+                });
+                updateHighlight();
+                dropdown.style.display = "block";
+              }
+
+              function updateHighlight() {
+                const items = dropdown.querySelectorAll("li");
+                items.forEach((li, i) => {
+                  li.style.background = i === acHighlight
+                    ? "rgba(212,160,23,0.28)" : "transparent";
+                  li.style.fontWeight = i === acHighlight ? "600" : "normal";
+                });
+              }
+
+              function applyAcItem(value) {
+                input.value = value;
+                dropdown.style.display = "none";
+                acHighlight = -1;
+              }
 
               // Pause timer while typing
-              input.addEventListener("focus", () => {
-                GS.timerTyping = true;
-              });
+              input.addEventListener("focus", () => { GS.timerTyping = true; });
               input.addEventListener("blur", () => {
                 GS.timerTyping = false;
+                // Small delay so mousedown on dropdown fires first
+                setTimeout(() => { dropdown.style.display = "none"; }, 150);
               });
+
+              input.addEventListener("input", () => {
+                buildDropdown(input.value.trim());
+              });
+
               input.addEventListener("keydown", (e) => {
-                if (e.key === "Enter") confirmAnswers();
+                const items = dropdown.querySelectorAll("li");
+                const isOpen = dropdown.style.display === "block" && items.length > 0;
+
+                if (e.key === "ArrowDown" && isOpen) {
+                  e.preventDefault();
+                  acHighlight = Math.min(acHighlight + 1, items.length - 1);
+                  updateHighlight();
+                  return;
+                }
+                if (e.key === "ArrowUp" && isOpen) {
+                  e.preventDefault();
+                  acHighlight = Math.max(acHighlight - 1, 0);
+                  updateHighlight();
+                  return;
+                }
+                if (e.key === "Tab" && isOpen) {
+                  e.preventDefault();
+                  if (acHighlight >= 0 && items[acHighlight]) {
+                    applyAcItem(items[acHighlight].textContent);
+                  }
+                  return;
+                }
+                if (e.key === "Escape") {
+                  dropdown.style.display = "none";
+                  return;
+                }
+                if (e.key === "Enter") {
+                  if (isOpen && acHighlight >= 0 && items[acHighlight]) {
+                    e.preventDefault();
+                    applyAcItem(items[acHighlight].textContent);
+                    return;
+                  }
+                  confirmAnswers();
+                }
               });
-              display.appendChild(input);
+
+              blankWrap.appendChild(input);
+              blankWrap.appendChild(dropdown);
+              display.appendChild(blankWrap);
               display.appendChild(document.createTextNode(" "));
             }
           });
@@ -5062,10 +5314,12 @@
             if (seg.type !== "blank") return;
             const input = document.getElementById(`blank-${idx}-${blankIndex}`);
             const userVal = input ? input.value.trim().toLowerCase() : "";
-            const expected = answers[blankIndex];
-            const wasCorrect = userVal === expected;
+            // answers[blankIndex] is now an array of accepted variants
+            const expectedVariants = answers[blankIndex];
+            const expected = expectedVariants[0]; // primary (shown on wrong)
+            const wasCorrect = expectedVariants.some((v) => userVal === v);
             if (!wasCorrect) allCorrect = false;
-            inputResults.push({ input, userVal, expected, wasCorrect });
+            inputResults.push({ input, userVal, expected, expectedVariants, wasCorrect });
             blankIndex++;
           });
 
@@ -5085,7 +5339,8 @@
               } else {
                 input.classList.add("wrong-input");
                 // Show correct answer if blank or wrong
-                if (!input.value || input.value.toLowerCase() !== expected) {
+                // Show primary answer if wrong/blank
+                if (!input.value || !expectedVariants.some((v) => input.value.toLowerCase() === v)) {
                   input.value = expected;
                 }
               }
