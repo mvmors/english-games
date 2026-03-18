@@ -1898,13 +1898,38 @@
 
       <div class="letter-boxes" id="letter-boxes"></div>
 
+      <!-- Timer display -->
+      <div id="timer-display" style="display:none; flex-direction:column; align-items:center; margin: 8px 0 4px;">
+        <div id="timer-ring-wrap" style="position:relative; width:90px; height:90px;">
+          <svg id="timer-svg" viewBox="0 0 90 90" style="position:absolute;top:0;left:0;width:90px;height:90px;transform:rotate(-90deg);">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>
+            <circle id="timer-ring" cx="45" cy="45" r="38" fill="none" stroke="var(--orange)" stroke-width="7"
+              stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="0"
+              style="transition:stroke 0.3s;"/>
+          </svg>
+          <div id="timer-number" style="position:absolute;top:0;left:0;width:90px;height:90px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:2rem;color:var(--white);"></div>
+        </div>
+      </div>
+
+      <!-- Lightning canvas for warning effect -->
+      <canvas id="lightning-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:58;pointer-events:none;display:none;"></canvas>
+
       <div class="game-actions">
+        <button
+          class="btn btn-lg"
+          id="start-timer-btn"
+          onclick="startTimer()"
+          style="background:linear-gradient(135deg,var(--orange),var(--coral));color:white;box-shadow:0 4px 15px rgba(242,120,75,0.4);font-size:1.1rem;padding:14px 36px;"
+        >
+          ▶ Começar...
+        </button>
         <button
           class="btn btn-primary btn-lg"
           id="confirm-btn"
           onclick="confirmSpelling()"
+          style="display:none;"
         >
-          ✓ CONFIRM
+          ✓ CONFIRMAR
         </button>
         <button
           class="btn btn-ghost"
@@ -4702,8 +4727,13 @@
         document.getElementById("definition-panel").classList.remove("visible");
         document.getElementById("definition-panel").textContent = "";
 
-        // Enable confirm
+        // Reset timer and buttons for new play
+        stopTimer();
+        document.getElementById("start-timer-btn").style.display = "";
+        document.getElementById("start-timer-btn").disabled = false;
+        document.getElementById("confirm-btn").style.display = "none";
         document.getElementById("confirm-btn").disabled = false;
+        document.getElementById("timer-display").style.display = "none";
 
         playSound("next_player");
       }
@@ -4732,7 +4762,8 @@
         }
 
         if (e.key === "Enter") {
-          confirmSpelling();
+          if (timerStarted) confirmSpelling();
+          else startTimer();
           return;
         }
 
@@ -4929,6 +4960,9 @@
 
       function confirmSpelling() {
         if (G.confirmed) return;
+
+        // Stop the timer
+        stopTimer();
 
         // Check for cheat codes first
         const cheat = checkCheatCode();
@@ -5970,15 +6004,265 @@
       }
 
       // ============================================
+      // LOCALSTORAGE — Persist teams between sessions
+      // ============================================
+      const LS_KEY = "spellingame_teams_v1";
+
+      function saveTeamsToLS() {
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(G.teams.map(t => ({
+            id: t.id,
+            name: t.name,
+            logo: t.logo,
+            members: t.members,
+          }))));
+        } catch(e) {}
+      }
+
+      function loadTeamsFromLS() {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!Array.isArray(saved) || saved.length === 0) return;
+          G.teams = saved.map(t => ({
+            id: t.id,
+            name: t.name || "Team",
+            logo: t.logo || "🏆",
+            members: Array.isArray(t.members) ? t.members : [],
+          }));
+          // Make sure teamCounter is ahead of all saved ids
+          teamCounter = Math.max(...G.teams.map(t => t.id + 1), teamCounter);
+          renderTeams();
+          updatePreview();
+        } catch(e) {}
+      }
+
+      // Wrap renderTeams to auto-save teams after every re-render
+      const _origRenderTeams = renderTeams;
+      function renderTeams() {
+        _origRenderTeams();
+        saveTeamsToLS();
+      }
+
+      // ============================================
+      // TIMER SYSTEM
+      // ============================================
+      let timerInterval = null;
+      let timerSecondsLeft = 0;
+      let timerTotal = 0;
+      let timerStarted = false;
+
+      // Synthesized tic-tac via AudioContext — no external file needed
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!audioCtx) {
+          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+        }
+        return audioCtx;
+      }
+
+      function playTick(urgency) {
+        // urgency: 0 = normal, 1 = urgent (last 10s)
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          if (urgency) {
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.03);
+            gain.gain.setValueAtTime(0.45, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+            osc.type = "square";
+          } else {
+            osc.frequency.setValueAtTime(600, ctx.currentTime);
+            gain.gain.setValueAtTime(0.25, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+            osc.type = "sine";
+          }
+
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.2);
+        } catch(e) {}
+      }
+
+      // Lightning radial burst warning effect
+      function flashLightning() {
+        const canvas = document.getElementById("lightning-canvas");
+        canvas.style.display = "block";
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const numRays = 18;
+        const maxLen = Math.max(canvas.width, canvas.height) * 0.75;
+
+        let frame = 0;
+        const totalFrames = 18;
+
+        function drawFrame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const progress = frame / totalFrames;
+          const alpha = progress < 0.5
+            ? progress * 2
+            : 1 - (progress - 0.5) * 2;
+
+          for (let i = 0; i < numRays; i++) {
+            const angle = (i / numRays) * Math.PI * 2;
+            const jitter = (Math.random() - 0.5) * 0.18;
+            const rayAngle = angle + jitter;
+            const len = maxLen * (0.55 + Math.random() * 0.45);
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+
+            let rx = cx, ry = cy;
+            const segments = 5 + Math.floor(Math.random() * 4);
+            for (let s = 1; s <= segments; s++) {
+              const t = s / segments;
+              const baseX = cx + Math.cos(rayAngle) * len * t;
+              const baseY = cy + Math.sin(rayAngle) * len * t;
+              const perpX = -Math.sin(rayAngle);
+              const perpY = Math.cos(rayAngle);
+              const wobble = (Math.random() - 0.5) * 40 * (1 - t);
+              rx = baseX + perpX * wobble;
+              ry = baseY + perpY * wobble;
+              ctx.lineTo(rx, ry);
+            }
+
+            ctx.shadowBlur = 30;
+            ctx.shadowColor = `rgba(255,120,30,${alpha})`;
+            ctx.strokeStyle = `rgba(255,200,80,${alpha * 0.9})`;
+            ctx.lineWidth = 1.5 + Math.random() * 1.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(
+              cx + Math.cos(rayAngle) * len * 0.15,
+              cy + Math.sin(rayAngle) * len * 0.15
+            );
+            ctx.strokeStyle = `rgba(255,255,200,${alpha})`;
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 50;
+            ctx.shadowColor = `rgba(255,200,50,${alpha})`;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
+
+          // Center radial glow
+          const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 120);
+          grad.addColorStop(0, `rgba(255,220,100,${alpha * 0.7})`);
+          grad.addColorStop(0.4, `rgba(255,120,30,${alpha * 0.3})`);
+          grad.addColorStop(1, `rgba(255,60,0,0)`);
+          ctx.beginPath();
+          ctx.arc(cx, cy, 120, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          frame++;
+          if (frame < totalFrames) {
+            requestAnimationFrame(drawFrame);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            canvas.style.display = "none";
+          }
+        }
+        requestAnimationFrame(drawFrame);
+      }
+
+      function updateTimerUI() {
+        const ring = document.getElementById("timer-ring");
+        const num = document.getElementById("timer-number");
+        if (!ring || !num) return;
+
+        const circumference = 238.76;
+        const fraction = timerSecondsLeft / timerTotal;
+        ring.style.strokeDashoffset = circumference * (1 - fraction);
+
+        if (timerSecondsLeft > 10) {
+          ring.style.stroke = "var(--orange)";
+          num.style.color = "var(--white)";
+        } else if (timerSecondsLeft > 5) {
+          ring.style.stroke = "#f2784b";
+          num.style.color = "#f2784b";
+        } else {
+          ring.style.stroke = "#f44336";
+          num.style.color = "#f44336";
+        }
+
+        num.textContent = timerSecondsLeft;
+      }
+
+      function startTimer() {
+        if (timerStarted) return;
+        timerStarted = true;
+
+        // 6 seconds per letter
+        timerTotal = G.currentWord.length * 6;
+        timerSecondsLeft = timerTotal;
+
+        // Swap buttons
+        document.getElementById("start-timer-btn").style.display = "none";
+        document.getElementById("confirm-btn").style.display = "";
+        document.getElementById("confirm-btn").disabled = false;
+        document.getElementById("timer-display").style.display = "flex";
+
+        updateTimerUI();
+
+        // Resume AudioContext if suspended (browser policy)
+        const actx = getAudioCtx();
+        if (actx && actx.state === "suspended") actx.resume().catch(() => {});
+
+        timerInterval = setInterval(() => {
+          timerSecondsLeft--;
+
+          const urgent = timerSecondsLeft <= 10;
+          playTick(urgent ? 1 : 0);
+          if (urgent && timerSecondsLeft >= 0) flashLightning();
+
+          updateTimerUI();
+
+          if (timerSecondsLeft <= 0) {
+            stopTimer();
+            confirmSpelling(); // auto-confirm on timeout
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        timerStarted = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        const lc = document.getElementById("lightning-canvas");
+        if (lc) {
+          lc.style.display = "none";
+          const lctx = lc.getContext("2d");
+          lctx.clearRect(0, 0, lc.width, lc.height);
+        }
+      }
+
+      // ============================================
       // INIT
       // ============================================
       createParticles();
       renderTeams();
       updatePreview();
 
-      // Add initial teams for demo
-      addTeam();
-      addTeam();
+      // Load saved teams from localStorage (or add demo teams if none saved)
+      loadTeamsFromLS();
+      if (G.teams.length === 0) {
+        addTeam();
+        addTeam();
+      }
 
       // Start menu BGM on first user interaction (browsers require user gesture for audio)
       function initMenuBGM() {
