@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speaking with Chairs!</title>
+<style>
+/* ============================================================
+   SPEAKING WITH CHAIRS! — Global Styles
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg: #0d0f1a;
+  --surface: #161928;
+  --surface2: #1e2235;
+  --surface3: #252a40;
+  --accent: #f7c948;
+  --accent2: #ff6b6b;
+  --accent3: #4ecdc4;
+  --accent4: #a29bfe;
+  --text: #f0f2ff;
+  --text-muted: #8890b5;
+  --green: #55efc4;
+  --red: #ff6b6b;
+  --blue: #74b9ff;
+  --brown: #d4a853;
+  --gold: #ffd700;
+  --radius: 16px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.6);
+  /* Chair colors */
+  --chair-red: #ff6b6b;
+  --chair-green: #55efc4;
+  --chair-blue: #74b9ff;
+  --chair-brown: #d4a853;
+  --chair-gold: #ffd700;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--accent4); border-radius: 3px; }
+
+/* ---- Utility ---- */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.gap-24 { gap: 24px; }
+.w-full { width: 100%; }
+.text-center { text-align: center; }
+
+/* ---- Game title style ---- */
+.game-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent4) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  letter-spacing: 2px;
+  animation: titleFloat 3s ease-in-out infinite;
+}
+@keyframes titleFloat {
+  0%,100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.subtitle {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 12px 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.5px;
+}
+.btn:hover { transform: translateY(-3px) scale(1.04); }
+.btn:active { transform: translateY(0) scale(0.97); }
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.15);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.btn:hover::after { opacity: 1; }
+
+.btn-primary { background: linear-gradient(135deg, var(--accent), #e8a825); color: #1a1200; }
+.btn-danger  { background: linear-gradient(135deg, var(--accent2), #e05050); color: #fff; }
+.btn-success { background: linear-gradient(135deg, var(--green), #00b894); color: #003d30; }
+.btn-muted   { background: var(--surface3); color: var(--text-muted); }
+.btn-purple  { background: linear-gradient(135deg, var(--accent4), #6c5ce7); color: #fff; }
+.btn-blue    { background: linear-gradient(135deg, var(--blue), #0984e3); color: #fff; }
+.btn-lg { font-size: 1.25rem; padding: 16px 40px; border-radius: var(--radius); }
+.btn-sm { font-size: 0.85rem; padding: 7px 16px; border-radius: 6px; }
+.btn-icon { padding: 10px; border-radius: 50%; width: 40px; height: 40px; display:flex;align-items:center;justify-content:center; }
+
+/* ---- Cards / Panels ---- */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+.card-sm { padding: 14px 18px; }
+
+/* ---- Input ---- */
+.input {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  background: var(--surface2);
+  border: 2px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 10px 14px;
+  transition: border-color 0.2s;
+  outline: none;
+  width: 100%;
+}
+.input:focus { border-color: var(--accent4); }
+.input::placeholder { color: var(--text-muted); }
+select.input option { background: var(--surface2); }
+
+/* ---- Tag / Badge ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: 'Baloo 2', cursive;
+}
+.badge-gold  { background: rgba(255,215,0,0.15); color: var(--gold); border: 1px solid rgba(255,215,0,0.3); }
+.badge-blue  { background: rgba(116,185,255,0.15); color: var(--blue); border: 1px solid rgba(116,185,255,0.3); }
+.badge-green { background: rgba(85,239,196,0.15); color: var(--green); border: 1px solid rgba(85,239,196,0.3); }
+.badge-red   { background: rgba(255,107,107,0.15); color: var(--red); border: 1px solid rgba(255,107,107,0.3); }
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+.screen {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  animation: screenIn 0.4s cubic-bezier(0.34,1.2,0.64,1);
+}
+@keyframes screenIn {
+  from { opacity: 0; transform: scale(0.96) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ============================================================
+   SETUP SCREEN
+   ============================================================ */
+#screen-setup {
+  background: radial-gradient(ellipse at 20% 50%, #1a1040 0%, var(--bg) 60%);
+  padding: 32px;
+}
+.setup-layout {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.setup-header {
+  grid-column: 1/-1;
+  text-align: center;
+  padding-bottom: 8px;
+}
+.setup-section-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--accent4);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.setup-section-title::before, .setup-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.07);
+}
+
+.player-list { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
+.player-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  animation: slideIn 0.3s cubic-bezier(0.34,1.2,0.64,1);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.player-item .player-name { font-weight: 700; font-size: 1rem; }
+.player-item .player-remove {
+  background: none; border: none; color: var(--accent2);
+  cursor: pointer; font-size: 1.1rem; padding: 2px 6px;
+  border-radius: 4px; transition: background 0.2s;
+}
+.player-item .player-remove:hover { background: rgba(255,107,107,0.15); }
+
+.chair-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.chair-tag {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.chair-tag:hover { border-color: var(--accent2); color: var(--accent2); }
+.chair-tag .remove-chair { color: var(--accent2); font-size: 0.75rem; }
+
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.theme-card {
+  background: var(--surface2);
+  border: 2px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+}
+.theme-card:hover, .theme-card.selected {
+  border-color: var(--accent4);
+  background: rgba(162,155,254,0.1);
+  transform: translateY(-2px);
+}
+.theme-card .theme-icon { font-size: 2rem; margin-bottom: 6px; }
+.theme-card .theme-name { font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 0.9rem; }
+.theme-card .theme-count { font-size: 0.78rem; color: var(--text-muted); }
+
+.setup-footer {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+.player-count-info {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.player-count-info span { color: var(--accent); font-weight: 800; }
+
+/* ============================================================
+   GAME SCREEN
+   ============================================================ */
+#screen-game {
+  background: radial-gradient(ellipse at 50% 0%, #0f1535 0%, var(--bg) 70%);
+  display: grid;
+  grid-template-columns: 220px 1fr 220px;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Top Bar */
+.game-topbar {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: rgba(0,0,0,0.3);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  gap: 16px;
+  z-index: 10;
+}
+.topbar-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.5rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.topbar-info {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.topbar-stat {
+  display: flex; flex-direction: column; align-items: center;
+  font-size: 0.75rem; color: var(--text-muted);
+}
+.topbar-stat span { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: var(--accent); }
+
+/* Players Side Panels */
+.players-panel {
+  padding: 12px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.player-card {
+  background: var(--surface);
+  border: 2px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  cursor: grab;
+  transition: all 0.2s;
+  position: relative;
+  user-select: none;
+}
+.player-card:hover { border-color: var(--accent4); transform: scale(1.03); }
+.player-card.dragging { opacity: 0.6; transform: scale(1.08) rotate(3deg); cursor: grabbing; }
+.player-card.used { opacity: 0.35; text-decoration: line-through; pointer-events: none; }
+.player-card .pc-name { font-weight: 800; font-size: 0.95rem; }
+.player-card .pc-score { font-size: 0.78rem; color: var(--accent); font-family: 'Fredoka One', cursive; }
+.player-card .pc-pos { font-size: 0.7rem; color: var(--text-muted); }
+
+/* Center Game Area */
+.game-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px;
+  position: relative;
+}
+
+/* Phrases Bar */
+.phrases-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+.phrase-card {
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 2px solid transparent;
+  position: relative;
+}
+.phrase-card .phrase-chairs {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-family: 'Fredoka One', cursive;
+  letter-spacing: 1px;
+}
+.phrase-card .phrase-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+.phrase-card .phrase-text { font-size: 0.92rem; }
+.phrase-card .phrase-blank {
+  display: inline-block;
+  border-bottom: 2px solid currentColor;
+  min-width: 60px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.phrase-red   { background: rgba(255,107,107,0.12); border-color: rgba(255,107,107,0.35); color: #ffaaaa; }
+.phrase-green { background: rgba(85,239,196,0.12); border-color: rgba(85,239,196,0.35); color: #aafde8; }
+.phrase-blue  { background: rgba(116,185,255,0.12); border-color: rgba(116,185,255,0.35); color: #aad5ff; }
+.phrase-brown { background: rgba(212,168,83,0.12); border-color: rgba(212,168,83,0.35); color: #f0cd8a; }
+
+/* Chair Circle */
+.chairs-circle-wrap {
+  position: relative;
+  width: min(460px, 42vw);
+  height: min(460px, 42vw);
+  flex-shrink: 0;
+}
+.chair-node {
+  position: absolute;
+  transform-origin: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.chair-node:hover { transform: scale(1.15) !important; }
+.chair-circle {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.4rem;
+  border: 3px solid rgba(255,255,255,0.2);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  transition: all 0.4s;
+  position: relative;
+}
+.chair-circle.golden {
+  background: linear-gradient(135deg, #ffd700, #ff8c00) !important;
+  border-color: #ffd700 !important;
+  animation: goldenPulse 2s ease-in-out infinite;
+}
+@keyframes goldenPulse {
+  0%,100% { box-shadow: 0 0 15px rgba(255,215,0,0.5); }
+  50% { box-shadow: 0 0 30px rgba(255,215,0,0.9); }
+}
+.chair-circle.used-chair { opacity: 0.35; }
+.chair-player-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-align: center;
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 3px;
+}
+
+/* Drop zone on chair node */
+.chair-node.drop-target .chair-circle {
+  box-shadow: 0 0 20px rgba(247,201,72,0.8);
+  border-color: var(--accent) !important;
+  transform: scale(1.1);
+}
+
+/* Bottom Controls */
+.game-bottom {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: rgba(0,0,0,0.3);
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Timer */
+.timer-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.timer-ring {
+  position: relative;
+  width: 70px; height: 70px;
+}
+.timer-ring svg { transform: rotate(-90deg); }
+.timer-ring .timer-bg { fill: none; stroke: var(--surface3); stroke-width: 6; }
+.timer-ring .timer-fg { fill: none; stroke: var(--green); stroke-width: 6; stroke-linecap: round;
+  stroke-dasharray: 188; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear, stroke 0.5s; }
+.timer-number {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: var(--text);
+}
+
+/* Active Player Panel */
+.active-player-panel {
+  background: var(--surface);
+  border: 2px solid var(--accent4);
+  border-radius: var(--radius);
+  padding: 16px 24px;
+  min-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: panelPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes panelPop {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.active-player-panel .ap-name {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.5rem;
+  color: var(--accent);
+}
+.active-player-panel .ap-phrase {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.active-player-panel .ap-blank-input {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.1rem;
+  background: var(--surface2);
+  border: 2px solid var(--accent4);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 10px 14px;
+  outline: none;
+  width: 100%;
+}
+.ap-actions { display: flex; gap: 8px; }
+
+/* ============================================================
+   RANKING POPUP / OVERLAY
+   ============================================================ */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s;
+  backdrop-filter: blur(6px);
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.popup {
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
+  padding: 36px;
+  max-width: 680px;
+  width: 90%;
+  box-shadow: var(--shadow-lg);
+  animation: popupIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative;
+}
+@keyframes popupIn {
+  from { opacity: 0; transform: scale(0.7) translateY(40px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.popup-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2rem;
+  text-align: center;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, var(--accent), var(--accent4));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* Ranking List */
+.ranking-list { display: flex; flex-direction: column; gap: 10px; }
+.ranking-item {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+  animation: slideIn 0.3s ease both;
+}
+.ranking-item:nth-child(1) { border-color: rgba(255,215,0,0.4); background: rgba(255,215,0,0.08); }
+.ranking-item:nth-child(2) { border-color: rgba(192,192,192,0.4); background: rgba(192,192,192,0.05); }
+.ranking-item:nth-child(3) { border-color: rgba(205,127,50,0.4); background: rgba(205,127,50,0.05); }
+.rank-pos {
+  font-family: 'Fredoka One', cursive; font-size: 1.4rem;
+  width: 36px; text-align: center;
+}
+.rank-pos.r1 { color: var(--gold); }
+.rank-pos.r2 { color: #c0c0c0; }
+.rank-pos.r3 { color: #cd7f32; }
+.rank-name { flex: 1; font-weight: 800; font-size: 1rem; }
+.rank-score {
+  font-family: 'Fredoka One', cursive; font-size: 1.3rem;
+  color: var(--accent);
+}
+
+/* ============================================================
+   SUCCESS / FAIL OVERLAY
+   ============================================================ */
+.result-overlay {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 900;
+  pointer-events: none;
+}
+.result-flash {
+  position: fixed; inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 850;
+}
+.result-flash.green { background: rgba(85,239,196,0.2); }
+.result-flash.red   { background: rgba(255,107,107,0.2); }
+.result-flash.show  { opacity: 1; }
+
+.score-detail-cards {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 12px;
+}
+.score-card {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.07);
+  animation: bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes bounceIn {
+  from { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.score-card .sc-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+.score-card .sc-value { font-family: 'Fredoka One', cursive; font-size: 1.6rem; color: var(--accent); }
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+#confetti-canvas {
+  position: fixed; inset: 0; z-index: 800; pointer-events: none;
+}
+
+/* ============================================================
+   END SCREENS
+   ============================================================ */
+#screen-end {
+  background: radial-gradient(ellipse at 50% 30%, #1a0a30 0%, var(--bg) 70%);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 24px;
+  padding: 32px;
+}
+.end-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2rem, 5vw, 4rem);
+  text-align: center;
+}
+.podium {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 12px; margin-bottom: 8px;
+}
+.podium-item {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  animation: podiumRise 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+.podium-item:nth-child(1) { animation-delay: 0.3s; }
+.podium-item:nth-child(2) { animation-delay: 0.1s; }
+.podium-item:nth-child(3) { animation-delay: 0.5s; }
+@keyframes podiumRise {
+  from { opacity: 0; transform: translateY(60px) scale(0.8); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.podium-block {
+  border-radius: 8px 8px 0 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 8px;
+  font-family: 'Fredoka One', cursive; font-size: 2rem; color: rgba(0,0,0,0.5);
+}
+.podium-name { font-weight: 800; font-size: 1rem; text-align: center; max-width: 110px; }
+.podium-score { font-family: 'Fredoka One', cursive; color: var(--accent); }
+.podium-emoji { font-size: 2rem; }
+
+/* ============================================================
+   SPARKLE / STAR PARTICLES CSS
+   ============================================================ */
+.sparkle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 810;
+  font-size: 1.5rem;
+  animation: sparkleFly 0.8s ease-out forwards;
+}
+@keyframes sparkleFly {
+  from { opacity: 1; transform: translate(0,0) scale(1); }
+  to   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+}
+
+/* ============================================================
+   DRAGGING GHOST
+   ============================================================ */
+#drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  background: var(--accent4);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: none;
+  transform: translate(-50%,-50%);
+  box-shadow: var(--shadow);
+}
+
+/* Screen pulse animation for correct answer */
+@keyframes screenSuccess {
+  0%   { box-shadow: inset 0 0 0 0 rgba(85,239,196,0); }
+  30%  { box-shadow: inset 0 0 80px 20px rgba(85,239,196,0.3); }
+  100% { box-shadow: inset 0 0 0 0 rgba(85,239,196,0); }
+}
+.success-pulse { animation: screenSuccess 1s ease forwards; }
+
+/* Number count-up animation */
+.count-up {
+  font-family: 'Fredoka One', cursive;
+  font-size: 3rem;
+  color: var(--accent);
+  display: inline-block;
+  transition: all 0.05s;
+}
+
+/* Words unique table */
+.words-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.words-table th, .words-table td {
+  padding: 8px 14px; text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  font-size: 0.9rem;
+}
+.words-table th { color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+
+/* ============================================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================================ */
+@media (max-width: 1024px) {
+  #screen-game { grid-template-columns: 160px 1fr 160px; }
+}
+@media (max-width: 768px) {
+  .setup-layout { grid-template-columns: 1fr; }
+  .theme-grid { grid-template-columns: 1fr 1fr; }
+  #screen-game { grid-template-columns: 120px 1fr 120px; }
+  .phrases-bar { grid-template-columns: 1fr 1fr; }
+}
+
+/* Toast notification */
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius);
+  padding: 12px 24px;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  z-index: 10000;
+  animation: toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(30px) scale(0.9); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     DRAG GHOST
+     ============================================================ -->
+<div id="drag-ghost">Player</div>
+
+<!-- ============================================================
+     CONFETTI CANVAS
+     ============================================================ -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ============================================================
+     SCREEN: SETUP
+     ============================================================ -->
+<div id="screen-setup" class="screen">
+  <div class="setup-layout">
+    <div class="setup-header">
+      <div class="game-title">🪑 Speaking with Chairs!</div>
+      <div class="subtitle">Classroom English Learning Game — Teacher Edition</div>
+    </div>
+
+    <!-- LEFT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <!-- Players -->
+      <div class="card">
+        <div class="setup-section-title">👥 Players</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input id="player-input" class="input" placeholder="Type name(s) or paste a list…" style="flex:1;"/>
+          <button class="btn btn-primary" onclick="addPlayersFromInput()">+ Add</button>
+        </div>
+        <div class="player-list" id="player-list"></div>
+        <div class="player-count-info" id="player-count-info">
+          <span id="player-count">0</span> players · will generate <span id="phrase-count">0</span> phrases
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button class="btn btn-muted btn-sm" onclick="exportPlayers()">📤 Export .mavimo</button>
+          <button class="btn btn-muted btn-sm" onclick="document.getElementById('import-file').click()">📥 Import .mavimo</button>
+          <input type="file" id="import-file" accept=".mavimo,.json" style="display:none" onchange="importPlayers(event)"/>
+          <button class="btn btn-danger btn-sm" onclick="clearPlayers()">🗑 Clear All</button>
+        </div>
+      </div>
+
+      <!-- Theme -->
+      <div class="card">
+        <div class="setup-section-title">📚 Topic / Theme</div>
+        <div class="theme-grid" id="theme-grid"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <!-- Chairs -->
+      <div class="card">
+        <div class="setup-section-title">🪑 Chairs</div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <input id="chair-input" class="input" placeholder="Letter or range: A-M" style="flex:1;"/>
+          <button class="btn btn-primary btn-sm" onclick="addChairsFromInput()">+ Add</button>
+          <button class="btn btn-muted btn-sm" onclick="resetChairs()">Reset</button>
+        </div>
+        <div class="chair-grid" id="chair-grid"></div>
+        <div class="player-count-info" style="margin-top:10px;">
+          <span id="chair-count">0</span> chairs configured
+        </div>
+      </div>
+
+      <!-- Game Info -->
+      <div class="card" style="background:rgba(162,155,254,0.07);border-color:rgba(162,155,254,0.2);">
+        <div class="setup-section-title">ℹ️ How to Play</div>
+        <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7;">
+          1. Add all students and select a topic.<br>
+          2. Place physical chairs in a circle — labeled A, B, C…<br>
+          3. Students start in the middle. Each round, drag their name card to a chair.<br>
+          4. They must complete the phrase shown for that chair's color.<br>
+          5. Mark Correct / Incorrect / No Answer after they speak.<br>
+          6. Highest score wins! 🏆
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="setup-footer">
+      <button class="btn btn-success btn-lg" onclick="startGame()">🚀 Start Game!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: GAME
+     ============================================================ -->
+<div id="screen-game" class="screen hidden">
+  <!-- Top Bar -->
+  <div class="game-topbar">
+    <div class="topbar-title">🪑 Speaking with Chairs!</div>
+    <div style="flex:1;display:flex;justify-content:center;">
+      <div id="topbar-theme" class="badge badge-blue"></div>
+    </div>
+    <div class="topbar-info">
+      <div class="topbar-stat">Round <span id="topbar-round">1</span></div>
+      <div class="topbar-stat">Phrases Left <span id="topbar-phrases-left">—</span></div>
+      <button class="btn btn-muted btn-sm" onclick="showRanking(false)">🏆 Ranking</button>
+      <button class="btn btn-danger btn-sm" onclick="endGameEarly()">⏹ End</button>
+    </div>
+  </div>
+
+  <!-- Left Players -->
+  <div class="players-panel" id="players-left" style="grid-row:2;"></div>
+
+  <!-- Center -->
+  <div class="game-center" id="game-center">
+    <!-- Phrases bar -->
+    <div class="phrases-bar" id="phrases-bar"></div>
+
+    <!-- Chairs circle -->
+    <div class="chairs-circle-wrap" id="chairs-circle-wrap">
+      <div id="chairs-circle" style="position:absolute;inset:0;"></div>
+    </div>
+
+    <!-- Active player panel (shown when chair is assigned) -->
+    <div class="active-player-panel hidden" id="active-player-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="ap-name" id="ap-name">—</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div id="ap-chair-badge" class="badge badge-gold">Chair A</div>
+          <div id="ap-phrase-badge" class="badge badge-blue">Phrase 1</div>
+        </div>
+      </div>
+      <div class="ap-phrase" id="ap-phrase">—</div>
+      <input class="ap-blank-input" id="ap-blank-input" placeholder="Type the word the student said…" maxlength="40"/>
+      <div class="ap-actions">
+        <button class="btn btn-success" id="btn-correct"   onclick="markAnswer('correct')">✅ Correct</button>
+        <button class="btn btn-danger"  id="btn-incorrect" onclick="markAnswer('incorrect')">❌ Incorrect</button>
+        <button class="btn btn-muted"   id="btn-no-answer" onclick="markAnswer('no-answer')">🤐 No Answer</button>
+      </div>
+    </div>
+
+    <!-- Waiting message -->
+    <div id="waiting-msg" style="text-align:center;color:var(--text-muted);font-size:1.1rem;font-weight:600;">
+      👈 Drag a student card to a chair to begin their turn!
+    </div>
+  </div>
+
+  <!-- Right Players -->
+  <div class="players-panel" id="players-right" style="grid-row:2;"></div>
+
+  <!-- Bottom -->
+  <div class="game-bottom">
+    <!-- Timer -->
+    <div class="timer-wrap hidden" id="timer-wrap">
+      <div class="timer-ring">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <circle class="timer-bg" cx="35" cy="35" r="30"/>
+          <circle class="timer-fg" id="timer-fg" cx="35" cy="35" r="30"/>
+        </svg>
+        <div class="timer-number" id="timer-number">20</div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--text-muted);">seconds</div>
+    </div>
+
+    <button class="btn btn-primary btn-lg hidden" id="btn-next-round" onclick="nextRound()">
+      Next Round ➡️
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: END
+     ============================================================ -->
+<div id="screen-end" class="screen hidden">
+  <div class="end-title" id="end-title">🎉 Game Over!</div>
+  <!-- Phases: 'scores' | 'speed' | 'words' | 'podium' -->
+  <div id="end-content" style="width:100%;max-width:800px;"></div>
+  <button class="btn btn-primary btn-lg" id="end-continue-btn" onclick="endContinue()">Continue ➡️</button>
+</div>
+
+<!-- ============================================================
+     OVERLAYS (dynamically injected)
+     ============================================================ -->
+<div id="overlay-root"></div>
+
+<!-- Result flash -->
+<div class="result-flash" id="result-flash"></div>
+
+<script>
+/* ============================================================
+   SPEAKING WITH CHAIRS!
+   Version: 1.0.0
+   
+   PURPOSE:
+   A classroom English learning game for live classroom use.
+   The teacher manages the game on a projector, students sit in
+   lettered chairs arranged in a circle and complete English phrases.
+   
+   HOW TO USE:
+   1. Open in browser, configure players + chairs + theme.
+   2. Click Start Game.
+   3. Drag player cards to chair nodes.
+   4. Student speaks. Mark answer. Points auto-calculated.
+   5. Game ends after all phrase rounds are used.
+   
+   STRUCTURE:
+   - CONSTANTS & DATA: Phrase banks, sound map, colors
+   - STATE: Single game state object (GS)
+   - SETUP FUNCTIONS: Player, chair, theme management
+   - GAME CORE: Round logic, scoring, dragging
+   - UI RENDER: Chairs circle, phrases bar, player cards
+   - OVERLAYS: Ranking, success popup, end sequence
+   - AUDIO: Sound playback helpers
+   - CONFETTI: Canvas-based confetti system
+   - UTILITIES: General helpers
+   ============================================================ */
+
+/* ============================================================
+   SECTION 1: CONSTANTS & PHRASE DATA
+   ============================================================ */
+
+/** PHRASE_DATA
+ * @type {Object.<string, string[]>}
+ * Keys are theme names. Values are arrays of phrase strings.
+ * [[word]] marks the blank to be filled.
+ * The suggested word inside [[ ]] helps the teacher judge.
+ */
+const PHRASE_DATA = {
+  "Sports: Past Continuous + Simple Past": [
+    "She was [[running]] when she heard the whistle.",
+    "They were [[playing]] football when it started raining.",
+    "He was [[swimming]] when the coach called him out.",
+    "We were [[watching]] the match when the lights went out.",
+    "I was [[training]] when I twisted my ankle.",
+    "She was [[cycling]] when she saw the accident.",
+    "The players were [[warming]] up when the referee arrived.",
+    "He was [[kicking]] the ball when he fell down.",
+    "They were [[celebrating]] when the goal was disallowed.",
+    "I was [[jumping]] when the buzzer sounded.",
+    "She was [[dribbling]] past the defender when she [[scored]].",
+    "We were [[cheering]] while the team was [[winning]].",
+    "He was [[stretching]] when his trainer [[shouted]] at him.",
+    "The crowd was [[screaming]] while the athlete [[crossed]] the finish line.",
+    "She was [[throwing]] the javelin when the wind [[changed]].",
+    "They were [[practicing]] free kicks while the coach [[watched]].",
+    "He was [[heading]] the ball when the match [[ended]].",
+    "We were [[losing]] the game when our captain [[scored]].",
+    "I was [[sprinting]] toward the finish line when I [[tripped]].",
+    "The team was [[celebrating]] when the referee [[blew]] the final whistle.",
+    "She was [[batting]] when the ball [[hit]] the stumps.",
+    "He was [[bowling]] while his teammates [[cheered]] from the side.",
+  ],
+  "Present Simple + Everyday Habits": [
+    "She [[goes]] to school by bus every morning.",
+    "He [[plays]] basketball with his friends on Saturdays.",
+    "They [[eat]] lunch together in the cafeteria.",
+    "I always [[drink]] coffee before class.",
+    "The teacher [[explains]] the lesson clearly.",
+    "We [[study]] English twice a week.",
+    "He [[watches]] the news every evening.",
+    "She [[reads]] books before going to bed.",
+    "The cat [[sleeps]] on the couch all day.",
+    "They [[walk]] to the park after school.",
+    "My brother [[cooks]] dinner on weekdays.",
+    "She [[sends]] emails to her clients every morning.",
+    "The students [[listen]] to music during the break.",
+    "He [[runs]] five kilometers every day.",
+    "We [[practice]] pronunciation in every class.",
+    "She [[helps]] her mother with the housework.",
+    "The library [[opens]] at eight o'clock.",
+    "He [[takes]] notes during the lecture.",
+    "They [[meet]] every Friday for coffee.",
+    "I [[use]] my phone to translate new words.",
+    "She [[writes]] in her diary every night.",
+    "We [[finish]] class at three in the afternoon.",
+  ],
+  "Future: Going To + Will": [
+    "She is going to [[visit]] her grandparents next weekend.",
+    "I think it [[will]] rain tomorrow.",
+    "We are going to [[travel]] to London in July.",
+    "He will [[call]] you when he arrives.",
+    "They are going to [[start]] a new project next month.",
+    "I will [[help]] you with your homework.",
+    "She is going to [[study]] medicine at university.",
+    "It will [[be]] a great party tonight.",
+    "We will [[have]] a test next Monday.",
+    "He is going to [[buy]] a new car soon.",
+    "They will [[win]] the championship this year.",
+    "I am going to [[cook]] dinner for everyone.",
+    "She will [[send]] the report by Friday.",
+    "We are going to [[practice]] every day this week.",
+    "He will [[forget]] to bring his homework again.",
+    "They are going to [[open]] a new restaurant downtown.",
+    "I will [[try]] my best in the competition.",
+    "She is going to [[learn]] Spanish next year.",
+    "We will [[need]] more time to finish the project.",
+    "He is going to [[meet]] his team on Tuesday.",
+    "They will [[celebrate]] after the final game.",
+    "I am going to [[wake]] up early tomorrow.",
+  ]
+};
+
+/** THEME_META — display info for each theme */
+const THEME_META = {
+  "Sports: Past Continuous + Simple Past": { icon: "⚽", short: "Sports" },
+  "Present Simple + Everyday Habits":      { icon: "📅", short: "Daily Life" },
+  "Future: Going To + Will":               { icon: "🚀", short: "Future" }
+};
+
+/** CHAIR_COLORS — the 4 phrase colors + golden */
+const CHAIR_COLORS = ['red','green','blue','brown'];
+const COLOR_HEX = {
+  red:   '#ff6b6b',
+  green: '#55efc4',
+  blue:  '#74b9ff',
+  brown: '#d4a853',
+  gold:  '#ffd700'
+};
+
+/** SOUND_MAP — sound effect filenames (loaded from assets/audio/sfx/) */
+const SOUND_MAP = {
+  click:      'click.mp3',
+  success:    'success.mp3',
+  fail:       'fail.mp3',
+  timer_tick: 'tick.mp3',
+  timer_end:  'timer_end.mp3',
+  drag:       'drag.mp3',
+  drop:       'drop.mp3',
+  ranking:    'ranking.mp3',
+  win:        'win.mp3',
+  next:       'next.mp3',
+  bonus:      'bonus.mp3',
+  add:        'add.mp3',
+};
+
+const MUSIC_TRACKS = [
+  'assets/music/track1.mp3',
+  'assets/music/track2.mp3',
+  'assets/music/track3.mp3',
+  'assets/music/track4.mp3',
+];
+const MENU_MUSIC = 'assets/music/menu.mp3';
+
+/* ============================================================
+   SECTION 2: GAME STATE
+   ============================================================ */
+
+/**
+ * GS — Global State object. Single source of truth for the game.
+ * All game data lives here.
+ */
+let GS = {
+  // Setup
+  players: [],         // [{ id, name, score, totalTime, answers:[] }]
+  chairs: [],          // ['A','B','C',...]
+  theme: '',           // selected theme key
+
+  // Runtime
+  round: 1,
+  phrases: [],         // shuffled subset of PHRASE_DATA[theme]
+  usedPhraseIndexes: new Set(),
+  currentPhrases: [],  // 4 phrase objects {text, blank, phraseIdx, color, chairs:[]}
+  goldenChair: null,   // letter of golden chair (if odd)
+
+  // Per-turn
+  activePlayer: null,  // player obj
+  activeChair: null,   // chair letter
+  timerInterval: null,
+  timerValue: 20,
+  usedWordsMap: {},    // word → [playerName, ...]
+
+  // Track which chairs/players have gone this round
+  doneChairs: new Set(),
+  usedPlayerIds: new Set(),  // across ALL rounds (used for graying)
+
+  // End sequence
+  endPhase: 0,
+};
+
+/* ============================================================
+   SECTION 3: AUDIO
+   ============================================================ */
+
+const audioCache = {};
+let menuMusicAudio = null;
+let bgMusicAudio   = null;
+
+/** playSound — plays a sound effect from assets/audio/sfx/ */
+function playSound(name) {
+  try {
+    const path = `assets/audio/sfx/${SOUND_MAP[name] || name}`;
+    if (!audioCache[path]) {
+      audioCache[path] = new Audio(path);
+    }
+    const a = audioCache[path].cloneNode();
+    a.volume = 0.7;
+    a.play().catch(() => {});
+  } catch(e) {}
+}
+
+/** playMusic — plays a music track, stops previous */
+function playMusic(src, volume = 0.5, loop = true) {
+  stopMusic();
+  try {
+    bgMusicAudio = new Audio(src);
+    bgMusicAudio.volume = volume;
+    bgMusicAudio.loop = loop;
+    bgMusicAudio.play().catch(() => {});
+  } catch(e) {}
+}
+
+/** playMenuMusic */
+function playMenuMusic() {
+  try {
+    if (menuMusicAudio) { menuMusicAudio.pause(); menuMusicAudio.currentTime = 0; }
+    menuMusicAudio = new Audio(MENU_MUSIC);
+    menuMusicAudio.volume = 0.4;
+    menuMusicAudio.loop = true;
+    menuMusicAudio.play().catch(() => {});
+  } catch(e) {}
+}
+
+/** stopMusic — stops background music */
+function stopMusic() {
+  if (bgMusicAudio) { bgMusicAudio.pause(); bgMusicAudio = null; }
+}
+
+/** playRandomBgMusic */
+function playRandomBgMusic() {
+  const track = MUSIC_TRACKS[Math.floor(Math.random() * MUSIC_TRACKS.length)];
+  playMusic(track, 0.5, true);
+}
+
+/* ============================================================
+   SECTION 4: CONFETTI
+   ============================================================ */
+
+const confettiCanvas = document.getElementById('confetti-canvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+let confettiPieces = [];
+let confettiRunning = false;
+
+/** resizeConfettiCanvas — keep canvas sized to window */
+function resizeConfettiCanvas() {
+  confettiCanvas.width  = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeConfettiCanvas);
+resizeConfettiCanvas();
+
+/** launchConfetti — spawns confetti particles */
+function launchConfetti(count = 120) {
+  const colors = ['#f7c948','#ff6b6b','#55efc4','#74b9ff','#a29bfe','#fd79a8'];
+  for (let i = 0; i < count; i++) {
+    confettiPieces.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -10,
+      w: Math.random() * 10 + 5,
+      h: Math.random() * 5 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: Math.random() * 4 + 2,
+      rot: Math.random() * 360,
+      vr: (Math.random() - 0.5) * 8,
+      life: 1,
+    });
+  }
+  if (!confettiRunning) animateConfetti();
+}
+
+/** animateConfetti — rAF loop for confetti */
+function animateConfetti() {
+  confettiRunning = true;
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  confettiPieces = confettiPieces.filter(p => p.life > 0.01);
+  confettiPieces.forEach(p => {
+    p.x  += p.vx;
+    p.y  += p.vy;
+    p.rot += p.vr;
+    p.vy += 0.12;
+    if (p.y > confettiCanvas.height) p.life = 0;
+    confettiCtx.save();
+    confettiCtx.globalAlpha = p.life;
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rot * Math.PI / 180);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    confettiCtx.restore();
+  });
+  if (confettiPieces.length > 0) {
+    requestAnimationFrame(animateConfetti);
+  } else {
+    confettiRunning = false;
+  }
+}
+
+/* ============================================================
+   SECTION 5: SETUP SCREEN — Players
+   ============================================================ */
+
+/** addPlayersFromInput — parses input field, supports newline & comma separation */
+function addPlayersFromInput() {
+  const input = document.getElementById('player-input');
+  const raw   = input.value.trim();
+  if (!raw) return;
+
+  const names = raw
+    .split(/[\n,]+/)
+    .map(n => n.trim())
+    .filter(n => n.length > 0);
+
+  names.forEach(name => {
+    if (!GS.players.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+      GS.players.push({ id: genId(), name, score: 0, totalTime: 0, answers: [] });
+      playSound('add');
+    }
+  });
+
+  input.value = '';
+  renderPlayerList();
+  updateChairsToMatchPlayers();
+}
+
+/** Allow Enter key to add player */
+document.getElementById('player-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addPlayersFromInput();
+});
+
+/** removePlayer — removes player by id */
+function removePlayer(id) {
+  GS.players = GS.players.filter(p => p.id !== id);
+  renderPlayerList();
+  updateChairsToMatchPlayers();
+  playSound('click');
+}
+
+/** clearPlayers */
+function clearPlayers() {
+  GS.players = [];
+  renderPlayerList();
+  updateChairsToMatchPlayers();
+}
+
+/** renderPlayerList — rebuilds the player list UI */
+function renderPlayerList() {
+  const list = document.getElementById('player-list');
+  list.innerHTML = '';
+  GS.players.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'player-item';
+    div.innerHTML = `
+      <span class="player-name">${i+1}. ${escHtml(p.name)}</span>
+      <button class="player-remove" onclick="removePlayer('${p.id}')" title="Remove">✕</button>
+    `;
+    list.appendChild(div);
+  });
+  const cnt = GS.players.length;
+  const phrases = Math.max(1, Math.round(cnt / 5));
+  document.getElementById('player-count').textContent = cnt;
+  document.getElementById('phrase-count').textContent  = phrases;
+}
+
+/* ============================================================
+   SECTION 6: SETUP SCREEN — Chairs
+   ============================================================ */
+
+/** addChairsFromInput — parses "A" or "A-M" range */
+function addChairsFromInput() {
+  const val = document.getElementById('chair-input').value.trim().toUpperCase();
+  document.getElementById('chair-input').value = '';
+  if (!val) return;
+
+  const rangeMatch = val.match(/^([A-Z])-([A-Z])$/);
+  if (rangeMatch) {
+    const from = rangeMatch[1].charCodeAt(0);
+    const to   = rangeMatch[2].charCodeAt(0);
+    for (let c = from; c <= to; c++) {
+      const letter = String.fromCharCode(c);
+      if (!GS.chairs.includes(letter)) GS.chairs.push(letter);
+    }
+  } else if (/^[A-Z]$/.test(val)) {
+    if (!GS.chairs.includes(val)) GS.chairs.push(val);
+  }
+  GS.chairs.sort();
+  renderChairGrid();
+  playSound('click');
+}
+
+/** resetChairs — reset chairs to match player count */
+function resetChairs() {
+  updateChairsToMatchPlayers();
+  playSound('click');
+}
+
+/** updateChairsToMatchPlayers — default: A..n where n = player count */
+function updateChairsToMatchPlayers() {
+  const cnt = GS.players.length;
+  GS.chairs = [];
+  for (let i = 0; i < cnt && i < 26; i++) {
+    GS.chairs.push(String.fromCharCode(65 + i));
+  }
+  renderChairGrid();
+}
+
+/** removeChair */
+function removeChair(letter) {
+  GS.chairs = GS.chairs.filter(c => c !== letter);
+  renderChairGrid();
+}
+
+/** renderChairGrid */
+function renderChairGrid() {
+  const grid = document.getElementById('chair-grid');
+  grid.innerHTML = '';
+  GS.chairs.forEach(letter => {
+    const tag = document.createElement('div');
+    tag.className = 'chair-tag';
+    tag.innerHTML = `🪑 ${letter} <span class="remove-chair" onclick="removeChair('${letter}')">✕</span>`;
+    grid.appendChild(tag);
+  });
+  document.getElementById('chair-count').textContent = GS.chairs.length;
+}
+
+document.getElementById('chair-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addChairsFromInput();
+});
+
+/* ============================================================
+   SECTION 7: SETUP SCREEN — Themes
+   ============================================================ */
+
+/** renderThemeGrid — builds theme selection UI */
+function renderThemeGrid() {
+  const grid = document.getElementById('theme-grid');
+  grid.innerHTML = '';
+  Object.keys(PHRASE_DATA).forEach(themeKey => {
+    const meta  = THEME_META[themeKey] || { icon: '📖', short: themeKey };
+    const count = PHRASE_DATA[themeKey].length;
+    const div = document.createElement('div');
+    div.className = 'theme-card' + (GS.theme === themeKey ? ' selected' : '');
+    div.innerHTML = `
+      <div class="theme-icon">${meta.icon}</div>
+      <div class="theme-name">${escHtml(meta.short)}</div>
+      <div class="theme-count">${count} phrases</div>
+    `;
+    div.onclick = () => selectTheme(themeKey);
+    grid.appendChild(div);
+  });
+}
+
+/** selectTheme */
+function selectTheme(key) {
+  GS.theme = key;
+  renderThemeGrid();
+  playSound('click');
+}
+
+/* ============================================================
+   SECTION 8: IMPORT / EXPORT
+   ============================================================ */
+
+/** exportPlayers — saves as .mavimo file */
+function exportPlayers() {
+  const data = {
+    version: "1.0",
+    teams: [{
+      name: "Single Team",
+      logo: "X",
+      members: GS.players.map(p => p.name)
+    }]
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'players.mavimo';
+  a.click();
+  URL.revokeObjectURL(url);
+  playSound('click');
+}
+
+/** importPlayers — reads .mavimo / .json and extracts member names */
+function importPlayers(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const names = [];
+      if (data.teams && Array.isArray(data.teams)) {
+        data.teams.forEach(team => {
+          if (team.members && Array.isArray(team.members)) {
+            team.members.forEach(m => { if (m && typeof m === 'string') names.push(m.trim()); });
+          }
+        });
+      }
+      names.forEach(name => {
+        if (name && !GS.players.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+          GS.players.push({ id: genId(), name, score: 0, totalTime: 0, answers: [] });
+        }
+      });
+      renderPlayerList();
+      updateChairsToMatchPlayers();
+      showToast(`✅ Imported ${names.length} player(s)!`);
+      playSound('success');
+    } catch(err) {
+      showToast('❌ Invalid file format!');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+/* ============================================================
+   SECTION 9: GAME START
+   ============================================================ */
+
+/** startGame — validates and transitions to game screen */
+function startGame() {
+  if (GS.players.length < 1) return showToast('⚠️ Add at least 1 player!');
+  if (GS.chairs.length < 1)  return showToast('⚠️ Add at least 1 chair!');
+  if (!GS.theme)              return showToast('⚠️ Select a theme!');
+
+  // Stop menu music, start bg music
+  if (menuMusicAudio) { menuMusicAudio.pause(); menuMusicAudio = null; }
+  playRandomBgMusic();
+
+  // Prepare phrases
+  const pool = [...PHRASE_DATA[GS.theme]];
+  shuffleArray(pool);
+  GS.phrases = pool;
+  GS.usedPhraseIndexes = new Set();
+
+  GS.round = 1;
+  GS.usedWordsMap = {};
+  GS.usedPlayerIds = new Set();
+
+  // Reset player runtime state
+  GS.players.forEach(p => { p.score = 0; p.totalTime = 0; p.answers = []; });
+
+  showScreen('screen-game');
+  renderGameScreen();
+  // Wait for layout to settle so circle sizing is accurate
+  setTimeout(newRound, 80);
+}
+
+/* ============================================================
+   SECTION 10: ROUND LOGIC
+   ============================================================ */
+
+/**
+ * newRound — picks 4 new phrases, assigns chairs, renders
+ * Avoids repeating phrases when possible.
+ */
+function newRound() {
+  GS.doneChairs = new Set();
+
+  // Pick up to 4 unused phrases
+  const available = GS.phrases
+    .map((p, i) => ({p, i}))
+    .filter(x => !GS.usedPhraseIndexes.has(x.i));
+
+  if (available.length === 0) {
+    // All phrases used — end game
+    endGame();
+    return;
+  }
+
+  const picked = available.slice(0, 4);
+  picked.forEach(x => GS.usedPhraseIndexes.add(x.i));
+
+  // Parse phrases into objects
+  const parsedPhrases = picked.map((x, ci) => {
+    const raw   = x.p;
+    const match = raw.match(/\[\[([^\]]+)\]\]/);
+    const blank = match ? match[1] : '___';
+    const text  = raw.replace(/\[\[[^\]]+\]\]/, '[[___]]');
+    return { text, blank, phraseIdx: x.i, color: CHAIR_COLORS[ci] || CHAIR_COLORS[0], chairs: [] };
+  });
+
+  // Determine if there's a golden chair (odd number of chairs)
+  const totalChairs = GS.chairs.length;
+  const isOdd = (totalChairs % 2 !== 0) && parsedPhrases.length >= 1;
+  GS.goldenChair = isOdd ? GS.chairs[GS.chairs.length - 1] : null;
+
+  // Distribute chairs among phrases evenly
+  const regularChairs = isOdd
+    ? GS.chairs.slice(0, GS.chairs.length - 1)
+    : [...GS.chairs];
+
+  const numPhrases = parsedPhrases.length;
+  regularChairs.forEach((chair, idx) => {
+    parsedPhrases[idx % numPhrases].chairs.push(chair);
+  });
+
+  GS.currentPhrases = parsedPhrases;
+
+  renderPhrasesBar();
+  renderChairsCircle();
+  renderPlayerCards();
+  updateTopbar();
+
+  // Hide active panel, show waiting
+  document.getElementById('active-player-panel').classList.add('hidden');
+  document.getElementById('waiting-msg').classList.remove('hidden');
+  document.getElementById('btn-next-round').classList.add('hidden');
+  document.getElementById('timer-wrap').classList.add('hidden');
+
+  playSound('next');
+}
+
+/** nextRound — called when teacher clicks Next Round */
+function nextRound() {
+  GS.round++;
+  // Check if all phrases exhausted
+  if (GS.usedPhraseIndexes.size >= GS.phrases.length) {
+    endGame();
+    return;
+  }
+  newRound();
+  playSound('click');
+}
+
+/** updateTopbar */
+function updateTopbar() {
+  document.getElementById('topbar-round').textContent = GS.round;
+  const left = GS.phrases.length - GS.usedPhraseIndexes.size;
+  document.getElementById('topbar-phrases-left').textContent = left;
+  const meta = THEME_META[GS.theme] || {};
+  document.getElementById('topbar-theme').textContent = `${meta.icon||''} ${meta.short || GS.theme}`;
+}
+
+/* ============================================================
+   SECTION 11: RENDER — Phrases Bar
+   ============================================================ */
+
+/** renderPhrasesBar — renders the 4 phrase cards at the top */
+function renderPhrasesBar() {
+  const bar = document.getElementById('phrases-bar');
+  bar.innerHTML = '';
+  GS.currentPhrases.forEach(phr => {
+    const div = document.createElement('div');
+    div.className = `phrase-card phrase-${phr.color}`;
+    const display = phr.text.replace('[[___]]', `<span class="phrase-blank">___</span>`);
+    const chairList = phr.chairs.join(', ');
+    div.innerHTML = `
+      <div class="phrase-label">Phrase · ${phr.color.toUpperCase()}</div>
+      <div class="phrase-text">${display}</div>
+      <div class="phrase-chairs">🪑 ${chairList || (GS.goldenChair ? '' : '—')}</div>
+    `;
+    bar.appendChild(div);
+  });
+}
+
+/* ============================================================
+   SECTION 12: RENDER — Chairs Circle
+   ============================================================ */
+
+/** renderChairsCircle — places chair nodes in a circle */
+function renderChairsCircle() {
+  const wrap   = document.getElementById('chairs-circle');
+  const wrapEl = document.getElementById('chairs-circle-wrap');
+  wrap.innerHTML = '';
+
+  const total    = GS.chairs.length;
+  const wSize    = wrapEl.offsetWidth || 460;
+  const cx       = wSize / 2;
+  const cy       = wSize / 2;
+  const radius   = wSize * 0.42;
+
+  GS.chairs.forEach((letter, idx) => {
+    const angle  = (2 * Math.PI * idx / total) - (Math.PI / 2);
+    const x      = cx + radius * Math.cos(angle);
+    const y      = cy + radius * Math.sin(angle);
+
+    const node   = document.createElement('div');
+    node.className = 'chair-node';
+    node.dataset.letter = letter;
+    node.style.left = `${x}px`;
+    node.style.top  = `${y}px`;
+    node.style.transform = 'translate(-50%, -50%)';
+
+    // Determine color
+    const isGolden = letter === GS.goldenChair;
+    let bgColor = '#2a2e45';
+    let borderColor = 'rgba(255,255,255,0.15)';
+    if (!isGolden) {
+      const phr = GS.currentPhrases.find(p => p.chairs.includes(letter));
+      if (phr) {
+        bgColor = hexAlpha(COLOR_HEX[phr.color], 0.3);
+        borderColor = COLOR_HEX[phr.color];
+      }
+    }
+
+    const isDone = GS.doneChairs.has(letter);
+    const playerOnChair = GS.players.find(p => p._currentChair === letter);
+
+    node.innerHTML = `
+      <div class="chair-circle ${isGolden ? 'golden' : ''} ${isDone ? 'used-chair' : ''}"
+           style="background:${isGolden ? '' : bgColor};border-color:${isGolden ? '' : borderColor};">
+        ${letter}
+      </div>
+      <div class="chair-player-label">${playerOnChair ? escHtml(playerOnChair.name.split(' ')[0]) : ''}</div>
+    `;
+
+    // Drop target for drag
+    node.addEventListener('dragover', e => {
+      e.preventDefault();
+      node.classList.add('drop-target');
+    });
+    node.addEventListener('dragleave', () => node.classList.remove('drop-target'));
+    node.addEventListener('drop', e => {
+      e.preventDefault();
+      node.classList.remove('drop-target');
+      const playerId = e.dataTransfer.getData('playerId');
+      assignPlayerToChair(playerId, letter);
+    });
+
+    wrap.appendChild(node);
+  });
+}
+
+/* ============================================================
+   SECTION 13: RENDER — Player Cards (side panels)
+   ============================================================ */
+
+/** renderPlayerCards — splits players L/R and renders draggable cards */
+function renderPlayerCards() {
+  const leftPanel  = document.getElementById('players-left');
+  const rightPanel = document.getElementById('players-right');
+  leftPanel.innerHTML = '';
+  rightPanel.innerHTML = '';
+
+  GS.players.forEach((player, idx) => {
+    const card = document.createElement('div');
+    card.className = 'player-card' + (GS.usedPlayerIds.has(player.id) ? ' used' : '');
+    card.draggable = !GS.usedPlayerIds.has(player.id);
+    card.dataset.playerId = player.id;
+    card.innerHTML = `
+      <div class="pc-name">${escHtml(player.name)}</div>
+      <div class="pc-score">⭐ ${player.score} pts</div>
+    `;
+
+    // Drag events
+    card.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('playerId', player.id);
+      card.classList.add('dragging');
+      const ghost = document.getElementById('drag-ghost');
+      ghost.textContent = player.name;
+      ghost.style.display = 'block';
+      e.dataTransfer.setDragImage(ghost, 50, 20);
+      playSound('drag');
+    });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+      document.getElementById('drag-ghost').style.display = 'none';
+    });
+
+    if (idx % 2 === 0) leftPanel.appendChild(card);
+    else               rightPanel.appendChild(card);
+  });
+}
+
+/* ============================================================
+   SECTION 14: PLAYER TURN
+   ============================================================ */
+
+/**
+ * assignPlayerToChair — called when player card is dropped on a chair
+ * @param {string} playerId
+ * @param {string} chairLetter
+ */
+function assignPlayerToChair(playerId, chairLetter) {
+  if (GS.doneChairs.has(chairLetter)) {
+    showToast('⚠️ This chair is already done for this round!');
+    return;
+  }
+  if (GS.activePlayer) {
+    showToast('⚠️ Finish the current turn first!');
+    return;
+  }
+
+  const player = GS.players.find(p => p.id === playerId);
+  if (!player) return;
+
+  GS.activePlayer = player;
+  GS.activeChair  = chairLetter;
+  player._currentChair = chairLetter;
+
+  playSound('drop');
+
+  // Find phrase for this chair
+  const isGolden = chairLetter === GS.goldenChair;
+  const phrase   = isGolden ? null : GS.currentPhrases.find(p => p.chairs.includes(chairLetter));
+
+  // Show active panel
+  const panel = document.getElementById('active-player-panel');
+  panel.classList.remove('hidden');
+  document.getElementById('waiting-msg').classList.add('hidden');
+  document.getElementById('ap-name').textContent = player.name;
+  document.getElementById('ap-chair-badge').textContent = `Chair ${chairLetter}`;
+  document.getElementById('ap-blank-input').value = '';
+
+  if (isGolden) {
+    document.getElementById('ap-phrase').innerHTML =
+      `<span style="color:var(--gold);">⭐ Golden Chair!</span> Say <em>any word in English</em> to earn points!`;
+    document.getElementById('ap-phrase-badge').textContent = 'Golden Chair ⭐';
+    document.getElementById('ap-phrase-badge').className = 'badge badge-gold';
+    document.getElementById('ap-blank-input').placeholder = 'Type the word they said…';
+  } else if (phrase) {
+    const display = phrase.text.replace('[[___]]', `<span style="border-bottom:2px solid currentColor;padding:0 8px;font-weight:800;">___</span>`);
+    document.getElementById('ap-phrase').innerHTML = display;
+    document.getElementById('ap-phrase-badge').textContent = `${phrase.color.toUpperCase()} phrase`;
+    document.getElementById('ap-phrase-badge').className = `badge badge-${phrase.color === 'brown' ? 'gold' : phrase.color === 'green' ? 'green' : phrase.color === 'red' ? 'red' : 'blue'}`;
+    document.getElementById('ap-blank-input').placeholder = 'Type the word they said…';
+  }
+
+  // Redraw circle
+  renderChairsCircle();
+
+  // Start timer
+  startTimer(isGolden, phrase);
+}
+
+/* ============================================================
+   SECTION 15: TIMER
+   ============================================================ */
+
+/** startTimer — countdown from 20 seconds */
+function startTimer(isGolden, phrase) {
+  clearInterval(GS.timerInterval);
+  GS.timerValue = 20;
+  GS.turnStartTime = Date.now();
+
+  const wrap   = document.getElementById('timer-wrap');
+  const fg     = document.getElementById('timer-fg');
+  const numEl  = document.getElementById('timer-number');
+  const total  = 2 * Math.PI * 30; // circumference r=30
+  wrap.classList.remove('hidden');
+
+  /** updateTimerVisual */
+  function updateTimerVisual() {
+    const pct = GS.timerValue / 20;
+    fg.style.strokeDashoffset = total * (1 - pct);
+    numEl.textContent = GS.timerValue;
+    // Color transitions: green→yellow→red
+    if (pct > 0.6)      fg.style.stroke = '#55efc4';
+    else if (pct > 0.3) fg.style.stroke = '#f7c948';
+    else                fg.style.stroke = '#ff6b6b';
+  }
+  updateTimerVisual();
+
+  GS.timerInterval = setInterval(() => {
+    GS.timerValue--;
+    updateTimerVisual();
+    if (GS.timerValue <= 5) playSound('timer_tick');
+    if (GS.timerValue <= 0) {
+      clearInterval(GS.timerInterval);
+      playSound('timer_end');
+      markAnswer('no-answer');
+    }
+  }, 1000);
+}
+
+/** stopTimer */
+function stopTimer() {
+  clearInterval(GS.timerInterval);
+  document.getElementById('timer-wrap').classList.add('hidden');
+}
+
+/* ============================================================
+   SECTION 16: SCORING
+   ============================================================ */
+
+/**
+ * calculateScore — computes points for a turn
+ * @param {string} word - the word the student said
+ * @param {string} chairLetter - the chair letter
+ * @param {Object|null} phrase - the phrase object
+ * @param {number} timeLeft - seconds remaining
+ * @returns {Object} score breakdown
+ */
+function calculateScore(word, chairLetter, phrase, timeLeft) {
+  if (!word) return { total: 0, time: 0, unique: 0, chair: 0, complexity: 0, exact: 0 };
+
+  const w = word.trim().toLowerCase();
+  if (!w) return { total: 0, time: 0, unique: 0, chair: 0, complexity: 0, exact: 0 };
+
+  // 1. Time points
+  const timePoints = Math.max(1, timeLeft);
+
+  // 2. Uniqueness
+  const alreadyUsed = GS.usedWordsMap[w] && GS.usedWordsMap[w].length > 0;
+  const uniquePoints = alreadyUsed ? 30 : 60;
+
+  // 3. Chair bonus (word starts with chair letter)
+  const chairBonus = (w[0].toUpperCase() === chairLetter) ? 1 : 0;
+
+  // 4. Complexity (length)
+  const complexityPoints = w.length;
+
+  // 5. Exact match
+  const exactMatch = phrase && phrase.blank && w === phrase.blank.toLowerCase() ? 1 : 0;
+
+  // Base total before multipliers
+  let total = timePoints + uniquePoints + complexityPoints;
+  if (chairBonus)  total *= 2;
+  if (exactMatch)  total *= 2;
+
+  return {
+    total:      Math.round(total),
+    time:       timePoints,
+    unique:     uniquePoints,
+    chair:      chairBonus,
+    complexity: complexityPoints,
+    exact:      exactMatch,
+  };
+}
+
+/* ============================================================
+   SECTION 17: MARK ANSWER
+   ============================================================ */
+
+/**
+ * markAnswer — teacher presses Correct / Incorrect / No Answer
+ * @param {'correct'|'incorrect'|'no-answer'} result
+ */
+function markAnswer(result) {
+  if (!GS.activePlayer) return;
+
+  stopTimer();
+
+  const player      = GS.activePlayer;
+  const chairLetter = GS.activeChair;
+  const isGolden    = chairLetter === GS.goldenChair;
+  const phrase      = isGolden ? null : GS.currentPhrases.find(p => p.chairs.includes(chairLetter));
+  const word        = document.getElementById('ap-blank-input').value.trim();
+  const timeLeft    = GS.timerValue;
+  const elapsed     = Math.round((Date.now() - GS.turnStartTime) / 1000);
+
+  player.totalTime += elapsed;
+
+  let earned = 0;
+  let scoreBreakdown = null;
+
+  if (result === 'correct') {
+    const sc = calculateScore(word, chairLetter, phrase, timeLeft);
+    earned = sc.total;
+    scoreBreakdown = sc;
+
+    // Register word
+    if (word) {
+      const wl = word.toLowerCase();
+      if (!GS.usedWordsMap[wl]) GS.usedWordsMap[wl] = [];
+      GS.usedWordsMap[wl].push(player.name);
+    }
+
+    player.answers.push({ chair: chairLetter, word, result: 'correct', score: earned, phrase: phrase?.text });
+    player.score += earned;
+
+    // Flash + confetti
+    flashScreen('green');
+    launchConfetti(150);
+    playSound('success');
+    showSuccessPopup(player.name, earned, scoreBreakdown, word);
+
+  } else if (result === 'incorrect') {
+    earned = 30; // mercy points
+    player.answers.push({ chair: chairLetter, word, result: 'incorrect', score: earned, phrase: phrase?.text });
+    player.score += earned;
+    flashScreen('red');
+    playSound('fail');
+    showToast(`😬 Incorrect! ${player.name} gets 30 mercy points.`);
+
+  } else {
+    // no-answer
+    player.answers.push({ chair: chairLetter, word: '', result: 'no-answer', score: 0, phrase: phrase?.text });
+    flashScreen('red');
+    playSound('fail');
+    showToast(`🤐 No answer from ${player.name}. 0 points.`);
+  }
+
+  // Mark this chair as done
+  GS.doneChairs.add(chairLetter);
+  GS.usedPlayerIds.add(player.id);
+  player._currentChair = null;
+  GS.activePlayer = null;
+  GS.activeChair  = null;
+
+  // Re-render
+  renderPlayerCards();
+  renderChairsCircle();
+  document.getElementById('active-player-panel').classList.add('hidden');
+  document.getElementById('waiting-msg').classList.remove('hidden');
+
+  // Check if round is complete (all chairs done)
+  const allDone = GS.chairs.every(c => GS.doneChairs.has(c));
+  if (allDone) {
+    setTimeout(() => {
+      showRanking(true);
+    }, result === 'correct' ? 2500 : 1200);
+  }
+}
+
+/* ============================================================
+   SECTION 18: SUCCESS POPUP
+   ============================================================ */
+
+/** showSuccessPopup — shows animated score breakdown */
+function showSuccessPopup(name, total, sc, word) {
+  const root = document.getElementById('overlay-root');
+  root.innerHTML = `
+    <div class="overlay" id="success-overlay" onclick="closeSuccessPopup()">
+      <div class="popup" onclick="event.stopPropagation()" style="text-align:center;max-width:500px;">
+        <div style="font-size:3rem;margin-bottom:8px;animation:bounceIn 0.5s both;">🎉</div>
+        <div class="popup-title">Correct!</div>
+        <div style="font-size:1.1rem;margin-bottom:6px;font-weight:700;">
+          ${escHtml(name)} said: <span style="color:var(--accent);font-family:'Fredoka One',cursive;font-size:1.3rem;">${escHtml(word)}</span>
+        </div>
+        <div style="font-family:'Fredoka One',cursive;font-size:3rem;color:var(--gold);margin:12px 0;">
+          +${total} pts
+        </div>
+        <div class="score-detail-cards" id="score-detail-cards"></div>
+        <button class="btn btn-success" style="margin-top:20px;" onclick="closeSuccessPopup()">✅ Continue</button>
+      </div>
+    </div>
+  `;
+
+  // Animate score cards with delay
+  const cards = [
+    { label: '⏱ Time',       value: `+${sc.time}` },
+    { label: '💡 Uniqueness', value: `+${sc.unique}` },
+    { label: '🔤 Complexity', value: `+${sc.complexity}` },
+    { label: '🪑 Chair x2',  value: sc.chair  ? '✅' : '—', highlight: sc.chair },
+    { label: '🎯 Exact x2',  value: sc.exact  ? '✅' : '—', highlight: sc.exact },
+  ];
+
+  const container = document.getElementById('score-detail-cards');
+  cards.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'score-card';
+    div.style.animationDelay = `${i * 0.1}s`;
+    if (c.highlight) div.style.borderColor = 'var(--gold)';
+    div.innerHTML = `<div class="sc-label">${c.label}</div><div class="sc-value">${c.value}</div>`;
+    container.appendChild(div);
+  });
+
+  playSound('ranking');
+}
+
+/** closeSuccessPopup */
+function closeSuccessPopup() {
+  document.getElementById('overlay-root').innerHTML = '';
+}
+
+/* ============================================================
+   SECTION 19: RANKING POPUP
+   ============================================================ */
+
+/** showRanking — shows top 5 ranking */
+function showRanking(isRoundEnd) {
+  playSound('ranking');
+  const sorted = [...GS.players].sort((a,b) => b.score - a.score).slice(0, 5);
+  const posLabels = ['🥇','🥈','🥉','4️⃣','5️⃣'];
+
+  const root = document.getElementById('overlay-root');
+  root.innerHTML = `
+    <div class="overlay">
+      <div class="popup" style="max-width:560px;">
+        <div class="popup-title">${isRoundEnd ? '🏁 Round Complete!' : '🏆 Ranking'}</div>
+        <div class="ranking-list" id="ranking-list"></div>
+        <div style="text-align:center;margin-top:20px;display:flex;gap:12px;justify-content:center;">
+          ${isRoundEnd
+            ? `<button class="btn btn-primary btn-lg" onclick="closeRankingAndNext()">Next Round ➡️</button>`
+            : `<button class="btn btn-muted" onclick="closeRanking()">Close</button>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+
+  const list = document.getElementById('ranking-list');
+  sorted.forEach((p, i) => {
+    const item = document.createElement('div');
+    item.className = 'ranking-item';
+    item.style.animationDelay = `${i * 0.08}s`;
+    item.innerHTML = `
+      <div class="rank-pos ${i<3?'r'+(i+1):''}">${posLabels[i] || i+1}</div>
+      <div class="rank-name">${escHtml(p.name)}</div>
+      <div class="rank-score">${p.score} pts</div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function closeRanking() {
+  document.getElementById('overlay-root').innerHTML = '';
+}
+function closeRankingAndNext() {
+  closeRanking();
+  nextRound();
+}
+
+/* ============================================================
+   SECTION 20: END GAME
+   ============================================================ */
+
+let _endPhase = 0;
+
+/** endGame — transitions to end screen */
+function endGame() {
+  stopTimer();
+  stopMusic();
+  playSound('win');
+  launchConfetti(200);
+
+  // Apply final bonuses
+  applyFinalBonuses();
+
+  _endPhase = 0;
+  showScreen('screen-end');
+  renderEndPhase();
+}
+
+/** applyFinalBonuses — unique words and speed bonuses */
+function applyFinalBonuses() {
+  // +30 per unique word used by each player
+  Object.entries(GS.usedWordsMap).forEach(([word, names]) => {
+    if (names.length === 1) {
+      const player = GS.players.find(p => p.name === names[0]);
+      if (player) player._uniqueBonus = (player._uniqueBonus || 0) + 30;
+    }
+  });
+
+  // Speed bonus: rank by totalTime ascending (faster = better)
+  const ranked = [...GS.players]
+    .filter(p => p.totalTime > 0)
+    .sort((a,b) => a.totalTime - b.totalTime);
+  const speedBonuses = [50, 40, 30, 20, 10];
+  ranked.slice(0, 5).forEach((p, i) => {
+    p._speedBonus = speedBonuses[i] || 0;
+  });
+
+  // Apply bonuses
+  GS.players.forEach(p => {
+    p._baseScore   = p.score;
+    p.score       += (p._uniqueBonus || 0) + (p._speedBonus || 0);
+  });
+}
+
+/**
+ * renderEndPhase — shows the sequential end screens
+ * Phase 0: Score count-up
+ * Phase 1: Speed leaderboard
+ * Phase 2: Unique words table
+ * Phase 3: Final podium
+ */
+function renderEndPhase() {
+  const content  = document.getElementById('end-content');
+  const titleEl  = document.getElementById('end-title');
+  const btnEl    = document.getElementById('end-continue-btn');
+
+  content.innerHTML = '';
+
+  const sorted = [...GS.players].sort((a,b) => b.score - a.score);
+
+  if (_endPhase === 0) {
+    titleEl.textContent = '🏆 Final Scores!';
+    titleEl.style.background = 'linear-gradient(135deg,var(--accent),var(--accent2))';
+    titleEl.style['-webkit-background-clip'] = 'text';
+    titleEl.style['-webkit-text-fill-color'] = 'transparent';
+    content.innerHTML = `<div class="ranking-list" id="end-ranking-list" style="max-width:500px;margin:0 auto;"></div>`;
+    const list = document.getElementById('end-ranking-list');
+    const posLabels = ['🥇','🥈','🥉','4️⃣','5️⃣'];
+    sorted.forEach((p, i) => {
+      const item = document.createElement('div');
+      item.className = 'ranking-item';
+      item.style.animationDelay = `${i * 0.1}s`;
+      item.innerHTML = `
+        <div class="rank-pos ${i<3?'r'+(i+1):''}">${posLabels[i]||i+1}</div>
+        <div class="rank-name">${escHtml(p.name)}</div>
+        <div class="rank-score count-up" data-target="${p._baseScore || p.score}">0</div>
+        <span style="color:var(--text-muted);font-size:0.8rem;margin-left:2px;">pts</span>
+      `;
+      list.appendChild(item);
+    });
+    // Animate count-ups
+    animateCountUps();
+    btnEl.textContent = 'Speed Bonus ➡️';
+    playSound('ranking');
+
+  } else if (_endPhase === 1) {
+    titleEl.textContent = '⚡ Speed Bonus!';
+    const speedRanked = [...GS.players]
+      .filter(p => p._speedBonus)
+      .sort((a,b) => b._speedBonus - a._speedBonus);
+    content.innerHTML = `
+      <div style="max-width:500px;margin:0 auto;">
+        <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;">Fastest responders get bonus points!</p>
+        <div class="ranking-list">
+          ${speedRanked.map((p,i) => `
+            <div class="ranking-item" style="animation-delay:${i*0.1}s">
+              <div style="font-size:1.5rem">${['🥇','🥈','🥉','4️⃣','5️⃣'][i]||i+1}</div>
+              <div class="rank-name">${escHtml(p.name)}</div>
+              <div style="color:var(--text-muted);font-size:0.85rem;">⏱ ${p.totalTime}s total</div>
+              <div class="rank-score" style="color:var(--green);">+${p._speedBonus} pts</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    btnEl.textContent = 'Unique Words ➡️';
+    playSound('bonus');
+
+  } else if (_endPhase === 2) {
+    titleEl.textContent = '💬 Unique Words!';
+    const uniqueEntries = Object.entries(GS.usedWordsMap)
+      .filter(([w, names]) => names.length === 1)
+      .map(([w, names]) => ({ word: w, player: names[0] }))
+      .sort((a,b) => a.word.localeCompare(b.word));
+
+    content.innerHTML = `
+      <div style="max-width:600px;margin:0 auto;max-height:380px;overflow-y:auto;">
+        <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;">
+          These words were used by only one student — bonus points awarded!
+        </p>
+        <table class="words-table">
+          <thead><tr><th>Word</th><th>Student</th></tr></thead>
+          <tbody>
+            ${uniqueEntries.length > 0
+              ? uniqueEntries.map(e => `
+                  <tr>
+                    <td><strong>${escHtml(e.word)}</strong></td>
+                    <td>${escHtml(e.player)}</td>
+                  </tr>
+                `).join('')
+              : `<tr><td colspan="2" style="color:var(--text-muted);text-align:center;">No unique words this game!</td></tr>`
+            }
+          </tbody>
+        </table>
+      </div>
+    `;
+    btnEl.textContent = 'See Winners ➡️';
+    playSound('bonus');
+
+  } else if (_endPhase === 3) {
+    titleEl.textContent = '🏆 Winner!';
+    launchConfetti(300);
+    playSound('win');
+
+    const top5 = sorted.slice(0, 5);
+    const podiumOrder = top5.length >= 3
+      ? [top5[1], top5[0], top5[2], ...top5.slice(3)]
+      : top5;
+
+    const heights = [130, 180, 100, 80, 60];
+    const posColors = ['#c0c0c0','#ffd700','#cd7f32','#a29bfe','#74b9ff'];
+    const posEmojis = ['🥈','🥇','🥉','4️⃣','5️⃣'];
+
+    content.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:24px;width:100%;">
+        <div class="podium" style="width:100%;max-width:700px;justify-content:center;align-items:flex-end;">
+          ${podiumOrder.map((p,i) => {
+            const realIdx = sorted.indexOf(p);
+            const h = heights[realIdx] || 60;
+            return `
+              <div class="podium-item" style="animation-delay:${i*0.15}s">
+                <div class="podium-emoji">${posEmojis[realIdx]||''}</div>
+                <div class="podium-name">${escHtml(p.name)}</div>
+                <div class="podium-score">${p.score} pts</div>
+                <div class="podium-block" style="width:110px;height:${h}px;background:${posColors[realIdx]||'#555'}20;border:2px solid ${posColors[realIdx]||'#555'};">${realIdx+1}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div style="max-width:500px;width:100%;">
+          <div class="ranking-list">
+            ${sorted.map((p,i) => `
+              <div class="ranking-item" style="animation-delay:${i*0.07}s">
+                <div class="rank-pos ${i<3?'r'+(i+1):''}">${['🥇','🥈','🥉'][i]||i+1}</div>
+                <div class="rank-name">${escHtml(p.name)}</div>
+                <div class="rank-score">${p.score} pts</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    btnEl.textContent = '🔄 Play Again';
+  }
+}
+
+/** endContinue — advances end phase */
+function endContinue() {
+  if (_endPhase < 3) {
+    _endPhase++;
+    renderEndPhase();
+    playSound('click');
+  } else {
+    // Play again
+    location.reload();
+  }
+}
+
+/** endGameEarly */
+function endGameEarly() {
+  if (confirm('End the game now?')) endGame();
+}
+
+/* ============================================================
+   SECTION 21: COUNT-UP ANIMATION
+   ============================================================ */
+
+/** animateCountUps — animates all .count-up elements */
+function animateCountUps() {
+  const els = document.querySelectorAll('.count-up');
+  els.forEach(el => {
+    const target = parseInt(el.dataset.target) || 0;
+    let current  = 0;
+    const step   = Math.max(1, Math.ceil(target / 60));
+    const iv = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current;
+      if (current >= target) clearInterval(iv);
+    }, 25);
+  });
+}
+
+/* ============================================================
+   SECTION 22: SCREEN FLASH
+   ============================================================ */
+
+/** flashScreen — brief color flash on result */
+function flashScreen(color) {
+  const el = document.getElementById('result-flash');
+  el.className = `result-flash ${color} show`;
+  setTimeout(() => el.classList.remove('show'), 700);
+}
+
+/* ============================================================
+   SECTION 23: UTILITIES
+   ============================================================ */
+
+/** showScreen — show a screen, hide others */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.toggle('hidden', s.id !== id);
+  });
+}
+
+/** renderGameScreen — initial game screen setup */
+function renderGameScreen() {
+  // Clear panels
+  document.getElementById('players-left').innerHTML = '';
+  document.getElementById('players-right').innerHTML = '';
+  document.getElementById('phrases-bar').innerHTML = '';
+  document.getElementById('chairs-circle').innerHTML = '';
+  updateTopbar();
+  // Give layout time to settle before circle renders
+  setTimeout(() => {}, 50);
+}
+
+/** genId — generates a random unique ID */
+function genId() {
+  return Math.random().toString(36).substr(2, 9);
+}
+
+/** escHtml — escapes HTML entities */
+function escHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+/** shuffleArray — Fisher-Yates in place */
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** hexAlpha — convert hex + alpha to rgba string */
+function hexAlpha(hex, alpha) {
+  const r = parseInt(hex.slice(1,3), 16);
+  const g = parseInt(hex.slice(3,5), 16);
+  const b = parseInt(hex.slice(5,7), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+/** showToast — brief bottom toast */
+function showToast(msg, duration = 2500) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), duration);
+}
+
+/* ============================================================
+   SECTION 24: INIT
+   ============================================================ */
+
+/** init — called on page load */
+function init() {
+  // Set default theme
+  GS.theme = Object.keys(PHRASE_DATA)[0];
+
+  // Render setup UI
+  renderThemeGrid();
+  renderPlayerList();
+  updateChairsToMatchPlayers();
+
+  // Start menu music
+  playMenuMusic();
+
+  showScreen('screen-setup');
+}
+
+// Kick off
+init();
+
+// Re-render circle on resize if game is active
+window.addEventListener('resize', () => {
+  if (!document.getElementById('screen-game').classList.contains('hidden')) {
+    if (GS.currentPhrases && GS.currentPhrases.length > 0) {
+      renderChairsCircle();
+    }
+  }
+});
+</script>
+</body>
+</html>
