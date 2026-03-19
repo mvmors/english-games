@@ -299,15 +299,18 @@ select.input option { background: var(--surface2); }
 #screen-game {
   background: radial-gradient(ellipse at 50% 0%, #0f1535 0%, var(--bg) 70%);
   display: grid;
-  grid-template-columns: 220px 1fr 220px;
+  grid-template-columns: 200px 1fr 200px;
   grid-template-rows: auto 1fr auto;
+  width: 100vw;
   height: 100vh;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 /* Top Bar */
 .game-topbar {
-  grid-column: 1/-1;
+  grid-column: 1 / 4;
+  grid-row: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -338,12 +341,16 @@ select.input option { background: var(--surface2); }
 
 /* Players Side Panels */
 .players-panel {
+  grid-row: 2;
   padding: 12px 10px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
+#players-left  { grid-column: 1; grid-row: 2; }
+#players-right { grid-column: 3; grid-row: 2; }
 .player-card {
   background: var(--surface);
   border: 2px solid rgba(255,255,255,0.07);
@@ -363,13 +370,17 @@ select.input option { background: var(--surface2); }
 
 /* Center Game Area */
 .game-center {
+  grid-column: 2;
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 12px;
   padding: 12px;
   position: relative;
+  overflow: hidden;
+  min-width: 0;
 }
 
 /* Phrases Bar */
@@ -378,37 +389,76 @@ select.input option { background: var(--surface2); }
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   width: 100%;
+  transition: all 0.5s ease;
+}
+/* When a turn is active, non-active phrase cards slide out */
+.phrases-bar.turn-active .phrase-card:not(.phrase-active) {
+  opacity: 0;
+  pointer-events: none;
+}
+.phrases-bar.turn-active .phrase-card.phrase-active {
+  grid-column: 1 / -1;
+  transform: scale(1.04);
 }
 .phrase-card {
   border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  line-height: 1.4;
+  padding: 14px 18px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.45;
   border: 2px solid transparent;
   position: relative;
+  transition: transform 0.5s cubic-bezier(0.4,0,0.2,1),
+              opacity 0.4s ease,
+              box-shadow 0.2s ease;
+  cursor: default;
+}
+.phrase-card:hover {
+  box-shadow: 0 0 0 3px currentColor;
+  z-index: 2;
 }
 .phrase-card .phrase-chairs {
-  margin-top: 6px;
-  font-size: 0.75rem;
-  font-weight: 800;
+  margin-top: 10px;
+  font-size: 1.6rem;
+  font-weight: 900;
   font-family: 'Fredoka One', cursive;
-  letter-spacing: 1px;
+  letter-spacing: 4px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.phrase-chair-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  font-size: 1.1rem;
+  font-family: 'Fredoka One', cursive;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.phrase-chair-letter:hover {
+  transform: scale(1.3);
+  box-shadow: 0 0 12px currentColor;
 }
 .phrase-card .phrase-label {
   font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
-  opacity: 0.7;
-  margin-bottom: 4px;
+  letter-spacing: 2px;
+  opacity: 0.6;
+  margin-bottom: 6px;
+  font-family: 'Baloo 2', cursive;
 }
-.phrase-card .phrase-text { font-size: 0.92rem; }
+.phrase-card .phrase-text { font-size: 1.5rem; line-height: 1.5; }
 .phrase-card .phrase-blank {
   display: inline-block;
-  border-bottom: 2px solid currentColor;
-  min-width: 60px;
+  border-bottom: 3px solid currentColor;
+  min-width: 80px;
   text-align: center;
-  font-weight: 800;
+  font-weight: 900;
+  padding: 0 6px;
 }
 
 .phrase-red   { background: rgba(255,107,107,0.12); border-color: rgba(255,107,107,0.35); color: #ffaaaa; }
@@ -419,21 +469,34 @@ select.input option { background: var(--surface2); }
 /* Chair Circle */
 .chairs-circle-wrap {
   position: relative;
-  width: min(460px, 42vw);
-  height: min(460px, 42vw);
-  flex-shrink: 0;
+  /* Size based on the available center column space */
+  width: 100%;
+  max-width: 480px;
+  /* Maintain square aspect ratio using padding trick */
+  aspect-ratio: 1 / 1;
+  flex-shrink: 1;
+  min-height: 0;
+}
+#chairs-circle {
+  position: absolute;
+  inset: 0;
 }
 .chair-node {
   position: absolute;
-  transform-origin: center;
+  left: 50%;
+  top: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   cursor: pointer;
-  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  transition: filter 0.2s;
+  z-index: 1;
 }
-.chair-node:hover { transform: scale(1.15) !important; }
+.chair-node:hover {
+  filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+  z-index: 5;
+}
 .chair-circle {
   width: 52px; height: 52px;
   border-radius: 50%;
@@ -466,6 +529,33 @@ select.input option { background: var(--surface2); }
   margin-top: 3px;
 }
 
+/* Chair hover — highlight matching phrase card */
+.chair-node:hover .chair-circle { transform: scale(1.22); }
+.chair-node.chair-hovered-red .chair-circle    { box-shadow: 0 0 20px #ff6b6b, 0 0 40px rgba(255,107,107,0.4); }
+.chair-node.chair-hovered-green .chair-circle  { box-shadow: 0 0 20px #55efc4, 0 0 40px rgba(85,239,196,0.4); }
+.chair-node.chair-hovered-blue .chair-circle   { box-shadow: 0 0 20px #74b9ff, 0 0 40px rgba(116,185,255,0.4); }
+.chair-node.chair-hovered-brown .chair-circle  { box-shadow: 0 0 20px #d4a853, 0 0 40px rgba(212,168,83,0.4); }
+
+/* Chair states during a turn */
+.chair-node.spinning-out {
+  transition: transform 0.4s cubic-bezier(0.4,0,1,1), opacity 0.4s ease;
+  pointer-events: none;
+}
+.chair-node.active-center {
+  transition: transform 0.5s cubic-bezier(0.34,1.4,0.64,1), opacity 0.3s ease;
+  z-index: 10;
+  pointer-events: none;
+  /* Shift upward so the zoomed letter stays visible above the answer panel */
+  --center-offset-y: -28%;
+}
+.chair-node.active-center .chair-circle {
+  box-shadow: 0 0 40px rgba(255,255,255,0.4), 0 0 80px rgba(247,201,72,0.3);
+}
+.chair-node.spinning-in {
+  transition: transform 0.45s cubic-bezier(0.34,1.4,0.64,1), opacity 0.35s ease;
+  pointer-events: none;
+}
+
 /* Drop zone on chair node */
 .chair-node.drop-target .chair-circle {
   box-shadow: 0 0 20px rgba(247,201,72,0.8);
@@ -475,7 +565,8 @@ select.input option { background: var(--surface2); }
 
 /* Bottom Controls */
 .game-bottom {
-  grid-column: 1/-1;
+  grid-column: 1 / 4;
+  grid-row: 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -506,44 +597,77 @@ select.input option { background: var(--surface2); }
   font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: var(--text);
 }
 
-/* Active Player Panel */
+/* Active Player Panel — full bottom overlay during a turn */
 .active-player-panel {
-  background: var(--surface);
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(900px, 92vw);
+  background: rgba(18, 20, 38, 0.97);
   border: 2px solid var(--accent4);
-  border-radius: var(--radius);
-  padding: 16px 24px;
-  min-width: 340px;
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  padding: 28px 36px 32px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  animation: panelPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  gap: 16px;
+  z-index: 500;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 -20px 60px rgba(0,0,0,0.7), 0 0 40px rgba(162,155,254,0.15);
+  animation: panelSlideUp 0.45s cubic-bezier(0.34,1.2,0.64,1);
 }
-@keyframes panelPop {
-  from { opacity: 0; transform: scale(0.8); }
-  to   { opacity: 1; transform: scale(1); }
+@keyframes panelSlideUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(100%); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+/* Backdrop blur behind active panel */
+.active-player-panel::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(4px);
+  z-index: -1;
+  pointer-events: none;
+}
+.active-player-panel .ap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 .active-player-panel .ap-name {
   font-family: 'Fredoka One', cursive;
-  font-size: 1.5rem;
+  font-size: 2rem;
   color: var(--accent);
+  letter-spacing: 1px;
 }
 .active-player-panel .ap-phrase {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 2rem;
+  font-weight: 700;
   line-height: 1.5;
+  color: var(--text);
+  padding: 12px 0 4px;
+  border-top: 1px solid rgba(255,255,255,0.08);
 }
 .active-player-panel .ap-blank-input {
   font-family: 'Baloo 2', cursive;
-  font-size: 1.1rem;
+  font-size: 1.4rem;
   background: var(--surface2);
   border: 2px solid var(--accent4);
   border-radius: var(--radius-sm);
   color: var(--text);
-  padding: 10px 14px;
+  padding: 12px 18px;
   outline: none;
   width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.ap-actions { display: flex; gap: 8px; }
+.active-player-panel .ap-blank-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(247,201,72,0.2);
+}
+.ap-actions { display: flex; gap: 12px; }
+.ap-actions .btn { flex: 1; font-size: 1.1rem; padding: 14px; }
 
 /* ============================================================
    RANKING POPUP / OVERLAY
@@ -653,19 +777,213 @@ select.input option { background: var(--surface2); }
 }
 
 /* ============================================================
-   END SCREENS
+   PRE-ROUND SCREEN (phrase preview + countdown)
    ============================================================ */
+#preround-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 40px;
+  animation: preroundIn 0.5s cubic-bezier(0.34,1.2,0.64,1);
+}
+@keyframes preroundIn {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.preround-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  color: var(--text-muted);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+.preround-phrases {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 1000px;
+}
+.preround-phrase-card {
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  border: 2px solid transparent;
+  animation: phraseReveal 0.4s cubic-bezier(0.34,1.4,0.64,1) both;
+}
+.preround-phrase-card:nth-child(1) { animation-delay: 0.05s; }
+.preround-phrase-card:nth-child(2) { animation-delay: 0.15s; }
+.preround-phrase-card:nth-child(3) { animation-delay: 0.25s; }
+.preround-phrase-card:nth-child(4) { animation-delay: 0.35s; }
+@keyframes phraseReveal {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.preround-phrase-card .prc-chairs {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+  opacity: 0.7;
+}
+.preround-phrase-card .prc-text {
+  font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.preround-phrase-card .prc-blank {
+  display: inline-block;
+  border-bottom: 3px solid currentColor;
+  min-width: 80px;
+  text-align: center;
+  font-weight: 900;
+}
+
+/* Countdown number */
+.preround-countdown {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(5rem, 12vw, 9rem);
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 60px rgba(247,201,72,0.5);
+  animation: countPulse 1s ease-in-out infinite;
+  min-width: 160px;
+  text-align: center;
+}
+@keyframes countPulse {
+  0%,100% { transform: scale(1);   opacity: 1; }
+  50%      { transform: scale(1.1); opacity: 0.85; }
+}
+.preround-countdown.urgent { color: var(--accent2); text-shadow: 0 0 60px rgba(255,107,107,0.6); }
+
+/* ARE YOU READY? screen */
+#ready-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ready-text {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(3rem, 10vw, 8rem);
+  color: var(--accent);
+  text-align: center;
+  letter-spacing: 4px;
+  position: relative;
+  z-index: 2;
+  animation: readyExplode 0.6s cubic-bezier(0.34,1.8,0.64,1) both;
+  text-shadow: 0 0 80px rgba(247,201,72,0.8), 0 0 160px rgba(247,201,72,0.4);
+}
+@keyframes readyExplode {
+  0%   { opacity: 0; transform: scale(0.1) rotate(-8deg); letter-spacing: -10px; }
+  60%  { transform: scale(1.15) rotate(2deg); letter-spacing: 6px; }
+  80%  { transform: scale(0.95) rotate(-1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); letter-spacing: 4px; }
+}
+/* Burst rays behind the text */
+.ready-rays {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ready-ray {
+  position: absolute;
+  width: 4px;
+  background: linear-gradient(to top, transparent, rgba(247,201,72,0.6), transparent);
+  transform-origin: center bottom;
+  animation: rayShoot 0.5s ease-out both;
+}
+@keyframes rayShoot {
+  from { height: 0; opacity: 0.8; }
+  to   { height: 120vh; opacity: 0; }
+}
 #screen-end {
   background: radial-gradient(ellipse at 50% 30%, #1a0a30 0%, var(--bg) 70%);
   display: flex; align-items: center; justify-content: center;
-  flex-direction: column; gap: 24px;
-  padding: 32px;
+  flex-direction: column; gap: 20px;
+  padding: 24px 32px;
+  height: 100vh;
+  overflow: hidden;
 }
 .end-title {
   font-family: 'Fredoka One', cursive;
-  font-size: clamp(2rem, 5vw, 4rem);
+  font-size: clamp(1.8rem, 4vw, 3rem);
   text-align: center;
+  flex-shrink: 0;
 }
+
+/* Final Scores — split layout */
+.final-scores-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  width: 100%;
+  max-width: 1000px;
+  flex: 1;
+  min-height: 0;
+}
+.final-top5 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+.final-rest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  align-content: start;
+  overflow-y: auto;
+}
+.final-score-card {
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s;
+  cursor: default;
+}
+.final-score-card:hover {
+  transform: scale(1.5);
+  z-index: 10;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+}
+.final-score-card .fsc-rank {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.final-score-card .fsc-name { font-weight: 800; font-size: 0.9rem; }
+.final-score-card .fsc-score { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: var(--accent); margin-top: 4px; }
+
+/* Rank circle — no emoji, just a styled circle */
+.rank-circle {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'Fredoka One', cursive; font-size: 1rem;
+  flex-shrink: 0;
+}
+.rank-circle.r1 { background: linear-gradient(135deg, #ffd700, #e6a800); color: #3a2800; }
+.rank-circle.r2 { background: linear-gradient(135deg, #c0c0c0, #888); color: #222; }
+.rank-circle.r3 { background: linear-gradient(135deg, #cd7f32, #8b5a1e); color: #fff; }
+.rank-circle.r4 { background: var(--surface3); color: var(--text-muted); }
+.rank-circle.r5 { background: var(--surface3); color: var(--text-muted); }
 .podium {
   display: flex; align-items: flex-end; justify-content: center;
   gap: 12px; margin-bottom: 8px;
@@ -845,6 +1163,7 @@ select.input option { background: var(--surface2); }
         <div class="player-count-info" style="margin-top:10px;">
           <span id="chair-count">0</span> chairs configured
         </div>
+        <div id="chair-warn" style="display:none;margin-top:6px;color:var(--accent2);font-size:0.82rem;font-weight:700;"></div>
       </div>
 
       <!-- Game Info -->
@@ -881,13 +1200,13 @@ select.input option { background: var(--surface2); }
     <div class="topbar-info">
       <div class="topbar-stat">Round <span id="topbar-round">1</span></div>
       <div class="topbar-stat">Phrases Left <span id="topbar-phrases-left">—</span></div>
-      <button class="btn btn-muted btn-sm" onclick="showRanking(false)">🏆 Ranking</button>
-      <button class="btn btn-danger btn-sm" onclick="endGameEarly()">⏹ End</button>
+      <button class="btn btn-muted btn-sm" onclick="showRanking(false)">Ranking</button>
+      <button class="btn btn-danger btn-sm" onclick="endGameEarly()">End Game</button>
     </div>
   </div>
 
   <!-- Left Players -->
-  <div class="players-panel" id="players-left" style="grid-row:2;"></div>
+  <div class="players-panel" id="players-left"></div>
 
   <!-- Center -->
   <div class="game-center" id="game-center">
@@ -901,47 +1220,49 @@ select.input option { background: var(--surface2); }
 
     <!-- Active player panel (shown when chair is assigned) -->
     <div class="active-player-panel hidden" id="active-player-panel">
-      <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div class="ap-header">
         <div class="ap-name" id="ap-name">—</div>
         <div style="display:flex;align-items:center;gap:8px;">
           <div id="ap-chair-badge" class="badge badge-gold">Chair A</div>
-          <div id="ap-phrase-badge" class="badge badge-blue">Phrase 1</div>
+          <div id="ap-phrase-badge" class="badge badge-blue">Phrase</div>
         </div>
       </div>
-      <div class="ap-phrase" id="ap-phrase">—</div>
+      <!-- Phrase row: text left, timer right -->
+      <div style="display:flex;align-items:center;gap:20px;">
+        <div class="ap-phrase" id="ap-phrase" style="flex:1;">—</div>
+        <!-- Timer lives here, always visible during a turn -->
+        <div class="timer-wrap hidden" id="timer-wrap" style="flex-shrink:0;">
+          <div class="timer-ring">
+            <svg width="80" height="80" viewBox="0 0 70 70">
+              <circle class="timer-bg" cx="35" cy="35" r="30"/>
+              <circle class="timer-fg" id="timer-fg" cx="35" cy="35" r="30"/>
+            </svg>
+            <div class="timer-number" id="timer-number">30</div>
+          </div>
+          <div style="font-size:0.72rem;color:var(--text-muted);text-align:center;">sec</div>
+        </div>
+      </div>
       <input class="ap-blank-input" id="ap-blank-input" placeholder="Type the word the student said…" maxlength="40"/>
       <div class="ap-actions">
-        <button class="btn btn-success" id="btn-correct"   onclick="markAnswer('correct')">✅ Correct</button>
-        <button class="btn btn-danger"  id="btn-incorrect" onclick="markAnswer('incorrect')">❌ Incorrect</button>
-        <button class="btn btn-muted"   id="btn-no-answer" onclick="markAnswer('no-answer')">🤐 No Answer</button>
+        <button class="btn btn-success" id="btn-correct"   onclick="markAnswer('correct')">Correct</button>
+        <button class="btn btn-danger"  id="btn-incorrect" onclick="markAnswer('incorrect')">Incorrect</button>
+        <button class="btn btn-muted"   id="btn-no-answer" onclick="markAnswer('no-answer')">No Answer</button>
       </div>
     </div>
 
     <!-- Waiting message -->
     <div id="waiting-msg" style="text-align:center;color:var(--text-muted);font-size:1.1rem;font-weight:600;">
-      👈 Drag a student card to a chair to begin their turn!
+      Drag a student card to a chair to begin their turn
     </div>
   </div>
 
   <!-- Right Players -->
-  <div class="players-panel" id="players-right" style="grid-row:2;"></div>
+  <div class="players-panel" id="players-right"></div>
 
-  <!-- Bottom -->
+  <!-- Bottom — only Next Round button, timer moved into active panel -->
   <div class="game-bottom">
-    <!-- Timer -->
-    <div class="timer-wrap hidden" id="timer-wrap">
-      <div class="timer-ring">
-        <svg width="70" height="70" viewBox="0 0 70 70">
-          <circle class="timer-bg" cx="35" cy="35" r="30"/>
-          <circle class="timer-fg" id="timer-fg" cx="35" cy="35" r="30"/>
-        </svg>
-        <div class="timer-number" id="timer-number">20</div>
-      </div>
-      <div style="font-size:0.72rem;color:var(--text-muted);">seconds</div>
-    </div>
-
     <button class="btn btn-primary btn-lg hidden" id="btn-next-round" onclick="nextRound()">
-      Next Round ➡️
+      Next Round
     </button>
   </div>
 </div>
@@ -1005,76 +1326,76 @@ select.input option { background: var(--surface2); }
  */
 const PHRASE_DATA = {
   "Sports: Past Continuous + Simple Past": [
-    "She was [[running]] when she heard the whistle.",
-    "They were [[playing]] football when it started raining.",
-    "He was [[swimming]] when the coach called him out.",
-    "We were [[watching]] the match when the lights went out.",
-    "I was [[training]] when I twisted my ankle.",
-    "She was [[cycling]] when she saw the accident.",
-    "The players were [[warming]] up when the referee arrived.",
-    "He was [[kicking]] the ball when he fell down.",
-    "They were [[celebrating]] when the goal was disallowed.",
-    "I was [[jumping]] when the buzzer sounded.",
-    "She was [[dribbling]] past the defender when she [[scored]].",
-    "We were [[cheering]] while the team was [[winning]].",
-    "He was [[stretching]] when his trainer [[shouted]] at him.",
-    "The crowd was [[screaming]] while the athlete [[crossed]] the finish line.",
-    "She was [[throwing]] the javelin when the wind [[changed]].",
-    "They were [[practicing]] free kicks while the coach [[watched]].",
-    "He was [[heading]] the ball when the match [[ended]].",
-    "We were [[losing]] the game when our captain [[scored]].",
-    "I was [[sprinting]] toward the finish line when I [[tripped]].",
-    "The team was [[celebrating]] when the referee [[blew]] the final whistle.",
-    "She was [[batting]] when the ball [[hit]] the stumps.",
-    "He was [[bowling]] while his teammates [[cheered]] from the side.",
+    "She was running when she heard the [[whistle|horn|signal]].",
+    "They were [[playing|training]] football when it started raining.",
+    "He was swimming when the [[coach|trainer|referee]] called him out.",
+    "We were watching the match when the lights went [[out|off|dark]].",
+    "I was training when I twisted my [[ankle|knee|wrist]].",
+    "She was cycling when she saw the [[accident|crash|incident]].",
+    "The players were warming up when the [[referee|umpire|judge]] arrived.",
+    "He was kicking the [[ball|penalty|shot]] when he fell down.",
+    "They were celebrating when the [[goal|point|score]] was disallowed.",
+    "I was jumping when the [[buzzer|alarm|bell]] sounded.",
+    "She was dribbling past the [[defender|goalkeeper|player]] when she scored.",
+    "We were cheering while the team was [[winning|leading|scoring]].",
+    "He was stretching when his [[trainer|coach|captain]] shouted at him.",
+    "The crowd was [[screaming|cheering|roaring]] while the athlete crossed the finish line.",
+    "She was throwing the javelin when the [[wind|rain|storm]] changed direction.",
+    "They were practicing [[free kicks|penalties|corners]] while the coach watched.",
+    "He was heading the ball when the [[match|game|half]] ended.",
+    "We were losing the game when our [[captain|striker|keeper]] scored.",
+    "I was sprinting toward the [[finish line|goal|tape]] when I tripped.",
+    "The team was celebrating when the referee blew the final [[whistle|horn|signal]].",
+    "She was batting when the ball hit the [[stumps|wicket|bat]].",
+    "He was bowling while his teammates cheered from the [[bench|sideline|dugout]].",
   ],
   "Present Simple + Everyday Habits": [
-    "She [[goes]] to school by bus every morning.",
-    "He [[plays]] basketball with his friends on Saturdays.",
-    "They [[eat]] lunch together in the cafeteria.",
-    "I always [[drink]] coffee before class.",
-    "The teacher [[explains]] the lesson clearly.",
-    "We [[study]] English twice a week.",
-    "He [[watches]] the news every evening.",
-    "She [[reads]] books before going to bed.",
-    "The cat [[sleeps]] on the couch all day.",
-    "They [[walk]] to the park after school.",
-    "My brother [[cooks]] dinner on weekdays.",
-    "She [[sends]] emails to her clients every morning.",
-    "The students [[listen]] to music during the break.",
-    "He [[runs]] five kilometers every day.",
-    "We [[practice]] pronunciation in every class.",
-    "She [[helps]] her mother with the housework.",
-    "The library [[opens]] at eight o'clock.",
-    "He [[takes]] notes during the lecture.",
-    "They [[meet]] every Friday for coffee.",
-    "I [[use]] my phone to translate new words.",
-    "She [[writes]] in her diary every night.",
-    "We [[finish]] class at three in the afternoon.",
+    "She goes to school by [[bus|train|bike]] every morning.",
+    "He plays [[basketball|football|tennis]] with his friends on Saturdays.",
+    "They eat lunch together in the [[cafeteria|park|canteen]].",
+    "I always drink [[coffee|tea|juice]] before class.",
+    "The teacher explains the lesson [[clearly|slowly|carefully]].",
+    "We study English [[twice|three times|once]] a week.",
+    "He watches the [[news|game|series]] every evening.",
+    "She reads [[books|magazines|comics]] before going to bed.",
+    "The cat sleeps on the [[couch|bed|floor]] all day.",
+    "They walk to the [[park|library|market]] after lunch.",
+    "My brother cooks [[dinner|breakfast|pasta]] on weekdays.",
+    "She sends [[emails|messages|reports]] to her clients every morning.",
+    "The students listen to [[music|podcasts|audiobooks]] during the break.",
+    "He runs [[five|three|ten]] kilometers every day.",
+    "We practice [[pronunciation|grammar|vocabulary]] in every class.",
+    "She helps her [[mother|sister|neighbour]] with the housework.",
+    "The library opens at [[eight|nine|seven]] o'clock.",
+    "He takes [[notes|photos|videos]] during the lecture.",
+    "They meet every [[Friday|Monday|weekend]] for coffee.",
+    "I use my [[phone|dictionary|tablet]] to translate new words.",
+    "She writes in her [[diary|notebook|journal]] every night.",
+    "We finish class at [[three|four|two]] in the afternoon.",
   ],
   "Future: Going To + Will": [
-    "She is going to [[visit]] her grandparents next weekend.",
-    "I think it [[will]] rain tomorrow.",
-    "We are going to [[travel]] to London in July.",
-    "He will [[call]] you when he arrives.",
-    "They are going to [[start]] a new project next month.",
-    "I will [[help]] you with your homework.",
-    "She is going to [[study]] medicine at university.",
-    "It will [[be]] a great party tonight.",
-    "We will [[have]] a test next Monday.",
-    "He is going to [[buy]] a new car soon.",
-    "They will [[win]] the championship this year.",
-    "I am going to [[cook]] dinner for everyone.",
-    "She will [[send]] the report by Friday.",
-    "We are going to [[practice]] every day this week.",
-    "He will [[forget]] to bring his homework again.",
-    "They are going to [[open]] a new restaurant downtown.",
-    "I will [[try]] my best in the competition.",
-    "She is going to [[learn]] Spanish next year.",
-    "We will [[need]] more time to finish the project.",
-    "He is going to [[meet]] his team on Tuesday.",
-    "They will [[celebrate]] after the final game.",
-    "I am going to [[wake]] up early tomorrow.",
+    "She is going to visit her [[grandparents|friends|cousins]] next weekend.",
+    "I think it will [[rain|snow|storm]] tomorrow.",
+    "We are going to travel to [[London|Paris|Rome]] in July.",
+    "He will call you when he [[arrives|lands|wakes up]].",
+    "They are going to start a new [[project|business|course]] next month.",
+    "I will help you with your [[homework|presentation|essay]].",
+    "She is going to study [[medicine|law|engineering]] at university.",
+    "It will be a great [[party|game|concert]] tonight.",
+    "We will have a [[test|exam|quiz]] next Monday.",
+    "He is going to buy a new [[car|phone|laptop]] soon.",
+    "They will win the [[championship|tournament|league]] this year.",
+    "I am going to cook [[dinner|pasta|curry]] for everyone.",
+    "She will send the [[report|email|document]] by Friday.",
+    "We are going to practice every [[day|morning|evening]] this week.",
+    "He will [[forget|lose|miss]] his homework again.",
+    "They are going to open a new [[restaurant|school|gym]] downtown.",
+    "I will try my [[best|hardest|utmost]] in the competition.",
+    "She is going to learn [[Spanish|French|Japanese]] next year.",
+    "We will need more [[time|help|money]] to finish the project.",
+    "He is going to meet his [[team|boss|clients]] on Tuesday.",
+    "They will celebrate after the final [[match|exam|game]].",
+    "I am going to wake up [[early|at six|before seven]] tomorrow.",
   ]
 };
 
@@ -1396,7 +1717,18 @@ function renderChairGrid() {
     tag.innerHTML = `🪑 ${letter} <span class="remove-chair" onclick="removeChair('${letter}')">✕</span>`;
     grid.appendChild(tag);
   });
-  document.getElementById('chair-count').textContent = GS.chairs.length;
+  const cnt = GS.chairs.length;
+  document.getElementById('chair-count').textContent = cnt;
+  // Warn if fewer chairs than players
+  const warn = document.getElementById('chair-warn');
+  if (warn) {
+    if (cnt < GS.players.length && GS.players.length > 0) {
+      warn.textContent = `Minimum ${GS.players.length} chairs required for ${GS.players.length} players.`;
+      warn.style.display = 'block';
+    } else {
+      warn.style.display = 'none';
+    }
+  }
 }
 
 document.getElementById('chair-input').addEventListener('keydown', e => {
@@ -1496,9 +1828,10 @@ function importPlayers(event) {
 
 /** startGame — validates and transitions to game screen */
 function startGame() {
-  if (GS.players.length < 1) return showToast('⚠️ Add at least 1 player!');
-  if (GS.chairs.length < 1)  return showToast('⚠️ Add at least 1 chair!');
-  if (!GS.theme)              return showToast('⚠️ Select a theme!');
+  if (GS.players.length < 1) return showToast('Add at least 1 player!');
+  if (GS.chairs.length < 1)  return showToast('Add at least 1 chair!');
+  if (GS.chairs.length < GS.players.length) return showToast(`Need at least ${GS.players.length} chairs for ${GS.players.length} players!`);
+  if (!GS.theme)              return showToast('Select a theme!');
 
   // Stop menu music, start bg music
   if (menuMusicAudio) { menuMusicAudio.pause(); menuMusicAudio = null; }
@@ -1519,8 +1852,11 @@ function startGame() {
 
   showScreen('screen-game');
   renderGameScreen();
-  // Wait for layout to settle so circle sizing is accurate
-  setTimeout(newRound, 80);
+  // Wait two rAF cycles so the grid columns are computed before measuring the circle wrapper
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    setupCircleResizeObserver();
+    newRound();
+  }));
 }
 
 /* ============================================================
@@ -1528,11 +1864,12 @@ function startGame() {
    ============================================================ */
 
 /**
- * newRound — picks 4 new phrases, assigns chairs, renders
+ * newRound — picks 4 new phrases, assigns chairs, then shows pre-round preview
  * Avoids repeating phrases when possible.
  */
 function newRound() {
-  GS.doneChairs = new Set();
+  GS.doneChairs    = new Set();
+  GS.usedPlayerIds = new Set();  // Reset every round — all players active again
 
   // Pick up to 4 unused phrases
   const available = GS.phrases
@@ -1540,7 +1877,6 @@ function newRound() {
     .filter(x => !GS.usedPhraseIndexes.has(x.i));
 
   if (available.length === 0) {
-    // All phrases used — end game
     endGame();
     return;
   }
@@ -1548,21 +1884,21 @@ function newRound() {
   const picked = available.slice(0, 4);
   picked.forEach(x => GS.usedPhraseIndexes.add(x.i));
 
-  // Parse phrases into objects
   const parsedPhrases = picked.map((x, ci) => {
     const raw   = x.p;
+    // Match [[word]] or [[word1|word2|word3]]
     const match = raw.match(/\[\[([^\]]+)\]\]/);
-    const blank = match ? match[1] : '___';
-    const text  = raw.replace(/\[\[[^\]]+\]\]/, '[[___]]');
-    return { text, blank, phraseIdx: x.i, color: CHAIR_COLORS[ci] || CHAIR_COLORS[0], chairs: [] };
+    // blanks = array of all accepted answers (split by |, trimmed)
+    const blanks = match ? match[1].split('|').map(s => s.trim().toLowerCase()) : ['___'];
+    const blank  = blanks[0]; // primary answer (first) for display hint
+    const text   = raw.replace(/\[\[[^\]]+\]\]/, '[[___]]');
+    return { text, blank, blanks, phraseIdx: x.i, color: CHAIR_COLORS[ci] || CHAIR_COLORS[0], chairs: [] };
   });
 
-  // Determine if there's a golden chair (odd number of chairs)
   const totalChairs = GS.chairs.length;
   const isOdd = (totalChairs % 2 !== 0) && parsedPhrases.length >= 1;
   GS.goldenChair = isOdd ? GS.chairs[GS.chairs.length - 1] : null;
 
-  // Distribute chairs among phrases evenly
   const regularChairs = isOdd
     ? GS.chairs.slice(0, GS.chairs.length - 1)
     : [...GS.chairs];
@@ -1574,18 +1910,186 @@ function newRound() {
 
   GS.currentPhrases = parsedPhrases;
 
-  renderPhrasesBar();
-  renderChairsCircle();
-  renderPlayerCards();
-  updateTopbar();
+  // Show pre-round phrase preview screen before revealing the game board
+  showPreRoundScreen(() => {
+    renderPhrasesBar();
+    renderChairsCircle();
+    renderPlayerCards();
+    updateTopbar();
+    document.getElementById('active-player-panel').classList.add('hidden');
+    document.getElementById('waiting-msg').classList.remove('hidden');
+    document.getElementById('btn-next-round').classList.add('hidden');
+    document.getElementById('timer-wrap').classList.add('hidden');
+    playSound('next');
+  });
+}
 
-  // Hide active panel, show waiting
-  document.getElementById('active-player-panel').classList.add('hidden');
-  document.getElementById('waiting-msg').classList.remove('hidden');
-  document.getElementById('btn-next-round').classList.add('hidden');
-  document.getElementById('timer-wrap').classList.add('hidden');
+/**
+ * showPreRoundScreen — fullscreen phrase preview.
+ * Teacher presses "Let's go!" to start the 5s countdown,
+ * then "ARE YOU READY?" explosion, then calls onDone().
+ * @param {Function} onDone — called when the sequence finishes
+ */
+function showPreRoundScreen(onDone) {
+  const overlay = document.createElement('div');
+  overlay.id = 'preround-overlay';
 
-  playSound('next');
+  const colorClass = { red:'phrase-red', green:'phrase-green', blue:'phrase-blue', brown:'phrase-brown' };
+
+  overlay.innerHTML = `
+    <div class="preround-title">Round ${GS.round} — Read the phrases!</div>
+    <div class="preround-phrases">
+      ${GS.currentPhrases.map(phr => {
+        const display = phr.text.replace('[[___]]', `<span class="prc-blank">___</span>`);
+        const chairs  = phr.chairs.join('  ');
+        return `
+          <div class="preround-phrase-card ${colorClass[phr.color] || ''}">
+            <div class="prc-chairs">Chairs: ${chairs}</div>
+            <div class="prc-text">${display}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div id="preround-bottom" style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+      <button id="preround-go-btn" class="btn btn-primary btn-lg"
+              style="font-size:1.6rem;padding:18px 60px;letter-spacing:2px;">
+        Let's go!
+      </button>
+      <div class="preround-countdown hidden" id="preround-num">5</div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  let tickInterval = null;
+
+  document.getElementById('preround-go-btn').addEventListener('click', () => {
+    // Hide button, show countdown
+    document.getElementById('preround-go-btn').style.display = 'none';
+    const numEl = document.getElementById('preround-num');
+    numEl.classList.remove('hidden');
+    let count = 5;
+    numEl.textContent = count;
+    playSound('timer_tick');
+
+    tickInterval = setInterval(() => {
+      count--;
+      if (count <= 0) {
+        clearInterval(tickInterval);
+        overlay.remove();
+        showReadyScreen(onDone);
+      } else {
+        numEl.textContent = count;
+        if (count <= 2) numEl.classList.add('urgent');
+        // Pop animation each tick
+        numEl.style.transition = 'none';
+        numEl.style.transform  = 'scale(1.5)';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          numEl.style.transition = 'transform 0.4s cubic-bezier(0.34,1.4,0.64,1)';
+          numEl.style.transform  = 'scale(1)';
+        }));
+        playSound('timer_tick');
+      }
+    }, 1000);
+  });
+}
+
+/**
+ * showReadyScreen — smooth canvas-based burst + "ARE YOU READY?" text
+ * Avoids CSS animation lag by driving everything through requestAnimationFrame.
+ * @param {Function} onDone
+ */
+function showReadyScreen(onDone) {
+  const overlay = document.createElement('div');
+  overlay.id = 'ready-overlay';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:2100;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;';
+
+  // Canvas for rays — drawn via rAF, no CSS animation
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;';
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  // Text element
+  const textEl = document.createElement('div');
+  textEl.className = 'ready-text';
+  textEl.innerHTML = 'ARE YOU<br>READY?';
+  textEl.style.cssText = `
+    position:relative;z-index:2;
+    font-family:'Fredoka One',cursive;
+    font-size:clamp(3rem,10vw,8rem);
+    color:var(--accent);
+    text-align:center;letter-spacing:4px;
+    text-shadow:0 0 80px rgba(247,201,72,0.8),0 0 160px rgba(247,201,72,0.4);
+    opacity:0;transform:scale(0.1);
+    transition:opacity 0.05s,transform 0.55s cubic-bezier(0.34,1.8,0.64,1);
+  `;
+
+  overlay.appendChild(canvas);
+  overlay.appendChild(textEl);
+  document.body.appendChild(overlay);
+
+  const ctx   = canvas.getContext('2d');
+  const cx    = canvas.width / 2;
+  const cy    = canvas.height / 2;
+  const NUM_RAYS = 24;
+  // Pre-generate ray data (fixed, no Math.random in rAF loop)
+  const rays = Array.from({length: NUM_RAYS}, (_, i) => ({
+    angle:  (i / NUM_RAYS) * Math.PI * 2,
+    length: canvas.height * (0.8 + (i % 3) * 0.15),
+    width:  3 + (i % 4),
+    alpha:  0.5 + (i % 3) * 0.15,
+  }));
+
+  let startTime = null;
+  const DURATION = 1000; // total ms for the ray animation
+
+  function drawFrame(ts) {
+    if (!startTime) startTime = ts;
+    const elapsed = ts - startTime;
+    const t = Math.min(elapsed / DURATION, 1); // 0→1
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Rotate slowly as rays fade in then out
+    const rotation = t * Math.PI * 0.15;
+    rays.forEach(ray => {
+      const ang = ray.angle + rotation;
+      // Fade: ramp up 0→0.3, then fade out 0.3→1
+      const fade = t < 0.3
+        ? t / 0.3
+        : 1 - (t - 0.3) / 0.7;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      const grad = ctx.createLinearGradient(0, 0, 0, -ray.length);
+      grad.addColorStop(0,   `rgba(247,201,72,${(ray.alpha * fade).toFixed(2)})`);
+      grad.addColorStop(0.5, `rgba(247,201,72,${(ray.alpha * fade * 0.4).toFixed(2)})`);
+      grad.addColorStop(1,   'rgba(247,201,72,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(-ray.width / 2, -ray.width, ray.width, ray.length);
+      ctx.restore();
+    });
+
+    if (t < 1) {
+      requestAnimationFrame(drawFrame);
+    }
+  }
+
+  // Trigger text pop after a tiny delay so transition fires
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    textEl.style.opacity   = '1';
+    textEl.style.transform = 'scale(1)';
+  }));
+  requestAnimationFrame(drawFrame);
+  playSound('success');
+
+  // Fade out overlay after 1.5s
+  setTimeout(() => {
+    overlay.style.transition = 'opacity 0.4s ease';
+    overlay.style.opacity    = '0';
+    setTimeout(() => { overlay.remove(); onDone(); }, 400);
+  }, 1500);
 }
 
 /** nextRound — called when teacher clicks Next Round */
@@ -1606,72 +2110,128 @@ function updateTopbar() {
   const left = GS.phrases.length - GS.usedPhraseIndexes.size;
   document.getElementById('topbar-phrases-left').textContent = left;
   const meta = THEME_META[GS.theme] || {};
-  document.getElementById('topbar-theme').textContent = `${meta.icon||''} ${meta.short || GS.theme}`;
+  document.getElementById('topbar-theme').textContent = meta.short || GS.theme;
 }
 
 /* ============================================================
    SECTION 11: RENDER — Phrases Bar
    ============================================================ */
 
-/** renderPhrasesBar — renders the 4 phrase cards at the top */
+/** renderPhrasesBar — renders the 4 phrase cards */
 function renderPhrasesBar() {
   const bar = document.getElementById('phrases-bar');
   bar.innerHTML = '';
-  GS.currentPhrases.forEach(phr => {
+  bar.classList.remove('turn-active');
+  GS.currentPhrases.forEach((phr, i) => {
     const div = document.createElement('div');
     div.className = `phrase-card phrase-${phr.color}`;
+    div.dataset.color = phr.color;
+    div.id = `phrase-card-${phr.color}`;
     const display = phr.text.replace('[[___]]', `<span class="phrase-blank">___</span>`);
-    const chairList = phr.chairs.join(', ');
+    // Build individual chair letter badges
+    const chairBadges = phr.chairs.map(c =>
+      `<span class="phrase-chair-letter" data-chair="${c}">${c}</span>`
+    ).join('');
     div.innerHTML = `
-      <div class="phrase-label">Phrase · ${phr.color.toUpperCase()}</div>
+      <div class="phrase-label">Phrase</div>
       <div class="phrase-text">${display}</div>
-      <div class="phrase-chairs">🪑 ${chairList || (GS.goldenChair ? '' : '—')}</div>
+      <div class="phrase-chairs">${chairBadges}${GS.goldenChair && i === GS.currentPhrases.length - 1 ? '' : ''}</div>
     `;
     bar.appendChild(div);
   });
+
+  // Wire up hover: hovering a chair letter highlights the matching chair node
+  bar.querySelectorAll('.phrase-chair-letter').forEach(el => {
+    el.addEventListener('mouseenter', () => highlightChair(el.dataset.chair, true));
+    el.addEventListener('mouseleave', () => highlightChair(el.dataset.chair, false));
+  });
+}
+
+/** highlightChair — adds glow to a chair node and its phrase card on hover */
+function highlightChair(letter, on) {
+  const node = document.querySelector(`.chair-node[data-letter="${letter}"]`);
+  if (!node) return;
+  const phr  = GS.currentPhrases.find(p => p.chairs.includes(letter));
+  if (!phr) return;
+  if (on) {
+    node.classList.add(`chair-hovered-${phr.color}`);
+    const card = document.getElementById(`phrase-card-${phr.color}`);
+    if (card) card.style.boxShadow = `0 0 0 3px currentColor`;
+  } else {
+    node.className = node.className.replace(/chair-hovered-\w+/g, '');
+    const card = document.getElementById(`phrase-card-${phr.color}`);
+    if (card) card.style.boxShadow = '';
+  }
 }
 
 /* ============================================================
    SECTION 12: RENDER — Chairs Circle
    ============================================================ */
 
-/** renderChairsCircle — places chair nodes in a circle */
+/** addChairDropEvents — attaches drag-drop + hover events to a chair node */
+function addChairDropEvents(node, letter) {
+  node.addEventListener('dragover', e => {
+    e.preventDefault();
+    node.querySelector('.chair-circle').style.boxShadow = '0 0 20px rgba(247,201,72,0.8)';
+  });
+  node.addEventListener('dragleave', () => {
+    node.querySelector('.chair-circle').style.boxShadow = '';
+  });
+  node.addEventListener('drop', e => {
+    e.preventDefault();
+    node.querySelector('.chair-circle').style.boxShadow = '';
+    assignPlayerToChair(e.dataTransfer.getData('playerId'), letter);
+  });
+  // Hover: highlight matching phrase card
+  const phr = GS.currentPhrases.find(p => p.chairs.includes(letter));
+  if (phr) {
+    node.addEventListener('mouseenter', () => {
+      node.classList.add(`chair-hovered-${phr.color}`);
+      const card = document.getElementById(`phrase-card-${phr.color}`);
+      if (card) card.style.boxShadow = '0 0 0 3px currentColor';
+    });
+    node.addEventListener('mouseleave', () => {
+      node.classList.remove(`chair-hovered-${phr.color}`);
+      const card = document.getElementById(`phrase-card-${phr.color}`);
+      if (card) card.style.boxShadow = '';
+    });
+  }
+}
+
+/** renderChairsCircle — places chair nodes in a circle using reliable size measurement */
 function renderChairsCircle() {
   const wrap   = document.getElementById('chairs-circle');
   const wrapEl = document.getElementById('chairs-circle-wrap');
   wrap.innerHTML = '';
 
-  const total    = GS.chairs.length;
-  const wSize    = wrapEl.offsetWidth || 460;
-  const cx       = wSize / 2;
-  const cy       = wSize / 2;
-  const radius   = wSize * 0.42;
+  const rect   = wrapEl.getBoundingClientRect();
+  const wSize  = rect.width > 10 ? rect.width : 400;
+  const radius = wSize * 0.40;
+  const total  = GS.chairs.length;
 
   GS.chairs.forEach((letter, idx) => {
-    const angle  = (2 * Math.PI * idx / total) - (Math.PI / 2);
-    const x      = cx + radius * Math.cos(angle);
-    const y      = cy + radius * Math.sin(angle);
+    const angle = (2 * Math.PI * idx / total) - (Math.PI / 2);
+    const dx    = Math.cos(angle) * radius;
+    const dy    = Math.sin(angle) * radius;
 
-    const node   = document.createElement('div');
+    const node  = document.createElement('div');
     node.className = 'chair-node';
     node.dataset.letter = letter;
-    node.style.left = `${x}px`;
-    node.style.top  = `${y}px`;
-    node.style.transform = 'translate(-50%, -50%)';
+    const baseTransform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+    node.style.transform = baseTransform;
 
-    // Determine color
-    const isGolden = letter === GS.goldenChair;
-    let bgColor = '#2a2e45';
+    const isGolden  = letter === GS.goldenChair;
+    let bgColor     = '#2a2e45';
     let borderColor = 'rgba(255,255,255,0.15)';
     if (!isGolden) {
       const phr = GS.currentPhrases.find(p => p.chairs.includes(letter));
       if (phr) {
-        bgColor = hexAlpha(COLOR_HEX[phr.color], 0.3);
+        bgColor     = hexAlpha(COLOR_HEX[phr.color], 0.3);
         borderColor = COLOR_HEX[phr.color];
       }
     }
 
-    const isDone = GS.doneChairs.has(letter);
+    const isDone        = GS.doneChairs.has(letter);
     const playerOnChair = GS.players.find(p => p._currentChair === letter);
 
     node.innerHTML = `
@@ -1682,58 +2242,65 @@ function renderChairsCircle() {
       <div class="chair-player-label">${playerOnChair ? escHtml(playerOnChair.name.split(' ')[0]) : ''}</div>
     `;
 
-    // Drop target for drag
-    node.addEventListener('dragover', e => {
-      e.preventDefault();
-      node.classList.add('drop-target');
-    });
-    node.addEventListener('dragleave', () => node.classList.remove('drop-target'));
-    node.addEventListener('drop', e => {
-      e.preventDefault();
-      node.classList.remove('drop-target');
-      const playerId = e.dataTransfer.getData('playerId');
-      assignPlayerToChair(playerId, letter);
-    });
-
+    addChairDropEvents(node, letter);
     wrap.appendChild(node);
   });
+}
+
+// ResizeObserver: re-render circle whenever the wrapper changes size
+let _circleResizeObserver = null;
+function setupCircleResizeObserver() {
+  if (_circleResizeObserver) _circleResizeObserver.disconnect();
+  const wrapEl = document.getElementById('chairs-circle-wrap');
+  if (!wrapEl || !window.ResizeObserver) return;
+  _circleResizeObserver = new ResizeObserver(() => {
+    if (GS.currentPhrases && GS.currentPhrases.length > 0) {
+      renderChairsCircle();
+    }
+  });
+  _circleResizeObserver.observe(wrapEl);
 }
 
 /* ============================================================
    SECTION 13: RENDER — Player Cards (side panels)
    ============================================================ */
 
-/** renderPlayerCards — splits players L/R and renders draggable cards */
+/** renderPlayerCards — sorts alphabetically, splits L/R, renders draggable cards */
 function renderPlayerCards() {
   const leftPanel  = document.getElementById('players-left');
   const rightPanel = document.getElementById('players-right');
   leftPanel.innerHTML = '';
   rightPanel.innerHTML = '';
 
-  GS.players.forEach((player, idx) => {
+  // Sort alphabetically by name
+  const sorted = [...GS.players].sort((a, b) => a.name.localeCompare(b.name));
+
+  sorted.forEach((player, idx) => {
+    const isUsed = GS.usedPlayerIds.has(player.id);
     const card = document.createElement('div');
-    card.className = 'player-card' + (GS.usedPlayerIds.has(player.id) ? ' used' : '');
-    card.draggable = !GS.usedPlayerIds.has(player.id);
+    card.className = 'player-card' + (isUsed ? ' used' : '');
+    card.draggable = !isUsed;
     card.dataset.playerId = player.id;
     card.innerHTML = `
       <div class="pc-name">${escHtml(player.name)}</div>
-      <div class="pc-score">⭐ ${player.score} pts</div>
+      <div class="pc-score">${player.score} pts</div>
     `;
 
-    // Drag events
-    card.addEventListener('dragstart', e => {
-      e.dataTransfer.setData('playerId', player.id);
-      card.classList.add('dragging');
-      const ghost = document.getElementById('drag-ghost');
-      ghost.textContent = player.name;
-      ghost.style.display = 'block';
-      e.dataTransfer.setDragImage(ghost, 50, 20);
-      playSound('drag');
-    });
-    card.addEventListener('dragend', () => {
-      card.classList.remove('dragging');
-      document.getElementById('drag-ghost').style.display = 'none';
-    });
+    if (!isUsed) {
+      card.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('playerId', player.id);
+        card.classList.add('dragging');
+        const ghost = document.getElementById('drag-ghost');
+        ghost.textContent = player.name;
+        ghost.style.display = 'block';
+        e.dataTransfer.setDragImage(ghost, 50, 20);
+        playSound('drag');
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        document.getElementById('drag-ghost').style.display = 'none';
+      });
+    }
 
     if (idx % 2 === 0) leftPanel.appendChild(card);
     else               rightPanel.appendChild(card);
@@ -1751,11 +2318,11 @@ function renderPlayerCards() {
  */
 function assignPlayerToChair(playerId, chairLetter) {
   if (GS.doneChairs.has(chairLetter)) {
-    showToast('⚠️ This chair is already done for this round!');
+    showToast('This chair is already done for this round!');
     return;
   }
   if (GS.activePlayer) {
-    showToast('⚠️ Finish the current turn first!');
+    showToast('Finish the current turn first!');
     return;
   }
 
@@ -1772,6 +2339,24 @@ function assignPlayerToChair(playerId, chairLetter) {
   const isGolden = chairLetter === GS.goldenChair;
   const phrase   = isGolden ? null : GS.currentPhrases.find(p => p.chairs.includes(chairLetter));
 
+  // --- ANIMATION: spin all chairs out, zoom active to center ---
+  animateChairTurnStart(chairLetter);
+
+  // --- ANIMATION: slide non-active phrase cards off screen ---
+  const bar = document.getElementById('phrases-bar');
+  const activeColor = isGolden ? null : phrase?.color;
+  bar.querySelectorAll('.phrase-card').forEach(card => {
+    if (card.dataset.color !== activeColor) {
+      card.style.transition = 'transform 0.4s cubic-bezier(0.4,0,1,1), opacity 0.35s ease';
+      card.style.transform  = 'translateY(-120%)';
+      card.style.opacity    = '0';
+      card.style.pointerEvents = 'none';
+    } else {
+      card.style.transition = 'transform 0.45s cubic-bezier(0.34,1.2,0.64,1)';
+      card.style.transform  = 'scale(1.06)';
+    }
+  });
+
   // Show active panel
   const panel = document.getElementById('active-player-panel');
   panel.classList.remove('hidden');
@@ -1779,36 +2364,65 @@ function assignPlayerToChair(playerId, chairLetter) {
   document.getElementById('ap-name').textContent = player.name;
   document.getElementById('ap-chair-badge').textContent = `Chair ${chairLetter}`;
   document.getElementById('ap-blank-input').value = '';
+  document.getElementById('ap-blank-input').focus();
 
   if (isGolden) {
     document.getElementById('ap-phrase').innerHTML =
-      `<span style="color:var(--gold);">⭐ Golden Chair!</span> Say <em>any word in English</em> to earn points!`;
-    document.getElementById('ap-phrase-badge').textContent = 'Golden Chair ⭐';
+      `<span style="color:var(--gold);font-family:'Fredoka One',cursive;">Golden Chair!</span> Say any word in English to earn points.`;
+    document.getElementById('ap-phrase-badge').textContent = 'Golden Chair';
     document.getElementById('ap-phrase-badge').className = 'badge badge-gold';
-    document.getElementById('ap-blank-input').placeholder = 'Type the word they said…';
   } else if (phrase) {
-    const display = phrase.text.replace('[[___]]', `<span style="border-bottom:2px solid currentColor;padding:0 8px;font-weight:800;">___</span>`);
+    const display = phrase.text.replace('[[___]]', `<span style="border-bottom:3px solid currentColor;padding:0 10px;font-weight:900;min-width:80px;display:inline-block;text-align:center;">___</span>`);
     document.getElementById('ap-phrase').innerHTML = display;
-    document.getElementById('ap-phrase-badge').textContent = `${phrase.color.toUpperCase()} phrase`;
+    document.getElementById('ap-phrase-badge').textContent = 'Phrase';
     document.getElementById('ap-phrase-badge').className = `badge badge-${phrase.color === 'brown' ? 'gold' : phrase.color === 'green' ? 'green' : phrase.color === 'red' ? 'red' : 'blue'}`;
-    document.getElementById('ap-blank-input').placeholder = 'Type the word they said…';
   }
 
-  // Redraw circle
-  renderChairsCircle();
-
-  // Start timer
   startTimer(isGolden, phrase);
+}
+
+/**
+ * animateChairTurnStart — transitions non-active chairs out, zooms active to center
+ * Uses CSS transitions (set via inline style) — no CSS-variable-in-keyframe needed.
+ * @param {string} activeLetter
+ */
+function animateChairTurnStart(activeLetter) {
+  const nodes = document.querySelectorAll('.chair-node');
+  nodes.forEach((node, i) => {
+    const letter = node.dataset.letter;
+    if (letter === activeLetter) {
+      node.classList.add('active-center');
+      node.style.pointerEvents = 'none';
+      // Shift up by ~28% of the circle wrapper height so letter stays above the answer panel
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const wrapEl = document.getElementById('chairs-circle-wrap');
+          const h      = wrapEl.getBoundingClientRect().height || 400;
+          const upPx   = Math.round(h * 0.28);
+          node.style.transform = `translate(-50%, calc(-50% - ${upPx}px)) scale(2.5)`;
+          node.style.zIndex = '10';
+        });
+      });
+    } else {
+      // Stagger spin-out by index
+      setTimeout(() => {
+        node.classList.add('spinning-out');
+        node.style.pointerEvents = 'none';
+        node.style.transform = 'translate(-50%, -50%) scale(0) rotate(360deg)';
+        node.style.opacity = '0';
+      }, i * 30);
+    }
+  });
 }
 
 /* ============================================================
    SECTION 15: TIMER
    ============================================================ */
 
-/** startTimer — countdown from 20 seconds */
+/** startTimer — countdown from 30 seconds */
 function startTimer(isGolden, phrase) {
   clearInterval(GS.timerInterval);
-  GS.timerValue = 20;
+  GS.timerValue = 30;
   GS.turnStartTime = Date.now();
 
   const wrap   = document.getElementById('timer-wrap');
@@ -1819,7 +2433,7 @@ function startTimer(isGolden, phrase) {
 
   /** updateTimerVisual */
   function updateTimerVisual() {
-    const pct = GS.timerValue / 20;
+    const pct = GS.timerValue / 30;
     fg.style.strokeDashoffset = total * (1 - pct);
     numEl.textContent = GS.timerValue;
     // Color transitions: green→yellow→red
@@ -1878,8 +2492,8 @@ function calculateScore(word, chairLetter, phrase, timeLeft) {
   // 4. Complexity (length)
   const complexityPoints = w.length;
 
-  // 5. Exact match
-  const exactMatch = phrase && phrase.blank && w === phrase.blank.toLowerCase() ? 1 : 0;
+  // 5. Exact match — check against all accepted answers
+  const exactMatch = phrase && phrase.blanks && phrase.blanks.includes(w) ? 1 : 0;
 
   // Base total before multipliers
   let total = timePoints + uniquePoints + complexityPoints;
@@ -1927,7 +2541,6 @@ function markAnswer(result) {
     earned = sc.total;
     scoreBreakdown = sc;
 
-    // Register word
     if (word) {
       const wl = word.toLowerCase();
       if (!GS.usedWordsMap[wl]) GS.usedWordsMap[wl] = [];
@@ -1937,26 +2550,24 @@ function markAnswer(result) {
     player.answers.push({ chair: chairLetter, word, result: 'correct', score: earned, phrase: phrase?.text });
     player.score += earned;
 
-    // Flash + confetti
     flashScreen('green');
     launchConfetti(150);
     playSound('success');
     showSuccessPopup(player.name, earned, scoreBreakdown, word);
 
   } else if (result === 'incorrect') {
-    earned = 30; // mercy points
+    earned = 30;
     player.answers.push({ chair: chairLetter, word, result: 'incorrect', score: earned, phrase: phrase?.text });
     player.score += earned;
     flashScreen('red');
     playSound('fail');
-    showToast(`😬 Incorrect! ${player.name} gets 30 mercy points.`);
+    showToast(`Incorrect — ${player.name} gets 30 mercy points.`);
 
   } else {
-    // no-answer
     player.answers.push({ chair: chairLetter, word: '', result: 'no-answer', score: 0, phrase: phrase?.text });
     flashScreen('red');
     playSound('fail');
-    showToast(`🤐 No answer from ${player.name}. 0 points.`);
+    showToast(`No answer from ${player.name}. 0 points.`);
   }
 
   // Mark this chair as done
@@ -1966,19 +2577,89 @@ function markAnswer(result) {
   GS.activePlayer = null;
   GS.activeChair  = null;
 
-  // Re-render
+  // Animate chairs back into circle
+  animateChairTurnEnd();
+
+  // Restore phrase cards
+  const bar = document.getElementById('phrases-bar');
+  bar.querySelectorAll('.phrase-card').forEach(card => {
+    card.style.transition = 'transform 0.5s cubic-bezier(0.34,1.2,0.64,1), opacity 0.4s ease';
+    card.style.transform  = '';
+    card.style.opacity    = '';
+    card.style.pointerEvents = '';
+  });
+
+  // Re-render cards (to gray out used player)
   renderPlayerCards();
-  renderChairsCircle();
   document.getElementById('active-player-panel').classList.add('hidden');
   document.getElementById('waiting-msg').classList.remove('hidden');
 
   // Check if round is complete (all chairs done)
   const allDone = GS.chairs.every(c => GS.doneChairs.has(c));
   if (allDone) {
-    setTimeout(() => {
-      showRanking(true);
-    }, result === 'correct' ? 2500 : 1200);
+    // Re-render circle to show done states before ranking
+    setTimeout(renderChairsCircle, 600);
+    setTimeout(() => showRanking(true), result === 'correct' ? 2500 : 1200);
+  } else {
+    setTimeout(renderChairsCircle, 600);
   }
+}
+
+/** animateChairTurnEnd — rebuilds circle with spin-in transition animation */
+function animateChairTurnEnd() {
+  const wrap   = document.getElementById('chairs-circle');
+  const wrapEl = document.getElementById('chairs-circle-wrap');
+  const rect   = wrapEl.getBoundingClientRect();
+  const wSize  = rect.width > 10 ? rect.width : 400;
+  const radius = wSize * 0.40;
+  const total  = GS.chairs.length;
+
+  wrap.innerHTML = '';
+
+  GS.chairs.forEach((letter, idx) => {
+    const angle        = (2 * Math.PI * idx / total) - (Math.PI / 2);
+    const dx           = Math.cos(angle) * radius;
+    const dy           = Math.sin(angle) * radius;
+    const baseTransform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+
+    const node = document.createElement('div');
+    node.className = 'chair-node spinning-in';
+    node.dataset.letter = letter;
+    // Start from center (invisible), will transition to final position
+    node.style.transform = 'translate(-50%,-50%) scale(0) rotate(-360deg)';
+    node.style.opacity   = '0';
+    node.style.zIndex    = '1';
+
+    const isGolden  = letter === GS.goldenChair;
+    let bgColor     = '#2a2e45';
+    let borderColor = 'rgba(255,255,255,0.15)';
+    if (!isGolden) {
+      const phr = GS.currentPhrases.find(p => p.chairs.includes(letter));
+      if (phr) { bgColor = hexAlpha(COLOR_HEX[phr.color], 0.3); borderColor = COLOR_HEX[phr.color]; }
+    }
+    const isDone = GS.doneChairs.has(letter);
+
+    node.innerHTML = `
+      <div class="chair-circle ${isGolden ? 'golden' : ''} ${isDone ? 'used-chair' : ''}"
+           style="background:${isGolden ? '' : bgColor};border-color:${isGolden ? '' : borderColor};">
+        ${letter}
+      </div>
+      <div class="chair-player-label"></div>
+    `;
+    addChairDropEvents(node, letter);
+    wrap.appendChild(node);
+
+    // Staggered transition to final position
+    setTimeout(() => {
+      node.style.transform = baseTransform;
+      node.style.opacity   = '1';
+      // After transition completes, remove animation class and restore interactivity
+      setTimeout(() => {
+        node.classList.remove('spinning-in');
+        node.style.pointerEvents = '';
+      }, 500);
+    }, 50 + idx * 35);
+  });
 }
 
 /* ============================================================
@@ -1991,27 +2672,26 @@ function showSuccessPopup(name, total, sc, word) {
   root.innerHTML = `
     <div class="overlay" id="success-overlay" onclick="closeSuccessPopup()">
       <div class="popup" onclick="event.stopPropagation()" style="text-align:center;max-width:500px;">
-        <div style="font-size:3rem;margin-bottom:8px;animation:bounceIn 0.5s both;">🎉</div>
-        <div class="popup-title">Correct!</div>
-        <div style="font-size:1.1rem;margin-bottom:6px;font-weight:700;">
-          ${escHtml(name)} said: <span style="color:var(--accent);font-family:'Fredoka One',cursive;font-size:1.3rem;">${escHtml(word)}</span>
+        <div style="font-family:'Fredoka One',cursive;font-size:2.2rem;color:var(--green);margin-bottom:8px;animation:bounceIn 0.5s both;letter-spacing:2px;">CORRECT!</div>
+        <div class="popup-title" style="font-size:1.5rem;">${escHtml(name)}</div>
+        <div style="font-size:1rem;margin-bottom:6px;font-weight:600;color:var(--text-muted);">
+          said: <span style="color:var(--accent);font-family:'Fredoka One',cursive;font-size:1.4rem;">${escHtml(word)}</span>
         </div>
-        <div style="font-family:'Fredoka One',cursive;font-size:3rem;color:var(--gold);margin:12px 0;">
-          +${total} pts
+        <div style="font-family:'Fredoka One',cursive;font-size:3.5rem;color:var(--gold);margin:12px 0;animation:bounceIn 0.6s 0.2s both;">
+          +${total}
         </div>
         <div class="score-detail-cards" id="score-detail-cards"></div>
-        <button class="btn btn-success" style="margin-top:20px;" onclick="closeSuccessPopup()">✅ Continue</button>
+        <button class="btn btn-success" style="margin-top:20px;font-size:1.1rem;" onclick="closeSuccessPopup()">Continue</button>
       </div>
     </div>
   `;
 
-  // Animate score cards with delay
   const cards = [
-    { label: '⏱ Time',       value: `+${sc.time}` },
-    { label: '💡 Uniqueness', value: `+${sc.unique}` },
-    { label: '🔤 Complexity', value: `+${sc.complexity}` },
-    { label: '🪑 Chair x2',  value: sc.chair  ? '✅' : '—', highlight: sc.chair },
-    { label: '🎯 Exact x2',  value: sc.exact  ? '✅' : '—', highlight: sc.exact },
+    { label: 'Time',       value: `+${sc.time}` },
+    { label: 'Uniqueness', value: `+${sc.unique}` },
+    { label: 'Complexity', value: `+${sc.complexity}` },
+    { label: 'Chair ×2',  value: sc.chair  ? 'YES' : '—', highlight: sc.chair },
+    { label: 'Exact ×2',  value: sc.exact  ? 'YES' : '—', highlight: sc.exact },
   ];
 
   const container = document.getElementById('score-detail-cards');
@@ -2040,17 +2720,16 @@ function closeSuccessPopup() {
 function showRanking(isRoundEnd) {
   playSound('ranking');
   const sorted = [...GS.players].sort((a,b) => b.score - a.score).slice(0, 5);
-  const posLabels = ['🥇','🥈','🥉','4️⃣','5️⃣'];
 
   const root = document.getElementById('overlay-root');
   root.innerHTML = `
     <div class="overlay">
       <div class="popup" style="max-width:560px;">
-        <div class="popup-title">${isRoundEnd ? '🏁 Round Complete!' : '🏆 Ranking'}</div>
+        <div class="popup-title">${isRoundEnd ? 'Round Complete!' : 'Ranking'}</div>
         <div class="ranking-list" id="ranking-list"></div>
         <div style="text-align:center;margin-top:20px;display:flex;gap:12px;justify-content:center;">
           ${isRoundEnd
-            ? `<button class="btn btn-primary btn-lg" onclick="closeRankingAndNext()">Next Round ➡️</button>`
+            ? `<button class="btn btn-primary btn-lg" onclick="closeRankingAndNext()">Next Round</button>`
             : `<button class="btn btn-muted" onclick="closeRanking()">Close</button>`
           }
         </div>
@@ -2064,7 +2743,7 @@ function showRanking(isRoundEnd) {
     item.className = 'ranking-item';
     item.style.animationDelay = `${i * 0.08}s`;
     item.innerHTML = `
-      <div class="rank-pos ${i<3?'r'+(i+1):''}">${posLabels[i] || i+1}</div>
+      <div class="rank-circle ${i===0?'r1':i===1?'r2':i===2?'r3':i===3?'r4':'r5'}">${i+1}</div>
       <div class="rank-name">${escHtml(p.name)}</div>
       <div class="rank-score">${p.score} pts</div>
     `;
@@ -2129,144 +2808,183 @@ function applyFinalBonuses() {
 
 /**
  * renderEndPhase — shows the sequential end screens
- * Phase 0: Score count-up
+ * Phase 0: Score count-up (split: top5 left, rest right)
  * Phase 1: Speed leaderboard
  * Phase 2: Unique words table
  * Phase 3: Final podium
  */
 function renderEndPhase() {
-  const content  = document.getElementById('end-content');
-  const titleEl  = document.getElementById('end-title');
-  const btnEl    = document.getElementById('end-continue-btn');
+  const content = document.getElementById('end-content');
+  const titleEl = document.getElementById('end-title');
+  const btnEl   = document.getElementById('end-continue-btn');
 
   content.innerHTML = '';
+  content.style.flex = '1';
+  content.style.minHeight = '0';
+  content.style.width = '100%';
+  content.style.maxWidth = '1000px';
 
   const sorted = [...GS.players].sort((a,b) => b.score - a.score);
 
   if (_endPhase === 0) {
-    titleEl.textContent = '🏆 Final Scores!';
-    titleEl.style.background = 'linear-gradient(135deg,var(--accent),var(--accent2))';
-    titleEl.style['-webkit-background-clip'] = 'text';
-    titleEl.style['-webkit-text-fill-color'] = 'transparent';
-    content.innerHTML = `<div class="ranking-list" id="end-ranking-list" style="max-width:500px;margin:0 auto;"></div>`;
-    const list = document.getElementById('end-ranking-list');
-    const posLabels = ['🥇','🥈','🥉','4️⃣','5️⃣'];
-    sorted.forEach((p, i) => {
-      const item = document.createElement('div');
-      item.className = 'ranking-item';
-      item.style.animationDelay = `${i * 0.1}s`;
-      item.innerHTML = `
-        <div class="rank-pos ${i<3?'r'+(i+1):''}">${posLabels[i]||i+1}</div>
-        <div class="rank-name">${escHtml(p.name)}</div>
-        <div class="rank-score count-up" data-target="${p._baseScore || p.score}">0</div>
-        <span style="color:var(--text-muted);font-size:0.8rem;margin-left:2px;">pts</span>
-      `;
-      list.appendChild(item);
-    });
-    // Animate count-ups
-    animateCountUps();
-    btnEl.textContent = 'Speed Bonus ➡️';
-    playSound('ranking');
+    titleEl.textContent = 'Final Scores';
+    titleEl.style.cssText = 'background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;';
 
-  } else if (_endPhase === 1) {
-    titleEl.textContent = '⚡ Speed Bonus!';
-    const speedRanked = [...GS.players]
-      .filter(p => p._speedBonus)
-      .sort((a,b) => b._speedBonus - a._speedBonus);
+    const top5 = sorted.slice(0, 5);
+    const rest  = sorted.slice(5);
+
+    const rankClass = i => i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : i === 3 ? 'r4' : 'r5';
+
     content.innerHTML = `
-      <div style="max-width:500px;margin:0 auto;">
-        <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;">Fastest responders get bonus points!</p>
-        <div class="ranking-list">
-          ${speedRanked.map((p,i) => `
-            <div class="ranking-item" style="animation-delay:${i*0.1}s">
-              <div style="font-size:1.5rem">${['🥇','🥈','🥉','4️⃣','5️⃣'][i]||i+1}</div>
-              <div class="rank-name">${escHtml(p.name)}</div>
-              <div style="color:var(--text-muted);font-size:0.85rem;">⏱ ${p.totalTime}s total</div>
-              <div class="rank-score" style="color:var(--green);">+${p._speedBonus} pts</div>
-            </div>
-          `).join('')}
+      <div class="final-scores-layout">
+        <div class="final-top5" id="final-top5"></div>
+        <div class="final-rest-grid" id="final-rest-grid">
+          ${rest.length === 0 ? `<div style="color:var(--text-muted);font-size:0.9rem;grid-column:1/-1;text-align:center;padding-top:20px;">All players shown on the left</div>` : ''}
         </div>
       </div>
     `;
-    btnEl.textContent = 'Unique Words ➡️';
+
+    const top5El = document.getElementById('final-top5');
+    top5.forEach((p, i) => {
+      const item = document.createElement('div');
+      item.className = 'ranking-item';
+      item.style.animationDelay = `${i * 0.1}s`;
+      item.style.padding = '16px 18px';
+      item.innerHTML = `
+        <div class="rank-circle ${rankClass(i)}">${i + 1}</div>
+        <div class="rank-name" style="font-size:1.1rem;">${escHtml(p.name)}</div>
+        <div class="rank-score count-up" data-target="${p._baseScore || p.score}">0</div>
+        <span style="color:var(--text-muted);font-size:0.8rem;margin-left:2px;">pts</span>
+      `;
+      top5El.appendChild(item);
+    });
+
+    const restEl = document.getElementById('final-rest-grid');
+    rest.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'final-score-card';
+      card.style.animationDelay = `${i * 0.05}s`;
+      card.innerHTML = `
+        <div class="fsc-rank">#${i + 6}</div>
+        <div class="fsc-name">${escHtml(p.name)}</div>
+        <div class="fsc-score count-up" data-target="${p._baseScore || p.score}">0</div>
+      `;
+      restEl.appendChild(card);
+    });
+
+    animateCountUps();
+    btnEl.textContent = 'Speed Bonus';
+    playSound('ranking');
+
+  } else if (_endPhase === 1) {
+    titleEl.textContent = 'Speed Bonus';
+    titleEl.style.cssText = '';
+    const speedRanked = [...GS.players]
+      .filter(p => p._speedBonus)
+      .sort((a,b) => b._speedBonus - a._speedBonus);
+
+    content.style.maxWidth = '560px';
+    content.style.margin = '0 auto';
+    content.innerHTML = `
+      <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;font-size:0.95rem;">Fastest responders earn bonus points</p>
+      <div class="ranking-list">
+        ${speedRanked.map((p, i) => `
+          <div class="ranking-item" style="animation-delay:${i*0.1}s">
+            <div class="rank-circle ${i===0?'r1':i===1?'r2':i===2?'r3':'r4'}">${i+1}</div>
+            <div class="rank-name">${escHtml(p.name)}</div>
+            <div style="color:var(--text-muted);font-size:0.85rem;">${p.totalTime}s total</div>
+            <div class="rank-score" style="color:var(--green);">+${p._speedBonus} pts</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    btnEl.textContent = 'Unique Words';
     playSound('bonus');
 
   } else if (_endPhase === 2) {
-    titleEl.textContent = '💬 Unique Words!';
+    titleEl.textContent = 'Unique Words';
+    titleEl.style.cssText = '';
     const uniqueEntries = Object.entries(GS.usedWordsMap)
       .filter(([w, names]) => names.length === 1)
       .map(([w, names]) => ({ word: w, player: names[0] }))
       .sort((a,b) => a.word.localeCompare(b.word));
 
+    content.style.maxWidth = '660px';
+    content.style.margin = '0 auto';
     content.innerHTML = `
-      <div style="max-width:600px;margin:0 auto;max-height:380px;overflow-y:auto;">
-        <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;">
-          These words were used by only one student — bonus points awarded!
-        </p>
+      <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;font-size:0.95rem;">
+        These words were used by only one student — bonus points were awarded!
+      </p>
+      <div style="max-height:340px;overflow-y:auto;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.07);">
         <table class="words-table">
           <thead><tr><th>Word</th><th>Student</th></tr></thead>
           <tbody>
             ${uniqueEntries.length > 0
               ? uniqueEntries.map(e => `
                   <tr>
-                    <td><strong>${escHtml(e.word)}</strong></td>
+                    <td><strong style="color:var(--accent);font-family:'Fredoka One',cursive;">${escHtml(e.word)}</strong></td>
                     <td>${escHtml(e.player)}</td>
                   </tr>
                 `).join('')
-              : `<tr><td colspan="2" style="color:var(--text-muted);text-align:center;">No unique words this game!</td></tr>`
+              : `<tr><td colspan="2" style="color:var(--text-muted);text-align:center;padding:20px;">No unique words this game!</td></tr>`
             }
           </tbody>
         </table>
       </div>
     `;
-    btnEl.textContent = 'See Winners ➡️';
+    btnEl.textContent = 'See Winners';
     playSound('bonus');
 
   } else if (_endPhase === 3) {
-    titleEl.textContent = '🏆 Winner!';
+    titleEl.textContent = 'Winner!';
+    titleEl.style.cssText = 'background:linear-gradient(135deg,var(--gold),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;';
     launchConfetti(300);
     playSound('win');
 
-    const top5 = sorted.slice(0, 5);
-    const podiumOrder = top5.length >= 3
-      ? [top5[1], top5[0], top5[2], ...top5.slice(3)]
-      : top5;
+    // sorted[0]=1st, sorted[1]=2nd, sorted[2]=3rd, etc.
+    // Podium visual order: position 1=centre(tallest), 0=left, 2=right
+    // We define each podium slot explicitly to avoid index confusion
+    const podiumSlots = [
+      { player: sorted[1], rank: 2, height: 130, color: '#c0c0c0', delayMs: 0   },  // left  — 2nd
+      { player: sorted[0], rank: 1, height: 180, color: '#ffd700', delayMs: 120 },  // centre — 1st
+      { player: sorted[2], rank: 3, height: 100, color: '#cd7f32', delayMs: 240 },  // right  — 3rd
+    ].filter(s => s.player != null);  // guard if fewer than 3 players
 
-    const heights = [130, 180, 100, 80, 60];
-    const posColors = ['#c0c0c0','#ffd700','#cd7f32','#a29bfe','#74b9ff'];
-    const posEmojis = ['🥈','🥇','🥉','4️⃣','5️⃣'];
+    // Players beyond top-4 shown in the compact list below
+    const belowPodium = sorted.slice(4);
 
+    content.style.maxWidth = '900px';
+    content.style.margin   = '0 auto';
     content.innerHTML = `
-      <div style="display:flex;flex-direction:column;align-items:center;gap:24px;width:100%;">
-        <div class="podium" style="width:100%;max-width:700px;justify-content:center;align-items:flex-end;">
-          ${podiumOrder.map((p,i) => {
-            const realIdx = sorted.indexOf(p);
-            const h = heights[realIdx] || 60;
-            return `
-              <div class="podium-item" style="animation-delay:${i*0.15}s">
-                <div class="podium-emoji">${posEmojis[realIdx]||''}</div>
-                <div class="podium-name">${escHtml(p.name)}</div>
-                <div class="podium-score">${p.score} pts</div>
-                <div class="podium-block" style="width:110px;height:${h}px;background:${posColors[realIdx]||'#555'}20;border:2px solid ${posColors[realIdx]||'#555'};">${realIdx+1}</div>
-              </div>
-            `;
-          }).join('')}
+      <div style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;height:100%;">
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:24px;width:100%;max-width:700px;">
+          ${podiumSlots.map(slot => `
+            <div class="podium-item" style="animation-delay:${slot.delayMs}ms">
+              <div class="rank-circle ${slot.rank===1?'r1':slot.rank===2?'r2':'r3'}"
+                   style="width:56px;height:56px;font-size:1.5rem;margin-bottom:8px;">${slot.rank}</div>
+              <div class="podium-name" style="font-size:1.05rem;max-width:120px;">${escHtml(slot.player.name)}</div>
+              <div style="font-family:'Fredoka One',cursive;color:var(--accent);font-size:1.15rem;margin-bottom:8px;">${slot.player.score} pts</div>
+              <div style="width:120px;height:${slot.height}px;background:${slot.color}18;border:2px solid ${slot.color};border-radius:8px 8px 0 0;"></div>
+            </div>
+          `).join('')}
         </div>
-        <div style="max-width:500px;width:100%;">
-          <div class="ranking-list">
-            ${sorted.map((p,i) => `
-              <div class="ranking-item" style="animation-delay:${i*0.07}s">
-                <div class="rank-pos ${i<3?'r'+(i+1):''}">${['🥇','🥈','🥉'][i]||i+1}</div>
-                <div class="rank-name">${escHtml(p.name)}</div>
-                <div class="rank-score">${p.score} pts</div>
-              </div>
-            `).join('')}
+        ${sorted[3] ? `
+          <div style="font-family:'Fredoka One',cursive;color:var(--text-muted);font-size:0.9rem;letter-spacing:2px;text-transform:uppercase;">Also placing</div>
+          <div style="width:100%;max-width:480px;overflow-y:auto;max-height:180px;">
+            <div class="ranking-list">
+              ${[sorted[3], ...belowPodium].map((p,i) => `
+                <div class="ranking-item" style="animation-delay:${(i+3)*0.06}s">
+                  <div class="rank-circle r4" style="background:var(--surface3);">${i+4}</div>
+                  <div class="rank-name">${escHtml(p.name)}</div>
+                  <div class="rank-score">${p.score} pts</div>
+                </div>
+              `).join('')}
+            </div>
           </div>
-        </div>
+        ` : ''}
       </div>
     `;
-
-    btnEl.textContent = '🔄 Play Again';
+    btnEl.textContent = 'Play Again';
   }
 }
 
@@ -2402,15 +3120,6 @@ function init() {
 
 // Kick off
 init();
-
-// Re-render circle on resize if game is active
-window.addEventListener('resize', () => {
-  if (!document.getElementById('screen-game').classList.contains('hidden')) {
-    if (GS.currentPhrases && GS.currentPhrases.length > 0) {
-      renderChairsCircle();
-    }
-  }
-});
 </script>
 </body>
 </html>
