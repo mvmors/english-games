@@ -5,22 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Spellingame</title>
     <!--
-  ╔═══════════════════════════════════════════════════════════════╗
+  ╔══════════════════════════════════════════════════════════════╗
   ║                     SPELLINGAME v1.0                         ║
-  ╠═══════════════════════════════════════════════════════════════╣
+  ╠══════════════════════════════════════════════════════════════╣
   ║  PURPOSE: Classroom spelling game for English lessons        ║
   ║  USAGE: Open in browser, teacher controls via projector      ║
-  ║  AUTHOR: Claude AI                                          ║
-  ║  DATE: 2026-03-06                                           ║
-  ╠═══════════════════════════════════════════════════════════════╣
-  ║  ASSETS REQUIRED:                                           ║
-  ║  - assets/images/teams/ (team logo images: 1-20.png)        ║
-  ║  - assets/sound/ (SFX files listed in SOUND_MANIFEST)       ║
-  ║  - assets/music/ (BGM files: bgm1-10.mp3, menu.mp3)        ║
-  ╠═══════════════════════════════════════════════════════════════╣
-  ║  SCREENS: Setup → Order Reveal → Game Loop → Ranking → End  ║
-  ║  SPECIAL EVENTS: Tempestade Bônus, Super Dupla, M. Invertido║
-  ╚═══════════════════════════════════════════════════════════════╝
+  ║  AUTHOR: Marcos V. Moraes                                    ║
+  ║  DATE: 2026-03-06                                            ║
+  ╠══════════════════════════════════════════════════════════════╣
+  ║  ASSETS REQUIRED:                                            ║
+  ║  - assets/images/teams/ (team logo images: 1-20.png)         ║
+  ║  - assets/sound/ (SFX files listed in SOUND_MANIFEST)        ║
+  ║  - assets/music/ (BGM files: bgm1-10.mp3, menu.mp3)          ║
+  ╠══════════════════════════════════════════════════════════════╣
+  ║  SCREENS: Setup → Order Reveal → Game Loop → Ranking → End   ║
+  ║  SPECIAL EVENTS: Tempestade Bônus, Super Dupla, M. Invertido ║
+  ╚══════════════════════════════════════════════════════════════╝
 -->
     <link
       href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&family=Press+Start+2P&display=swap"
@@ -4191,6 +4191,9 @@
             });
           }
         });
+
+        // Persist teams to localStorage after every render
+        saveTeamsToLS();
       }
 
       function moveMember(fromTeamId, toTeamId, memberName) {
@@ -6038,12 +6041,7 @@
         } catch(e) {}
       }
 
-      // Wrap renderTeams to auto-save teams after every re-render
-      const _origRenderTeams = renderTeams;
-      function renderTeams() {
-        _origRenderTeams();
-        saveTeamsToLS();
-      }
+
 
       // ============================================
       // TIMER SYSTEM
