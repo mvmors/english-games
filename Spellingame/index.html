@@ -5,22 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Spellingame</title>
     <!--
-  ╔══════════════════════════════════════════════════════════════╗
+  ╔═══════════════════════════════════════════════════════════════╗
   ║                     SPELLINGAME v1.0                         ║
-  ╠══════════════════════════════════════════════════════════════╣
+  ╠═══════════════════════════════════════════════════════════════╣
   ║  PURPOSE: Classroom spelling game for English lessons        ║
   ║  USAGE: Open in browser, teacher controls via projector      ║
-  ║  AUTHOR: Marcos V. Moraes                                    ║
-  ║  DATE: 2026-03-06                                            ║
-  ╠══════════════════════════════════════════════════════════════╣
-  ║  ASSETS REQUIRED:                                            ║
-  ║  - assets/images/teams/ (team logo images: 1-20.png)         ║
-  ║  - assets/sound/ (SFX files listed in SOUND_MANIFEST)        ║
-  ║  - assets/music/ (BGM files: bgm1-10.mp3, menu.mp3)          ║
-  ╠══════════════════════════════════════════════════════════════╣
-  ║  SCREENS: Setup → Order Reveal → Game Loop → Ranking → End   ║
-  ║  SPECIAL EVENTS: Tempestade Bônus, Super Dupla, M. Invertido ║
-  ╚══════════════════════════════════════════════════════════════╝
+  ║  AUTHOR: Claude AI                                          ║
+  ║  DATE: 2026-03-06                                           ║
+  ╠═══════════════════════════════════════════════════════════════╣
+  ║  ASSETS REQUIRED:                                           ║
+  ║  - assets/images/teams/ (team logo images: 1-20.png)        ║
+  ║  - assets/sound/ (SFX files listed in SOUND_MANIFEST)       ║
+  ║  - assets/music/ (BGM files: bgm1-10.mp3, menu.mp3)        ║
+  ╠═══════════════════════════════════════════════════════════════╣
+  ║  SCREENS: Setup → Order Reveal → Game Loop → Ranking → End  ║
+  ║  SPECIAL EVENTS: Tempestade Bônus, Super Dupla, M. Invertido║
+  ╚═══════════════════════════════════════════════════════════════╝
 -->
     <link
       href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&family=Press+Start+2P&display=swap"
@@ -964,18 +964,18 @@
       }
 
       .ranking-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
         width: 100%;
-        max-width: 650px;
+        max-width: 900px;
       }
 
       .ranking-item {
         display: flex;
         align-items: center;
-        gap: 14px;
-        padding: 14px 20px;
+        gap: 8px;
+        padding: 8px 12px;
         background: var(--card-bg);
         border: 1px solid var(--card-border);
         border-radius: var(--radius-sm);
@@ -1210,17 +1210,17 @@
       }
 
       .order-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
         width: 100%;
-        max-width: 500px;
+        max-width: 860px;
       }
       .order-item {
         display: flex;
         align-items: center;
-        gap: 14px;
-        padding: 12px 18px;
+        gap: 8px;
+        padding: 8px 12px;
         background: var(--card-bg);
         border: 1px solid var(--card-border);
         border-radius: var(--radius-sm);
@@ -1228,22 +1228,28 @@
       }
       .order-number {
         font-family: "Fredoka One", cursive;
-        font-size: 1.3rem;
+        font-size: 1rem;
         color: var(--blue);
-        width: 30px;
+        width: 24px;
+        flex-shrink: 0;
       }
       .order-logo {
-        width: 38px;
-        height: 38px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.3rem;
+        font-size: 1rem;
         background: rgba(255, 255, 255, 0.08);
+        flex-shrink: 0;
       }
       .order-name {
         font-weight: 700;
+        font-size: 0.88rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       /* ============================================
@@ -1734,50 +1740,42 @@
       <div class="subtitle">The ultimate classroom spelling showdown!</div>
 
       <div class="setup-grid">
-        <!-- LEFT: Teams -->
-        <div class="setup-left">
+        <!-- MODE TOGGLE -->
+        <div style="grid-column:1/-1;display:flex;gap:10px;justify-content:center;margin-bottom:4px;">
+          <button id="mode-teams-btn" class="btn btn-gold" onclick="setGameMode('teams')" style="min-width:150px;">👥 Teams</button>
+          <button id="mode-ffa-btn" class="btn btn-ghost" onclick="setGameMode('ffa')" style="min-width:150px;">⚔️ Free for All</button>
+        </div>
+
+        <!-- LEFT TEAMS panel -->
+        <div class="setup-left" id="panel-teams">
           <div class="card">
-            <div
-              style="
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                margin-bottom: 12px;
-              "
-            >
-              <h3 style="margin: 0">Teams</h3>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <h3 style="margin:0">Teams</h3>
               <div class="io-buttons">
-                <button
-                  class="btn btn-ghost btn-sm"
-                  onclick="exportTeams()"
-                  title="Export teams"
-                >
-                  📤 Export
-                </button>
-                <button
-                  class="btn btn-ghost btn-sm"
-                  onclick="document.getElementById('import-file').click()"
-                  title="Import teams"
-                >
-                  📥 Import
-                </button>
-                <input
-                  type="file"
-                  id="import-file"
-                  accept=".mavimo"
-                  style="display: none"
-                  onchange="importTeams(event)"
-                />
+                <button class="btn btn-ghost btn-sm" onclick="exportTeams()" title="Export teams">📤 Export</button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('import-file').click()" title="Import teams">📥 Import</button>
+                <input type="file" id="import-file" accept=".mavimo" style="display:none" onchange="importTeams(event)"/>
               </div>
             </div>
             <div class="team-list" id="team-list"></div>
-            <button
-              class="btn btn-primary btn-sm mt-12"
-              onclick="addTeam()"
-              style="width: 100%"
-            >
-              + Add Team
-            </button>
+            <button class="btn btn-primary btn-sm mt-12" onclick="addTeam()" style="width:100%">+ Add Team</button>
+          </div>
+        </div>
+
+        <!-- LEFT FFA panel (hidden by default) -->
+        <div class="setup-left" id="panel-ffa" style="display:none;">
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <h3 style="margin:0">Players</h3>
+              <span style="font-size:0.8rem;color:var(--text-secondary);">Everyone vs Everyone</span>
+            </div>
+            <div class="team-list" id="ffa-player-list" style="max-height:340px;"></div>
+            <div class="add-member-row" style="margin-top:10px;">
+              <input class="input-field" id="ffa-player-input"
+                placeholder="Add player(s)... name, name or paste list"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addFfaPlayers();}">
+              <button class="btn btn-primary btn-sm" onclick="addFfaPlayers()">+</button>
+            </div>
           </div>
         </div>
 
@@ -1789,13 +1787,15 @@
               <div class="config-row">
                 <label>Phase (Word Set):</label>
                 <select class="input-field" id="phase-select">
-                  <option value="1">Difficulty - Essentials</option>
+                  <option value="1">Difficulty — Essentials</option>
                   <option value="2">Difficulty — Intermediate</option>
                   <option value="3">Difficulty — Advanced</option>
                   <option value="4">Difficulty — Expert</option>
                   <option value="5">Difficulty — Master</option>
-                  <option value="6">Content - Appearance</option>
-                  <option value="7">Content - 7: Easy Life (American Think Book 1)</option>
+                  <option value="6">Content — Appearance</option>
+                  <option value="7">Content — Easy Life (American Think Book 1)</option>
+                  <option value="8">🐝 SpellingBee Challenge 2026</option>
+                  <option value="9">🌐 All Words!</option>
                 </select>
               </div>
               <div class="config-row">
@@ -1825,6 +1825,18 @@
                   <option value="2">Every 2 turns</option>
                   <option value="5">Every 5 turns</option>
                   <option value="0">No events</option>
+                </select>
+              </div>
+              <div class="config-row">
+                <label>Min. word length:</label>
+                <select class="input-field" id="min-word-len-select">
+                  <option value="3">3+ letters (default)</option>
+                  <option value="4">4+ letters</option>
+                  <option value="5">5+ letters</option>
+                  <option value="6">6+ letters</option>
+                  <option value="7">7+ letters</option>
+                  <option value="8">8+ letters</option>
+                  <option value="9">9+ letters</option>
                 </select>
               </div>
             </div>
@@ -1898,51 +1910,30 @@
 
       <div class="letter-boxes" id="letter-boxes"></div>
 
-      <!-- Timer display -->
-      <div id="timer-display" style="display:none; flex-direction:column; align-items:center; margin: 8px 0 4px;">
-        <div id="timer-ring-wrap" style="position:relative; width:90px; height:90px;">
-          <svg id="timer-svg" viewBox="0 0 90 90" style="position:absolute;top:0;left:0;width:90px;height:90px;transform:rotate(-90deg);">
+      <!-- Timer ring display -->
+      <div id="timer-display" style="display:none;flex-direction:column;align-items:center;margin:8px 0 4px;">
+        <div style="position:relative;width:90px;height:90px;">
+          <svg viewBox="0 0 90 90" style="position:absolute;top:0;left:0;width:90px;height:90px;transform:rotate(-90deg);">
             <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>
             <circle id="timer-ring" cx="45" cy="45" r="38" fill="none" stroke="var(--orange)" stroke-width="7"
-              stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="0"
-              style="transition:stroke 0.3s;"/>
+              stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="0" style="transition:stroke 0.3s;"/>
           </svg>
           <div id="timer-number" style="position:absolute;top:0;left:0;width:90px;height:90px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:2rem;color:var(--white);"></div>
         </div>
+        <div id="timer-score-delta" style="font-family:'Fredoka One',cursive;font-size:0.9rem;color:var(--text-secondary);margin-top:2px;"></div>
       </div>
 
       <!-- Lightning canvas for warning effect -->
       <canvas id="lightning-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:58;pointer-events:none;display:none;"></canvas>
 
       <div class="game-actions">
-        <button
-          class="btn btn-lg"
-          id="start-timer-btn"
-          onclick="startTimer()"
-          style="background:linear-gradient(135deg,var(--orange),var(--coral));color:white;box-shadow:0 4px 15px rgba(242,120,75,0.4);font-size:1.1rem;padding:14px 36px;"
-        >
-          ▶ Começar...
-        </button>
-        <button
-          class="btn btn-primary btn-lg"
-          id="confirm-btn"
-          onclick="confirmSpelling()"
-          style="display:none;"
-        >
+        <button class="btn btn-primary btn-lg" id="confirm-btn" onclick="confirmSpelling()">
           ✓ CONFIRMAR
         </button>
-        <button
-          class="btn btn-ghost"
-          id="definition-btn"
-          onclick="toggleDefinition()"
-        >
+        <button class="btn btn-ghost" id="definition-btn" onclick="toggleDefinition()">
           📖 Show Definition
         </button>
-        <button
-          class="btn btn-ghost btn-sm"
-          id="backspace-btn"
-          onclick="backspaceLetter()"
-        >
+        <button class="btn btn-ghost btn-sm" id="backspace-btn" onclick="backspaceLetter()">
           ⌫ Backspace
         </button>
       </div>
@@ -2803,6 +2794,208 @@
           { w: "map", d: "a drawing that shows the features of an area" },
           { w: "schedule", d: "a plan listing times of events" },
           { w: "destination", d: "the place someone is going to" },
+        ],
+        8: [
+          { w: "abroad", d: "I'd love to travel abroad someday." },
+          { w: "absolutely", d: "That movie was absolutely fantastic!" },
+          { w: "access", d: "Students have access to the library after school." },
+          { w: "according", d: "According to the weather forecast, it will rain tomorrow." },
+          { w: "activist", d: "The environmental activist gave a powerful speech." },
+          { w: "adventure", d: "We went on an adventure in the mountains." },
+          { w: "advice", d: "My teacher gave me some good advice on my essay." },
+          { w: "airline", d: "We booked our flights with a budget airline." },
+          { w: "allergic", d: "I'm allergic to peanuts, so I can't eat them." },
+          { w: "amazing", d: "The view from the top of the mountain was amazing." },
+          { w: "another", d: "Can I have another piece of pizza?" },
+          { w: "answer", d: "What is the answer to question number three?" },
+          { w: "appeal", d: "The charity made an appeal for donations." },
+          { w: "architect", d: "The famous architect designed many modern buildings." },
+          { w: "article", d: "I read an interesting article about climate change." },
+          { w: "attractive", d: "She has a very attractive smile." },
+          { w: "available", d: "Are there any tickets available for the concert?" },
+          { w: "balloon", d: "We let go of the colorful balloons at the party." },
+          { w: "baseball", d: "My brother plays baseball for the school team." },
+          { w: "bathroom", d: "I need to go to the bathroom." },
+          { w: "battery", d: "My phone battery is almost dead." },
+          { w: "battle", d: "The Battle of Waterloo was a turning point in history." },
+          { w: "beautiful", d: "The sunset was absolutely beautiful." },
+          { w: "because", d: "I couldn't go to the party because I was sick." },
+          { w: "believe", d: "I believe in honesty and kindness." },
+          { w: "beloved", d: "The Queen was deeply beloved by her people." },
+          { w: "blanket", d: "I wrapped myself in a warm blanket on the cold night." },
+          { w: "breakfast", d: "I usually eat breakfast at 7:00 AM." },
+          { w: "building", d: "The Empire State is a famous New York building." },
+          { w: "butter", d: "I like to put butter on my toast." },
+          { w: "capacity", d: "The room has the capacity for 30 students." },
+          { w: "careful", d: "Be careful with the glass!" },
+          { w: "caring", d: "She is a caring teacher." },
+          { w: "carrot", d: "I like to eat a raw carrot." },
+          { w: "century", d: "This castle is from the 18th century." },
+          { w: "champion", d: "He is the champion of the race." },
+          { w: "change", d: "I want to change my seat." },
+          { w: "chapter", d: "Read the first chapter of the book." },
+          { w: "cheese", d: "I love cheese on my pizza." },
+          { w: "cheetah", d: "The cheetah runs very fast." },
+          { w: "cherry", d: "There is a cherry on the cake." },
+          { w: "chicken", d: "We are having chicken for dinner." },
+          { w: "christmas", d: "We always get gifts at Christmas." },
+          { w: "citizenship", d: "Good citizenship means helping others." },
+          { w: "climate", d: "The climate here is very hot." },
+          { w: "coffee", d: "My mom drinks coffee every morning." },
+          { w: "commander", d: "The commander gave the order to stop." },
+          { w: "company", d: "My dad works for a big company." },
+          { w: "competition", d: "The competition starts at 10 a.m." },
+          { w: "conference", d: "The teachers went to a conference today." },
+          { w: "connection", d: "My internet connection is slow." },
+          { w: "consequence", d: "The consequence of eating too much is a stomachache." },
+          { w: "country", d: "Brazil is a beautiful country." },
+          { w: "crocodile", d: "The crocodile swims in the river." },
+          { w: "culture", d: "We learned about Japanese culture in class." },
+          { w: "curiosity", d: "Her curiosity led her to ask many questions." },
+          { w: "daisy", d: "The daisy is my favorite flower." },
+          { w: "detail", d: "Please explain this detail again." },
+          { w: "development", d: "The development of cities is very fast." },
+          { w: "device", d: "This device helps people clean the air." },
+          { w: "dictionary", d: "Use the dictionary to find the word." },
+          { w: "different", d: "My shoes are different colors." },
+          { w: "disaster", d: "The storm was a big disaster for the town." },
+          { w: "discovery", d: "The discovery of fire changed history." },
+          { w: "discussion", d: "We had a discussion about the project." },
+          { w: "download", d: "I want to download a new game." },
+          { w: "easily", d: "She solved the puzzle easily." },
+          { w: "electricity", d: "Electricity powers the lights in our house." },
+          { w: "emotional", d: "The movie was very emotional and made me cry." },
+          { w: "energy", d: "The sun gives us a lot of energy." },
+          { w: "engineer", d: "My uncle is an engineer and builds bridges." },
+          { w: "entertaining", d: "The movie was very entertaining." },
+          { w: "environment", d: "We must take care of the environment." },
+          { w: "episode", d: "I watched the first episode of the show." },
+          { w: "eraser", d: "I need an eraser to fix my mistake." },
+          { w: "everything", d: "Everything is ready for the party." },
+          { w: "everywhere", d: "Flowers are everywhere in spring." },
+          { w: "evolution", d: "The evolution of cars is fascinating." },
+          { w: "example", d: "Can you give me an example of a fruit?" },
+          { w: "experience", d: "That trip was a great experience!" },
+          { w: "explain", d: "Can you explain the game rules to me?" },
+          { w: "express", d: "I want to express my thanks to the team." },
+          { w: "extreme", d: "The weather today is extreme—it's so cold!" },
+          { w: "favorite", d: "Pizza is my favorite food." },
+          { w: "fifth", d: "I live on the fifth floor of the building." },
+          { w: "firefighter", d: "The firefighter saved the cat from the tree." },
+          { w: "fitness", d: "Fitness is important for a healthy life." },
+          { w: "following", d: "Please read the following question carefully." },
+          { w: "football", d: "I play football with my friends on Saturdays." },
+          { w: "fourth", d: "My birthday is on the fourth of July." },
+          { w: "freedom", d: "We all love freedom to choose." },
+          { w: "fridge", d: "The milk is in the fridge." },
+          { w: "generation", d: "My generation loves video games." },
+          { w: "government", d: "The government builds schools for children." },
+          { w: "grammar", d: "We are learning English grammar in class today." },
+          { w: "grocery", d: "I bought apples at the grocery store." },
+          { w: "heroes", d: "Heroes are brave and help others." },
+          { w: "hollywood", d: "Many famous movies come from Hollywood." },
+          { w: "horror", d: "I don't like horror movies—they are too scary!" },
+          { w: "hunter", d: "The hunter followed the deer in the forest." },
+          { w: "impossible", d: "It's impossible to fly without wings." },
+          { w: "inclusion", d: "Inclusion means everyone is welcome." },
+          { w: "indoor", d: "We played an indoor game because it was raining." },
+          { w: "injury", d: "He had an injury on his knee after the game." },
+          { w: "international", d: "I joined an international art competition." },
+          { w: "january", d: "My classes start in January." },
+          { w: "jellyfish", d: "The jellyfish looks beautiful but it can sting." },
+          { w: "journey", d: "Our journey to the beach was fun." },
+          { w: "justice", d: "The police works for justice in the city." },
+          { w: "kitchen", d: "My dad is cooking in the kitchen." },
+          { w: "landmark", d: "The Eiffel Tower is a famous landmark." },
+          { w: "lavender", d: "Lavender flowers smell very nice." },
+          { w: "learner", d: "She is a quick learner in math." },
+          { w: "letter", d: "I got a letter from my friend." },
+          { w: "lettuce", d: "We need lettuce for the salad." },
+          { w: "library", d: "I borrowed a book from the library." },
+          { w: "lizard", d: "There is a small lizard on the wall." },
+          { w: "machine", d: "This machine makes orange juice." },
+          { w: "magazine", d: "I like reading stories in this magazine." },
+          { w: "manager", d: "The manager is organizing the event." },
+          { w: "meaning", d: "Can you tell me the meaning of this word?" },
+          { w: "middle", d: "There is a park in the middle of the city." },
+          { w: "million", d: "A million people live in this town." },
+          { w: "mission", d: "The astronauts went on a space mission." },
+          { w: "mountain", d: "We climbed a big mountain last weekend." },
+          { w: "movement", d: "The movement of the waves is calming." },
+          { w: "nationality", d: "My nationality is Brazilian." },
+          { w: "necessary", d: "It's necessary to wear a helmet when biking." },
+          { w: "nephew", d: "My nephew is five years old." },
+          { w: "notebook", d: "I wrote my homework in my notebook." },
+          { w: "official", d: "The letter is from an official organization." },
+          { w: "opinion", d: "In my opinion, this movie is great." },
+          { w: "painful", d: "The cut on my hand is very painful." },
+          { w: "parliament", d: "The parliament makes important decisions for the country." },
+          { w: "passion", d: "She has a passion for painting." },
+          { w: "patient", d: "Be patient while waiting for your turn." },
+          { w: "penguin", d: "The penguin slid on the ice." },
+          { w: "people", d: "Many people came to the concert." },
+          { w: "perspective", d: "Everyone has a different perspective on the story." },
+          { w: "pillow", d: "I sleep with a soft pillow every night." },
+          { w: "platform", d: "The train will arrive at platform 5." },
+          { w: "pocket", d: "I found a coin in my pocket." },
+          { w: "politician", d: "The politician gave a speech about education." },
+          { w: "pollution", d: "Pollution makes the air dirty." },
+          { w: "portion", d: "I ate a big portion of cake." },
+          { w: "possibility", d: "There is a possibility of rain tomorrow." },
+          { w: "powerful", d: "The lion is a powerful animal." },
+          { w: "priest", d: "The priest spoke to the people at church." },
+          { w: "profile", d: "I updated my profile picture on the app." },
+          { w: "protection", d: "Sunscreen gives protection from the sun." },
+          { w: "pumpkin", d: "We carved a pumpkin for Halloween." },
+          { w: "rabbi", d: "The rabbi spoke to the community in the synagogue." },
+          { w: "reader", d: "She is a fast reader and loves books." },
+          { w: "remember", d: "Please remember to do your homework." },
+          { w: "research", d: "The students did research about animals." },
+          { w: "revival", d: "The festival is a revival of old traditions." },
+          { w: "rubber", d: "Use a rubber band to hold these papers." },
+          { w: "scene", d: "The last scene of the movie was exciting." },
+          { w: "screen", d: "The phone screen is cracked." },
+          { w: "service", d: "The restaurant service was excellent." },
+          { w: "smartphone", d: "I use my smartphone to take pictures." },
+          { w: "someone", d: "Someone left their bag on the bus." },
+          { w: "spanish", d: "My friend is learning Spanish at school." },
+          { w: "specialist", d: "The doctor is a specialist in children's health." },
+          { w: "specific", d: "Can you give a specific example?" },
+          { w: "spreading", d: "The news is spreading very quickly." },
+          { w: "square", d: "We met at the square in the city center." },
+          { w: "statement", d: "His statement was clear and simple." },
+          { w: "station", d: "The bus station is very busy today." },
+          { w: "stories", d: "My grandma tells great bedtime stories." },
+          { w: "strategy", d: "We need a new strategy to win the game." },
+          { w: "sunflower", d: "The sunflower is tall and bright yellow." },
+          { w: "supreme", d: "The supreme leader made an important decision." },
+          { w: "survive", d: "Animals need water to survive." },
+          { w: "survivor", d: "The survivor told his story to the news." },
+          { w: "system", d: "The computer system is not working." },
+          { w: "tangerine", d: "I ate a sweet tangerine for lunch." },
+          { w: "technology", d: "Technology makes life easier for everyone." },
+          { w: "teenager", d: "My brother is a teenager now." },
+          { w: "telescope", d: "I use a telescope to see the stars." },
+          { w: "television", d: "We watch cartoons on television every evening." },
+          { w: "thinking", d: "She is thinking about her next vacation." },
+          { w: "thought", d: "I thought the movie was very funny." },
+          { w: "tomorrow", d: "We have a test tomorrow morning." },
+          { w: "tortoise", d: "The tortoise walked slowly in the garden." },
+          { w: "traditional", d: "This is a traditional dish in my country." },
+          { w: "tunnel", d: "The train passed through a long tunnel." },
+          { w: "underground", d: "They built an underground parking lot." },
+          { w: "underline", d: "Please underline the important words in the text." },
+          { w: "underwear", d: "I packed clean underwear for the trip." },
+          { w: "university", d: "She dreams of studying at a big university." },
+          { w: "upload", d: "I will upload my photos to the website." },
+          { w: "volleyball", d: "We play volleyball on the beach every weekend." },
+          { w: "volunteer", d: "I am a volunteer at the animal shelter." },
+          { w: "washington", d: "Washington is the capital of the United States." },
+          { w: "weather", d: "The weather today is sunny and warm." },
+          { w: "whatever", d: "You can choose whatever color you like." },
+          { w: "wildfire", d: "The wildfire burned a large part of the forest." },
+          { w: "without", d: "I can't go to school without my backpack." },
+          { w: "writing", d: "She is writing a letter to her best friend." },
         ],
         7: [
           { w: "about", d: "On the subject of; concerning" },
@@ -4053,27 +4246,42 @@
         ],
       };
 
+      // Phase 9: All Words — built dynamically from all phases 1-8
+      PHASES[9] = Object.values(PHASES).reduce((all, words) => {
+        words.forEach(w => { if (!all.find(x => x.w === w.w)) all.push(w); });
+        return all;
+      }, []);
+
       // ============================================
       // GAME STATE
       // ============================================
       let G = {
-        teams: [], // [{name, logo, members:[], score, memberScores:{}}]
-        playOrder: [], // team indices in shuffled order
+        teams: [],
+        playOrder: [],
         phase: 1,
         totalTurns: 10,
-        currentTurn: 0, // 0-indexed
-        currentTeamIdx: 0, // index into playOrder
+        currentTurn: 0,
+        currentTeamIdx: 0,
         currentWord: null,
         currentWordObj: null,
         usedWords: new Set(),
         typedLetters: [],
         confirmed: false,
         eventFrequency: 3,
-        events: {}, // {turnIndex: eventType}
-        activeEvent: null, // null | 'bonus' | 'dupla' | 'invertido'
-        memberPointers: {}, // {teamIdx: currentMemberIndex}
-        playerScores: {}, // {"TeamName-PlayerName": {correct, wrong}}
-        secondPlayer: null, // for Super Dupla
+        events: {},
+        activeEvent: null,
+        memberPointers: {},
+        playerScores: {},
+        secondPlayer: null,
+        // FFA mode
+        ffaMode: false,
+        ffaPlayers: [],
+        ffaOrder: [],
+        ffaPointer: 0,
+        // Dynamic difficulty per player key "teamName-playerName" or "ffa-playerName"
+        playerWordLen: {},   // current target word length per player
+        // Scoring
+        timerSecondsUsed: 0, // seconds elapsed this turn (for time penalty)
       };
 
       let CFG = {};
@@ -4191,8 +4399,7 @@
             });
           }
         });
-
-        // Persist teams to localStorage after every render
+        // Persist to localStorage on every render
         saveTeamsToLS();
       }
 
@@ -4346,31 +4553,46 @@
       function updatePreview() {
         const preview = document.getElementById("game-preview");
         const btn = document.getElementById("start-game-btn");
-        const validTeams = G.teams.filter((t) => t.members.length > 0);
 
+        if (gameMode === "ffa") {
+          if (ffaPlayers.length < 2) {
+            preview.innerHTML = `Add at least 2 players to begin.<br>Currently: ${ffaPlayers.length} player(s).`;
+            btn.disabled = true;
+            return;
+          }
+          const mode = document.getElementById("turn-mode-select").value;
+          let turns;
+          if (mode === "short") turns = ffaPlayers.length;
+          else if (mode === "long") turns = ffaPlayers.length * 5;
+          else if (mode === "custom") turns = parseInt(document.getElementById("custom-turns").value) || 10;
+          else turns = ffaPlayers.length * 3;
+          const evtFreq = parseInt(document.getElementById("event-mode-select").value);
+          const evtCount = evtFreq > 0 ? Math.floor(turns / evtFreq) : 0;
+          preview.innerHTML = `
+            ✅ <strong>${ffaPlayers.length}</strong> players ready<br>
+            🔄 <strong>${turns}</strong> turns total<br>
+            ⚡ <strong>${evtCount}</strong> special events<br>
+            📚 Phase <strong>${document.getElementById("phase-select").value}</strong> selected
+          `;
+          btn.disabled = false;
+          return;
+        }
+
+        const validTeams = G.teams.filter((t) => t.members.length > 0);
         if (validTeams.length < 2) {
           preview.innerHTML = `Add at least 2 teams with members to begin.<br>Currently: ${validTeams.length} team(s) ready.`;
           btn.disabled = true;
           return;
         }
-
-        const avgMembers = Math.round(
-          validTeams.reduce((s, t) => s + t.members.length, 0) /
-            validTeams.length,
-        );
+        const avgMembers = Math.round(validTeams.reduce((s, t) => s + t.members.length, 0) / validTeams.length);
         const mode = document.getElementById("turn-mode-select").value;
         let turns;
         if (mode === "short") turns = avgMembers;
         else if (mode === "long") turns = avgMembers * 5;
-        else if (mode === "custom")
-          turns = parseInt(document.getElementById("custom-turns").value) || 10;
+        else if (mode === "custom") turns = parseInt(document.getElementById("custom-turns").value) || 10;
         else turns = avgMembers * 3;
-
-        const evtFreq = parseInt(
-          document.getElementById("event-mode-select").value,
-        );
+        const evtFreq = parseInt(document.getElementById("event-mode-select").value);
         const evtCount = evtFreq > 0 ? Math.floor(turns / evtFreq) : 0;
-
         preview.innerHTML = `
           ✅ <strong>${validTeams.length}</strong> teams ready<br>
           👥 Avg <strong>${avgMembers}</strong> members/team<br>
@@ -4430,99 +4652,388 @@
       }
 
       // ============================================
+      // LOCALSTORAGE
+      // ============================================
+      const LS_TEAMS_KEY = "spellingame_teams_v1";
+      const LS_FFA_KEY   = "spellingame_ffa_v1";
+
+      function saveTeamsToLS() {
+        try { localStorage.setItem(LS_TEAMS_KEY, JSON.stringify(G.teams.map(t => ({id:t.id,name:t.name,logo:t.logo,members:t.members})))); } catch(e) {}
+      }
+      function loadTeamsFromLS() {
+        try {
+          const raw = localStorage.getItem(LS_TEAMS_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!Array.isArray(saved) || !saved.length) return;
+          G.teams = saved.map(t => ({id:t.id,name:t.name||"Team",logo:t.logo||"🏆",members:Array.isArray(t.members)?t.members:[]}));
+          teamCounter = Math.max(...G.teams.map(t => t.id+1), teamCounter);
+          renderTeams(); updatePreview();
+        } catch(e) {}
+      }
+      function saveFfaToLS() {
+        try { localStorage.setItem(LS_FFA_KEY, JSON.stringify(ffaPlayers.map(p=>p.name))); } catch(e) {}
+      }
+      function loadFfaFromLS() {
+        try {
+          const raw = localStorage.getItem(LS_FFA_KEY);
+          if (!raw) return;
+          const names = JSON.parse(raw);
+          if (!Array.isArray(names)) return;
+          ffaPlayers = names.map(n=>({name:n,score:0,correct:0,wrong:0}));
+          renderFfaPlayers();
+        } catch(e) {}
+      }
+
+      // ============================================
+      // GAME MODE  (teams | ffa)
+      // ============================================
+      let gameMode = "teams";
+      let ffaPlayers = []; // [{name,score,correct,wrong}]
+
+      function setGameMode(mode) {
+        gameMode = mode;
+        document.getElementById("panel-teams").style.display = mode==="teams" ? "" : "none";
+        document.getElementById("panel-ffa").style.display   = mode==="ffa"   ? "" : "none";
+        document.getElementById("mode-teams-btn").className = mode==="teams" ? "btn btn-gold" : "btn btn-ghost";
+        document.getElementById("mode-ffa-btn").className   = mode==="ffa"   ? "btn btn-gold" : "btn btn-ghost";
+        if (mode==="ffa") {
+          renderFfaPlayers();
+          // Default to Custom / 8 turns for FFA
+          const sel = document.getElementById("turn-mode-select");
+          sel.value = "custom";
+          document.getElementById("custom-turns-row").classList.remove("hidden");
+          document.getElementById("custom-turns").value = "8";
+        }
+        updatePreview();
+      }
+
+      function addFfaPlayers() {
+        const input = document.getElementById("ffa-player-input");
+        const text = input.value.trim(); if (!text) return;
+        text.split(/[,\n]+/).map(s=>s.trim()).filter(Boolean).forEach(name=>{
+          if (!ffaPlayers.find(p=>p.name===name)) ffaPlayers.push({name,score:0,correct:0,wrong:0});
+        });
+        input.value = "";
+        renderFfaPlayers(); saveFfaToLS(); updatePreview(); playSound("click");
+      }
+
+      function removeFfaPlayer(idx) {
+        ffaPlayers.splice(idx,1);
+        renderFfaPlayers(); saveFfaToLS(); updatePreview();
+      }
+
+      function renderFfaPlayers() {
+        const list = document.getElementById("ffa-player-list"); if (!list) return;
+        list.innerHTML = "";
+        ffaPlayers.forEach((p,i) => {
+          const div = document.createElement("div");
+          div.className = "team-card"; div.style.padding = "10px 14px";
+          div.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-weight:700;">🎯 ${p.name}</span>
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="removeFfaPlayer(${i})">✕</button>
+          </div>`;
+          list.appendChild(div);
+        });
+        saveFfaToLS();
+      }
+
+      // ============================================
+      // DYNAMIC WORD LENGTH per player
+      // ============================================
+      const MIN_WORD_LEN = 3;
+      const MAX_WORD_LEN = 20;
+
+      function getPlayerKey(teamName, playerName) {
+        return `${teamName}::${playerName}`;
+      }
+
+      function getTargetWordLen(key, phase) {
+        if (G.playerWordLen[key] === undefined) {
+          const pool = PHASES[phase];
+          const minAllowed = G.minWordLen || 3;
+          const minLen = Math.max(minAllowed, Math.min(...pool.map(w => w.w.length)));
+          G.playerWordLen[key] = minLen;
+        }
+        return Math.max(G.playerWordLen[key], G.minWordLen || 3);
+      }
+
+      function adjustWordLen(key, correct, phase) {
+        const pool = PHASES[phase];
+        const minAllowed = G.minWordLen || 3;
+        const lens = [...new Set(pool.map(w => w.w.length))]
+          .filter(l => l >= minAllowed)
+          .sort((a, b) => a - b);
+        if (!lens.length) return;
+        const cur = Math.max(G.playerWordLen[key] ?? lens[0], minAllowed);
+        let idx = lens.indexOf(cur);
+        if (idx === -1) idx = lens.findIndex(l => l >= cur);
+        if (idx === -1) idx = 0;
+        G.playerWordLen[key] = correct
+          ? lens[Math.min(idx + 1, lens.length - 1)]
+          : lens[Math.max(idx - 1, 0)];
+      }
+
+      function pickWordForPlayer(key, phase, isSuperWords) {
+        const pool = PHASES[phase];
+        const minLen = G.minWordLen || 3;
+        const targetLen = getTargetWordLen(key, phase);
+
+        let candidates;
+        if (isSuperWords) {
+          const superMin = Math.max(9, minLen);
+          candidates = pool.filter(w => w.w.length >= superMin && !G.usedWords.has(w.w));
+          if (!candidates.length) { G.usedWords.clear(); candidates = pool.filter(w => w.w.length >= superMin); }
+          if (!candidates.length) candidates = pool.filter(w => w.w.length >= minLen);
+        } else {
+          candidates = pool.filter(w => w.w.length === targetLen && w.w.length >= minLen && !G.usedWords.has(w.w));
+          if (!candidates.length) {
+            for (let tol = 1; tol <= 5 && !candidates.length; tol++) {
+              candidates = pool.filter(w => Math.abs(w.w.length - targetLen) <= tol && w.w.length >= minLen && !G.usedWords.has(w.w));
+            }
+          }
+          if (!candidates.length) { G.usedWords.clear(); candidates = pool.filter(w => w.w.length >= minLen); }
+          if (!candidates.length) candidates = pool;
+        }
+        const wordObj = candidates[Math.floor(Math.random() * candidates.length)];
+        G.usedWords.add(wordObj.w);
+        return wordObj;
+      }
+
+      // ============================================
+      // TIMER + SOUND SYSTEM
+      // ============================================
+      let timerInterval = null;
+      let timerSecondsLeft = 0;
+      let timerTotal = 0;
+      let timerStarted = false;
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        if (!audioCtx) { try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
+        return audioCtx;
+      }
+
+      function playTick(urgent) {
+        const ctx = getAudioCtx(); if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.connect(gain); gain.connect(ctx.destination);
+          if (urgent) {
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.setValueAtTime(1100, ctx.currentTime+0.03);
+            gain.gain.setValueAtTime(0.45, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.18);
+            osc.type = "square";
+          } else {
+            osc.frequency.setValueAtTime(600, ctx.currentTime);
+            gain.gain.setValueAtTime(0.25, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.12);
+            osc.type = "sine";
+          }
+          osc.start(ctx.currentTime); osc.stop(ctx.currentTime+0.2);
+        } catch(e) {}
+      }
+
+      function flashLightning() {
+        const canvas = document.getElementById("lightning-canvas");
+        canvas.style.display = "block";
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const cx = canvas.width/2, cy = canvas.height/2;
+        const numRays = 18, maxLen = Math.max(canvas.width,canvas.height)*0.75;
+        let frame = 0; const totalFrames = 18;
+        function drawFrame() {
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          const progress = frame/totalFrames;
+          const alpha = progress<0.5 ? progress*2 : 1-(progress-0.5)*2;
+          for (let i=0;i<numRays;i++) {
+            const angle = (i/numRays)*Math.PI*2+((Math.random()-0.5)*0.18);
+            const len = maxLen*(0.55+Math.random()*0.45);
+            ctx.beginPath(); ctx.moveTo(cx,cy);
+            for (let s=1;s<=6;s++) {
+              const t=s/6, bx=cx+Math.cos(angle)*len*t, by=cy+Math.sin(angle)*len*t;
+              const px=-Math.sin(angle), py=Math.cos(angle), w=(Math.random()-0.5)*40*(1-t);
+              ctx.lineTo(bx+px*w, by+py*w);
+            }
+            ctx.shadowBlur=30; ctx.shadowColor=`rgba(255,120,30,${alpha})`;
+            ctx.strokeStyle=`rgba(255,200,80,${alpha*0.9})`; ctx.lineWidth=1.5+Math.random()*1.5; ctx.stroke();
+            ctx.shadowBlur=0;
+          }
+          const g=ctx.createRadialGradient(cx,cy,0,cx,cy,120);
+          g.addColorStop(0,`rgba(255,220,100,${alpha*0.7})`);
+          g.addColorStop(1,`rgba(255,60,0,0)`);
+          ctx.beginPath(); ctx.arc(cx,cy,120,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+          frame++;
+          if (frame<totalFrames) requestAnimationFrame(drawFrame);
+          else { ctx.clearRect(0,0,canvas.width,canvas.height); canvas.style.display="none"; }
+        }
+        requestAnimationFrame(drawFrame);
+      }
+
+      function updateTimerUI() {
+        const ring = document.getElementById("timer-ring"), num = document.getElementById("timer-number");
+        if (!ring||!num) return;
+        ring.style.strokeDashoffset = 238.76*(1-timerSecondsLeft/timerTotal);
+        if (timerSecondsLeft>10) { ring.style.stroke="var(--orange)"; num.style.color="var(--white)"; }
+        else if (timerSecondsLeft>5) { ring.style.stroke="#f2784b"; num.style.color="#f2784b"; }
+        else { ring.style.stroke="#f44336"; num.style.color="#f44336"; }
+        num.textContent = timerSecondsLeft;
+        // Show potential score
+        const basePts = G.currentWord ? G.currentWord.length * 10 : 0;
+        const penalty = timerTotal - timerSecondsLeft;
+        const projected = Math.max(0, basePts - penalty);
+        const delta = document.getElementById("timer-score-delta");
+        if (delta) delta.textContent = `Score if correct: +${projected}`;
+      }
+
+      function startTimer() {
+        if (timerStarted) return;
+        // If cheat disabled timers, just show confirm button with no countdown
+        if (cheatNoTimers) {
+          document.getElementById("timer-display").style.display = "none";
+          document.getElementById("confirm-btn").disabled = false;
+          G.timerSecondsUsed = 0;
+          return;
+        }
+        timerStarted = true;
+        G.timerSecondsUsed = 0;
+        timerTotal = Math.max(6, G.currentWord.length * 6);
+        timerSecondsLeft = timerTotal;
+        document.getElementById("timer-display").style.display = "flex";
+        document.getElementById("confirm-btn").disabled = false;
+        updateTimerUI();
+        const actx = getAudioCtx();
+        if (actx && actx.state==="suspended") actx.resume().catch(()=>{});
+        timerInterval = setInterval(() => {
+          timerSecondsLeft--;
+          G.timerSecondsUsed++;
+          const urgent = timerSecondsLeft <= 10;
+          playTick(urgent ? 1 : 0);
+          if (urgent && timerSecondsLeft >= 0) flashLightning();
+          updateTimerUI();
+          if (timerSecondsLeft <= 0) { stopTimer(); confirmSpelling(); }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        timerStarted = false;
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        const lc = document.getElementById("lightning-canvas");
+        if (lc) { lc.style.display="none"; lc.getContext("2d").clearRect(0,0,lc.width,lc.height); }
+      }
+
+      // ============================================
       // GAME INITIALIZATION
       // ============================================
       function startGame() {
-        // Filter only valid teams
+        if (gameMode === "ffa") { startFfaGame(); return; }
+
+        // TEAMS MODE
         const validTeams = G.teams.filter((t) => t.members.length > 0);
         if (validTeams.length < 2) return;
 
-        // Setup teams with scores
-        G.teams = validTeams.map((t) => ({
-          ...t,
-          score: 0,
-          memberScores: {},
-        }));
-        G.teams.forEach((t) => {
-          t.members.forEach((m) => {
-            t.memberScores[m] = { correct: 0, wrong: 0 };
-          });
-        });
+        G.teams = validTeams.map((t) => ({ ...t, score: 0, memberScores: {} }));
+        G.teams.forEach((t) => { t.members.forEach((m) => { t.memberScores[m] = { correct: 0, wrong: 0 }; }); });
 
-        // Phase
         G.phase = parseInt(document.getElementById("phase-select").value);
+        G.ffaMode = false;
+        G.minWordLen = parseInt(document.getElementById("min-word-len-select").value) || 3;
 
-        // Calculate turns
-        const avgMembers = Math.round(
-          G.teams.reduce((s, t) => s + t.members.length, 0) / G.teams.length,
-        );
+        const avgMembers = Math.round(G.teams.reduce((s, t) => s + t.members.length, 0) / G.teams.length);
         const mode = document.getElementById("turn-mode-select").value;
         if (mode === "short") G.totalTurns = avgMembers;
         else if (mode === "long") G.totalTurns = avgMembers * 5;
-        else if (mode === "custom")
-          G.totalTurns =
-            parseInt(document.getElementById("custom-turns").value) || 10;
+        else if (mode === "custom") G.totalTurns = parseInt(document.getElementById("custom-turns").value) || 10;
         else G.totalTurns = avgMembers * 3;
         G.totalTurns = Math.max(G.totalTurns, 1);
 
-        // Event frequency
-        G.eventFrequency = parseInt(
-          document.getElementById("event-mode-select").value,
-        );
-
-        // Generate events
+        G.eventFrequency = parseInt(document.getElementById("event-mode-select").value);
         G.events = {};
         if (G.eventFrequency > 0) {
-          for (
-            let i = G.eventFrequency - 1;
-            i < G.totalTurns;
-            i += G.eventFrequency
-          ) {
-            // Weighted random: bonus 50%, dupla 20%, invertido 10%, none 20%
+          for (let i = G.eventFrequency - 1; i < G.totalTurns; i += G.eventFrequency) {
             const r = Math.random() * 100;
             if (r < 50) G.events[i] = "bonus";
-            else if (r < 70) G.events[i] = "dupla";
+            else if (r < 70) G.events[i] = "superwords";
             else if (r < 80) G.events[i] = "invertido";
-            // else no event (20% chance of nothing)
           }
         }
 
-        // Shuffle team order
         G.playOrder = G.teams.map((_, i) => i);
         shuffleArray(G.playOrder);
-
-        // Init member pointers
         G.memberPointers = {};
         G.teams.forEach((_, i) => (G.memberPointers[i] = 0));
-
-        // Player scores tracking
         G.playerScores = {};
-        G.teams.forEach((t) => {
-          t.members.forEach((m) => {
-            G.playerScores[`${t.name}-${m}`] = { correct: 0, wrong: 0 };
-          });
+        G.teams.forEach((t) => { t.members.forEach((m) => { G.playerScores[`${t.name}-${m}`] = { correct: 0, wrong: 0 }; }); });
+        G.playerWordLen = {};
+        G.currentTurn = 0; G.currentTeamIdx = 0; G.usedWords = new Set(); G.activeEvent = null;
+
+        showScreen("order-screen"); renderOrderReveal(); playSound("turn_start"); bgmPlay("game");
+      }
+
+      function startFfaGame() {
+        if (ffaPlayers.length < 2) return;
+        G.ffaMode = true;
+        G.ffaPlayers = ffaPlayers.map(p => ({ ...p, score: 0, correct: 0, wrong: 0 }));
+        // Keep reference in sync
+        ffaPlayers = G.ffaPlayers;
+
+        G.phase = parseInt(document.getElementById("phase-select").value);
+        G.eventFrequency = parseInt(document.getElementById("event-mode-select").value);
+        G.minWordLen = parseInt(document.getElementById("min-word-len-select").value) || 3;
+        const mode = document.getElementById("turn-mode-select").value;
+        if (mode === "short") G.totalTurns = ffaPlayers.length;
+        else if (mode === "long") G.totalTurns = ffaPlayers.length * 5;
+        else if (mode === "custom") G.totalTurns = parseInt(document.getElementById("custom-turns").value) || 10;
+        else G.totalTurns = ffaPlayers.length * 3;
+        G.totalTurns = Math.max(G.totalTurns, 1);
+
+        G.events = {};
+        if (G.eventFrequency > 0) {
+          for (let i = G.eventFrequency - 1; i < G.totalTurns; i += G.eventFrequency) {
+            const r = Math.random() * 100;
+            if (r < 50) G.events[i] = "bonus";
+            else if (r < 70) G.events[i] = "superwords";
+            else if (r < 80) G.events[i] = "invertido";
+          }
+        }
+
+        G.ffaOrder = ffaPlayers.map((_, i) => i);
+        shuffleArray(G.ffaOrder);
+        G.ffaPointer = 0;
+        G.playerWordLen = {};
+        G.currentTurn = 0; G.usedWords = new Set(); G.activeEvent = null;
+
+        showScreen("order-screen"); renderFfaOrderReveal(); playSound("turn_start"); bgmPlay("game");
+      }
+
+      function renderFfaOrderReveal() {
+        const list = document.getElementById("order-list"); list.innerHTML = "";
+        const total = G.ffaOrder.length;
+        G.ffaOrder.forEach((pIdx, pos) => {
+          const p = ffaPlayers[pIdx];
+          const div = document.createElement("div"); div.className = "order-item";
+          div.style.animationDelay = pos * 0.08 + "s";
+          const darkPct = total > 1 ? pos / (total - 1) : 0;
+          div.style.background = `rgba(20,${30 + Math.round((1-darkPct)*40)},${60 + Math.round((1-darkPct)*60)},${0.35 + darkPct * 0.3})`;
+          div.style.borderColor = `rgba(61,121,242,${0.4 - darkPct * 0.25})`;
+          div.innerHTML = `<div class="order-number">${pos+1}°</div><div class="order-logo">🎯</div><div class="order-name">${p.name}</div>`;
+          list.appendChild(div);
         });
-
-        G.currentTurn = 0;
-        G.currentTeamIdx = 0;
-        G.usedWords = new Set();
-        G.activeEvent = null;
-
-        // Show order reveal
-        showScreen("order-screen");
-        renderOrderReveal();
-        playSound("turn_start");
-        bgmPlay("game");
       }
 
       function renderOrderReveal() {
         const list = document.getElementById("order-list");
         list.innerHTML = "";
+        const total = G.playOrder.length;
         G.playOrder.forEach((teamIdx, pos) => {
           const team = G.teams[teamIdx];
           const div = document.createElement("div");
           div.className = "order-item";
-          div.style.animationDelay = pos * 0.15 + "s";
+          div.style.animationDelay = pos * 0.08 + "s";
+          const darkPct = total > 1 ? pos / (total - 1) : 0;
+          div.style.background = `rgba(20,${30 + Math.round((1-darkPct)*40)},${60 + Math.round((1-darkPct)*60)},${0.35 + darkPct * 0.3})`;
+          div.style.borderColor = `rgba(61,121,242,${0.4 - darkPct * 0.25})`;
           div.innerHTML = `
             <div class="order-number">${pos + 1}°</div>
             <div class="order-logo">${team.logo}</div>
@@ -4537,23 +5048,19 @@
       // ============================================
       function beginFirstTurn() {
         G.currentTurn = 0;
-        G.currentTeamIdx = 0;
+        if (G.ffaMode) G.ffaPointer = 0;
+        else G.currentTeamIdx = 0;
         checkEventAndStartPlay();
       }
 
       function checkEventAndStartPlay() {
+        const isFirst = G.ffaMode ? (G.ffaPointer % ffaPlayers.length === 0) : (G.currentTeamIdx === 0);
         const eventType = G.events[G.currentTurn];
-        if (eventType && G.currentTeamIdx === 0) {
+        if (eventType && isFirst) {
           G.activeEvent = eventType;
-          showEventAnnouncement(eventType, () => {
-            applyEventTheme(eventType);
-            startPlay();
-          });
+          showEventAnnouncement(eventType, () => { applyEventTheme(eventType); startPlay(); });
         } else {
-          if (G.currentTeamIdx === 0 && !eventType) {
-            G.activeEvent = null;
-            clearEventTheme();
-          }
+          if (isFirst && !eventType) { G.activeEvent = null; clearEventTheme(); }
           startPlay();
         }
       }
@@ -4565,21 +5072,9 @@
         const countdown = document.getElementById("event-countdown");
 
         const configs = {
-          bonus: {
-            title: "Tempestade Bônus!",
-            desc: "All points are DOUBLED this turn! Spell carefully for massive rewards!",
-            color: "#3D79F2",
-          },
-          dupla: {
-            title: "Super Dupla!",
-            desc: "Two players spell together — each says one letter at a time! Both score if correct!",
-            color: "#F2BA52",
-          },
-          invertido: {
-            title: "Mundo Invertido",
-            desc: "The Upside Down has arrived... Words are REVERSED! Spell them backwards to survive!",
-            color: "#CC2222",
-          },
+          bonus: { title: "Tempestade Bônus!", desc: "All points are DOUBLED this turn! Spell carefully for massive rewards!", color: "#3D79F2" },
+          superwords: { title: "Super Words!", desc: "Only long words now — 9+ letters! Extra points for the brave!", color: "#F2BA52" },
+          invertido: { title: "Mundo Invertido", desc: "The Upside Down has arrived... Words are REVERSED! Spell them backwards to survive!", color: "#CC2222" },
         };
 
         const cfg = configs[eventType];
@@ -4627,21 +5122,13 @@
           "event-invertido",
         );
         if (eventType === "bonus") document.body.classList.add("event-bonus");
-        else if (eventType === "dupla")
-          document.body.classList.add("event-dupla");
-        else if (eventType === "invertido")
-          document.body.classList.add("event-invertido");
+        else if (eventType === "superwords") document.body.classList.add("event-dupla");
+        else if (eventType === "invertido") document.body.classList.add("event-invertido");
 
         const label = document.getElementById("game-event-label");
-        if (eventType === "bonus")
-          label.innerHTML =
-            '<span style="font-size:1rem;">TEMPESTADE BÔNUS — 2× Points!</span>';
-        else if (eventType === "dupla")
-          label.innerHTML =
-            '<span style="font-size:1rem;">SUPER DUPLA — Spell Together!</span>';
-        else if (eventType === "invertido")
-          label.innerHTML =
-            '<span style="font-size:1rem;">MUNDO INVERTIDO — Reversed!</span>';
+        if (eventType === "bonus") label.innerHTML = '<span style="font-size:1rem;">TEMPESTADE BÔNUS — 2× Points!</span>';
+        else if (eventType === "superwords") label.innerHTML = '<span style="font-size:1rem;">SUPER WORDS — 9+ letters!</span>';
+        else if (eventType === "invertido") label.innerHTML = '<span style="font-size:1rem;">MUNDO INVERTIDO — Reversed!</span>';
         else label.textContent = "";
 
         startBgEffect(eventType);
@@ -4663,82 +5150,69 @@
       function startPlay() {
         showScreen("game-screen");
 
-        const teamIdx = G.playOrder[G.currentTeamIdx];
-        const team = G.teams[teamIdx];
-        const memberIdx = G.memberPointers[teamIdx] % team.members.length;
-        const player = team.members[memberIdx];
+        // --- Determine current player ---
+        let player, teamName, teamLogo, playerKey;
+        if (G.ffaMode) {
+          const pIdx = G.ffaOrder[G.ffaPointer % G.ffaOrder.length];
+          player = ffaPlayers[pIdx].name;
+          teamName = "Free for All"; teamLogo = "⚔️";
+          playerKey = getPlayerKey("ffa", player);
+        } else {
+          const teamIdx = G.playOrder[G.currentTeamIdx];
+          const team = G.teams[teamIdx];
+          const memberIdx = G.memberPointers[teamIdx] % team.members.length;
+          player = team.members[memberIdx];
+          teamName = team.name; teamLogo = team.logo;
+          playerKey = getPlayerKey(teamName, player);
+        }
 
-        // Pick word
-        const words = PHASES[G.phase];
-        let wordObj;
-        let attempts = 0;
-        do {
-          wordObj = words[Math.floor(Math.random() * words.length)];
-          attempts++;
-          if (attempts > 200) {
-            G.usedWords.clear();
-          }
-        } while (G.usedWords.has(wordObj.w) && attempts < 300);
-        G.usedWords.add(wordObj.w);
+        // --- Pick word using dynamic difficulty ---
+        const isSuperWords = G.activeEvent === "superwords";
+        const wordObj = pickWordForPlayer(playerKey, G.phase, isSuperWords);
 
         let displayWord = wordObj.w;
-        if (G.activeEvent === "invertido") {
-          displayWord = wordObj.w.split("").reverse().join("");
-        }
+        if (G.activeEvent === "invertido") displayWord = wordObj.w.split("").reverse().join("");
 
         G.currentWord = displayWord;
         G.currentWordObj = wordObj;
+        G.currentPlayerKey = playerKey;
         G.typedLetters = [];
         G.confirmed = false;
         G.secondPlayer = null;
 
-        // Super Dupla: pick second player
-        if (G.activeEvent === "dupla") {
-          const nextMemberIdx = (memberIdx + 1) % team.members.length;
-          G.secondPlayer = team.members[nextMemberIdx];
-        }
-
         // Update UI
-        document.getElementById("game-team-logo").textContent = team.logo;
-        document.getElementById("game-team-name").textContent = team.name;
-        document.getElementById("game-turn-num").textContent =
-          G.currentTurn + 1;
+        document.getElementById("game-team-logo").textContent = teamLogo;
+        document.getElementById("game-team-name").textContent = teamName;
+        document.getElementById("game-turn-num").textContent = G.currentTurn + 1;
         document.getElementById("game-turn-total").textContent = G.totalTurns;
+        document.getElementById("word-hint").textContent = wordObj.w.toUpperCase();
 
-        // Word hint (teacher)
-        document.getElementById("word-hint").textContent =
-          wordObj.w.toUpperCase();
-
-        // Player label
         const playerLabel = document.getElementById("player-turn-label");
-        const dualDisplay = document.getElementById("dual-player-display");
+        playerLabel.innerHTML = `<span class="player-turn-sub">Vez de</span><br>${player}`;
+        document.getElementById("dual-player-display").classList.remove("visible");
 
-        if (G.activeEvent === "dupla" && G.secondPlayer) {
-          playerLabel.innerHTML = `<span class="player-turn-sub">Vez de</span><br>${player} & ${G.secondPlayer}`;
-          dualDisplay.classList.add("visible");
-          document.getElementById("dual-names").innerHTML =
-            `<span>${player}</span> & <span>${G.secondPlayer}</span>`;
-        } else {
-          playerLabel.innerHTML = `<span class="player-turn-sub">Vez de</span><br>${player}`;
-          dualDisplay.classList.remove("visible");
-        }
-
-        // Letter boxes
         renderLetterBoxes(displayWord.length);
-
-        // Hide definition
         document.getElementById("definition-panel").classList.remove("visible");
         document.getElementById("definition-panel").textContent = "";
-
-        // Reset timer and buttons for new play
-        stopTimer();
-        document.getElementById("start-timer-btn").style.display = "";
-        document.getElementById("start-timer-btn").disabled = false;
-        document.getElementById("confirm-btn").style.display = "none";
         document.getElementById("confirm-btn").disabled = false;
         document.getElementById("timer-display").style.display = "none";
 
+        // Reset and prepare timer — starts only after hovering word-hint
+        stopTimer();
+        timerStarted = false;
+        G.timerSecondsUsed = 0;
         playSound("next_player");
+
+        // Attach one-time mouseover listener to word-hint
+        const hint = document.getElementById("word-hint");
+        hint._timerHandler && hint.removeEventListener("mouseover", hint._timerHandler);
+        let hoverTriggered = false;
+        hint._timerHandler = function() {
+          if (hoverTriggered || G.confirmed) return;
+          hoverTriggered = true;
+          setTimeout(() => { if (!G.confirmed) startTimer(); }, 1000);
+        };
+        hint.addEventListener("mouseover", hint._timerHandler, { once: true });
       }
 
       function renderLetterBoxes(count) {
@@ -4765,8 +5239,7 @@
         }
 
         if (e.key === "Enter") {
-          if (timerStarted) confirmSpelling();
-          else startTimer();
+          confirmSpelling();
           return;
         }
 
@@ -4848,9 +5321,9 @@
             msg = "CHEAT: Tempestade Bônus activated!";
             break;
           case "dupla":
-            G.activeEvent = "dupla";
-            applyEventTheme("dupla");
-            msg = "CHEAT: Super Dupla activated!";
+            G.activeEvent = "superwords";
+            applyEventTheme("superwords");
+            msg = "CHEAT: Super Words activated!";
             break;
           case "invertido":
             G.activeEvent = "invertido";
@@ -4964,19 +5437,16 @@
       function confirmSpelling() {
         if (G.confirmed) return;
 
-        // Stop the timer
-        stopTimer();
-
         // Check for cheat codes first
         const cheat = checkCheatCode();
         if (cheat) {
           applyCheat(cheat);
-          // Reset and let them try again
           G.typedLetters = [];
           renderLetterBoxes(G.currentWord.length);
           return;
         }
 
+        stopTimer();
         G.confirmed = true;
         document.getElementById("confirm-btn").disabled = true;
 
@@ -5018,47 +5488,71 @@
         const msg = document.getElementById("result-message");
         const details = document.getElementById("result-details");
 
-        const teamIdx = G.playOrder[G.currentTeamIdx];
-        const team = G.teams[teamIdx];
-        const memberIdx = G.memberPointers[teamIdx] % team.members.length;
-        const player = team.members[memberIdx];
+        // Resolve current player
+        let player, teamName, teamScore, teamRef, playerKey;
+        if (G.ffaMode) {
+          const pIdx = G.ffaOrder[G.ffaPointer % G.ffaOrder.length];
+          player = ffaPlayers[pIdx].name;
+          teamName = "Free for All";
+          teamRef = ffaPlayers[pIdx]; // has .score, .correct, .wrong
+          playerKey = getPlayerKey("ffa", player);
+        } else {
+          const teamIdx = G.playOrder[G.currentTeamIdx];
+          const team = G.teams[teamIdx];
+          const memberIdx = G.memberPointers[teamIdx] % team.members.length;
+          player = team.members[memberIdx];
+          teamName = team.name;
+          teamRef = team;
+          playerKey = getPlayerKey(teamName, player);
+        }
 
         if (correct) {
-          let points = 1;
-          if (G.activeEvent === "bonus") points = 2;
-          team.score += points;
-          team.memberScores[player].correct++;
-          G.playerScores[`${team.name}-${player}`].correct++;
-          if (G.activeEvent === "dupla" && G.secondPlayer) {
-            team.memberScores[G.secondPlayer].correct++;
-            G.playerScores[`${team.name}-${G.secondPlayer}`].correct++;
-            team.score += points; // Both earn points
+          // 10 pts per letter, minus 1 per second used, minimum 1
+          const basePoints = G.currentWord.length * 10;
+          const penalty = G.timerSecondsUsed || 0;
+          let points = Math.max(1, basePoints - penalty);
+          if (G.activeEvent === "bonus") points = Math.round(points * 2);
+
+          if (G.ffaMode) {
+            teamRef.score += points;
+            teamRef.correct++;
+          } else {
+            teamRef.score += points;
+            teamRef.memberScores[player].correct++;
+            G.playerScores[`${teamName}-${player}`].correct++;
           }
+
+          // Increase word difficulty
+          adjustWordLen(playerKey, true, G.phase);
+
           msg.textContent = "✓ CORRECT!";
           msg.className = "result-message result-correct";
-          details.textContent = `+${points} point${points > 1 ? "s" : ""} for ${team.name}!`;
+          details.textContent = `+${points} pts for ${G.ffaMode ? player : teamName}! (${G.currentWord.length} letters × 10 − ${penalty}s)`;
           playSound("correct");
           launchMiniConfetti();
         } else {
-          // All team members lose a point
-          team.score = Math.max(0, team.score - 1);
-          team.memberScores[player].wrong++;
-          G.playerScores[`${team.name}-${player}`].wrong++;
-          if (G.activeEvent === "dupla" && G.secondPlayer) {
-            team.memberScores[G.secondPlayer].wrong++;
-            G.playerScores[`${team.name}-${G.secondPlayer}`].wrong++;
+          if (G.ffaMode) {
+            teamRef.score = Math.max(0, teamRef.score - 5);
+            teamRef.wrong++;
+          } else {
+            teamRef.score = Math.max(0, teamRef.score - 5);
+            teamRef.memberScores[player].wrong++;
+            G.playerScores[`${teamName}-${player}`].wrong++;
           }
-          const correctWord = G.currentWordObj.w;
+
+          // Decrease word difficulty
+          adjustWordLen(playerKey, false, G.phase);
+
           msg.textContent = "✗ WRONG!";
           msg.className = "result-message result-wrong";
-          details.textContent = `The correct word was: ${correctWord.toUpperCase()}. -1 point for ${team.name}.`;
+          details.textContent = `The word was: ${G.currentWordObj.w.toUpperCase()}. −5 pts for ${G.ffaMode ? player : teamName}.`;
           playSound("wrong");
         }
 
-        // Advance member pointer
-        G.memberPointers[teamIdx]++;
-        if (G.activeEvent === "dupla") {
-          G.memberPointers[teamIdx]++; // skip second player too
+        // Advance pointers
+        if (!G.ffaMode) {
+          const teamIdx = G.playOrder[G.currentTeamIdx];
+          G.memberPointers[teamIdx]++;
         }
 
         overlay.classList.add("active");
@@ -5073,51 +5567,48 @@
         });
 
       function advanceToNext() {
-        // Check cheat: skip to next turn
         if (cheatSkipTurn) {
           cheatSkipTurn = false;
-          G.currentTeamIdx = 0;
+          if (G.ffaMode) G.ffaPointer = 0;
+          else G.currentTeamIdx = 0;
           showRanking();
           return;
         }
 
-        G.currentTeamIdx++;
-
-        if (G.currentTeamIdx >= G.playOrder.length) {
-          // All teams played this turn
-          G.currentTeamIdx = 0;
-          showRanking();
+        if (G.ffaMode) {
+          G.ffaPointer++;
+          if (G.ffaPointer % ffaPlayers.length === 0) {
+            showRanking();
+          } else {
+            showTransition();
+          }
         } else {
-          // Show transition to next player
-          showTransition();
+          G.currentTeamIdx++;
+          if (G.currentTeamIdx >= G.playOrder.length) {
+            G.currentTeamIdx = 0;
+            showRanking();
+          } else {
+            showTransition();
+          }
         }
       }
 
       function showTransition() {
-        const nextTeamIdx = G.playOrder[G.currentTeamIdx];
-        const nextTeam = G.teams[nextTeamIdx];
-        const nextMemberIdx =
-          G.memberPointers[nextTeamIdx] % nextTeam.members.length;
-        const nextPlayer = nextTeam.members[nextMemberIdx];
-
-        const preview = document.getElementById("next-player-preview");
-        let html = `<div class="next-player-name">${nextPlayer}</div>
-          <div class="next-player-team">
-            <span class="next-player-team-logo">${nextTeam.logo}</span>
-            ${nextTeam.name}
-          </div>`;
-
-        if (G.activeEvent === "dupla") {
-          const secondIdx = (nextMemberIdx + 1) % nextTeam.members.length;
-          const secondPlayer = nextTeam.members[secondIdx];
-          html = `<div class="next-player-name">${nextPlayer} & ${secondPlayer}</div>
-            <div class="next-player-team">
-              <span class="next-player-team-logo">${nextTeam.logo}</span>
-              ${nextTeam.name}
-            </div>`;
+        let nextPlayer, nextTeamName, nextLogo;
+        if (G.ffaMode) {
+          const pIdx = G.ffaOrder[G.ffaPointer % G.ffaOrder.length];
+          nextPlayer = ffaPlayers[pIdx].name;
+          nextTeamName = "Free for All"; nextLogo = "⚔️";
+        } else {
+          const nextTeamIdx = G.playOrder[G.currentTeamIdx];
+          const nextTeam = G.teams[nextTeamIdx];
+          const nextMemberIdx = G.memberPointers[nextTeamIdx] % nextTeam.members.length;
+          nextPlayer = nextTeam.members[nextMemberIdx];
+          nextTeamName = nextTeam.name; nextLogo = nextTeam.logo;
         }
-
-        preview.innerHTML = html;
+        const preview = document.getElementById("next-player-preview");
+        preview.innerHTML = `<div class="next-player-name">${nextPlayer}</div>
+          <div class="next-player-team"><span class="next-player-team-logo">${nextLogo}</span>${nextTeamName}</div>`;
         document.getElementById("transition-overlay").classList.add("active");
       }
 
@@ -5137,51 +5628,48 @@
         clearEventTheme();
         showScreen("ranking-screen");
 
-        const turnNum = G.currentTurn + 1;
-        document.getElementById("ranking-title").textContent =
-          `End of Turn ${turnNum}`;
+        document.getElementById("ranking-title").textContent = `End of Turn ${G.currentTurn + 1}`;
 
-        // Sort teams by score
-        const sorted = G.teams
-          .map((t, i) => ({ ...t, idx: i }))
-          .sort((a, b) => b.score - a.score);
+        // Build sorted list regardless of mode
+        let sorted;
+        if (G.ffaMode) {
+          sorted = [...ffaPlayers].sort((a,b) => b.score - a.score)
+            .map(p => ({ logo: "🎯", name: p.name, score: p.score, members: [], memberScores: {} }));
+        } else {
+          sorted = G.teams.map((t,i) => ({...t, idx:i})).sort((a,b) => b.score - a.score);
+        }
 
         const list = document.getElementById("ranking-list");
         list.innerHTML = "";
-
         sorted.forEach((team, pos) => {
           const item = document.createElement("div");
           item.className = "ranking-item";
-          item.style.animationDelay = pos * 0.12 + "s";
-
-          let posClass = "";
-          if (pos === 0) posClass = "gold";
-          else if (pos === 1) posClass = "silver";
-          else if (pos === 2) posClass = "bronze";
-
+          item.style.animationDelay = pos * 0.08 + "s";
+          let posClass = pos===0?"gold":pos===1?"silver":pos===2?"bronze":"";
+          // Blue gradient: darker for lower positions
+          const total = sorted.length;
+          const darkPct = total > 1 ? pos / (total - 1) : 0;
+          const alpha = 0.04 + darkPct * 0.14;
+          item.style.background = `rgba(20,${30 + Math.round((1-darkPct)*40)},${60 + Math.round((1-darkPct)*60)},${0.35 + darkPct * 0.3})`;
+          item.style.borderColor = `rgba(61,121,242,${0.4 - darkPct * 0.25})`;
           item.innerHTML = `
-            <div class="rank-position ${posClass}">${pos + 1}°</div>
-            <div class="rank-team-logo">${team.logo}</div>
-            <div class="rank-team-name">${team.name}</div>
-            <div class="rank-score" data-target="${team.score}">0</div>
+            <div class="rank-position ${posClass}" style="font-size:0.9rem;width:22px;">${pos+1}°</div>
+            <div class="rank-team-logo" style="font-size:1rem;width:24px;height:24px;">${team.logo}</div>
+            <div class="rank-team-name" style="font-size:0.85rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${team.name}</div>
+            <div class="rank-score" data-target="${team.score}" style="font-size:0.9rem;min-width:32px;text-align:right;">0</div>
           `;
           list.appendChild(item);
         });
 
-        // Animate scores
         setTimeout(() => {
           document.querySelectorAll(".rank-score").forEach((el) => {
             animateNumber(el, 0, parseInt(el.dataset.target), 1200);
           });
         }, 400);
 
-        // Thermometer
         renderThermometer();
-
-        // Fun message
         generateFunMessage();
 
-        // Show/hide next turn button vs final
         const nextBtn = document.getElementById("next-turn-btn");
         if (G.currentTurn + 1 >= G.totalTurns) {
           nextBtn.textContent = "See Final Results →";
@@ -5190,7 +5678,6 @@
           nextBtn.textContent = "Next Turn →";
           nextBtn.onclick = nextTurn;
         }
-
         playSound("turn_end");
       }
 
@@ -5289,7 +5776,8 @@
 
       function nextTurn() {
         G.currentTurn++;
-        G.currentTeamIdx = 0;
+        if (G.ffaMode) G.ffaPointer = 0;
+        else G.currentTeamIdx = 0;
         if (G.currentTurn >= G.totalTurns) {
           endGame();
         } else {
@@ -5304,20 +5792,22 @@
         clearEventTheme();
         showScreen("final-screen");
 
-        const sorted = G.teams
-          .map((t, i) => ({ ...t, idx: i }))
-          .sort((a, b) => b.score - a.score);
+        let sorted;
+        if (G.ffaMode) {
+          sorted = [...ffaPlayers].sort((a,b) => b.score - a.score)
+            .map(p => ({ logo:"🎯", name:p.name, score:p.score, members:[], memberScores:{}, correct:p.correct, wrong:p.wrong }));
+        } else {
+          sorted = G.teams.map((t,i) => ({...t,idx:i})).sort((a,b) => b.score - a.score);
+        }
 
-        // Winner
         const winner = sorted[0];
         const winnerDiv = document.getElementById("final-winner");
         winnerDiv.innerHTML = `
           <div class="winner-logo">${winner.logo}</div>
           <div class="winner-name">${winner.name}</div>
-          <div class="winner-score">${winner.score} points — Champion!</div>
+          <div class="winner-score">${winner.score} pts — Champion!</div>
         `;
 
-        // Full ranking with player details
         const list = document.getElementById("final-ranking-list");
         list.innerHTML = "";
         sorted.forEach((team, pos) => {
@@ -5325,33 +5815,28 @@
           item.className = "ranking-item";
           item.style.animationDelay = pos * 0.15 + "s";
           item.style.flexWrap = "wrap";
-          let posClass =
-            pos === 0
-              ? "gold"
-              : pos === 1
-                ? "silver"
-                : pos === 2
-                  ? "bronze"
-                  : "";
+          let posClass = pos===0?"gold":pos===1?"silver":pos===2?"bronze":"";
 
-          // Build member chips
-          const memberChips = team.members
-            .map((m) => {
-              const stats = team.memberScores[m] || { correct: 0, wrong: 0 };
-              const wrongText =
-                stats.wrong > 0
-                  ? ` <span class="member-wrong">-${stats.wrong}</span>`
-                  : "";
-              return `<span class="final-member-chip">${m} <span class="member-pts">+${stats.correct}</span>${wrongText}</span>`;
-            })
-            .join("");
+          let memberChips = "";
+          if (G.ffaMode) {
+            memberChips = `<div class="final-team-members">
+              <span class="final-member-chip">✓ ${team.correct||0} <span class="member-wrong">✗ ${team.wrong||0}</span></span>
+            </div>`;
+          } else {
+            memberChips = `<div class="final-team-members">${
+              team.members.map(m => {
+                const stats = team.memberScores[m]||{correct:0,wrong:0};
+                return `<span class="final-member-chip">${m} <span class="member-pts">+${stats.correct}</span>${stats.wrong>0?` <span class="member-wrong">-${stats.wrong}</span>`:""}</span>`;
+              }).join("")
+            }</div>`;
+          }
 
           item.innerHTML = `
-            <div class="rank-position ${posClass}">${pos + 1}°</div>
+            <div class="rank-position ${posClass}">${pos+1}°</div>
             <div class="rank-team-logo">${team.logo}</div>
             <div class="rank-team-name">${team.name}</div>
             <div class="rank-score">${team.score}</div>
-            <div class="final-team-members">${memberChips}</div>
+            ${memberChips}
           `;
           list.appendChild(item);
         });
@@ -5362,22 +5847,16 @@
       }
 
       function backToMenu() {
-        // Reset
-        G.teams.forEach((t) => {
-          t.score = 0;
-          t.memberScores = {};
-        });
+        stopTimer();
+        G.teams.forEach((t) => { t.score = 0; t.memberScores = {}; });
+        if (G.ffaMode) ffaPlayers.forEach(p => { p.score=0; p.correct=0; p.wrong=0; });
         G.usedWords.clear();
-        G.currentTurn = 0;
-        G.currentTeamIdx = 0;
-        G.activeEvent = null;
-        cheatNoTimers = false;
-        cheatSkipTurn = false;
-        clearEventTheme();
-        stopConfetti();
+        G.currentTurn = 0; G.currentTeamIdx = 0; G.ffaPointer = 0;
+        G.activeEvent = null; G.ffaMode = false; G.playerWordLen = {};
+        cheatNoTimers = false; cheatSkipTurn = false;
+        clearEventTheme(); stopConfetti();
         showScreen("setup-screen");
-        renderTeams();
-        updatePreview();
+        renderTeams(); renderFfaPlayers(); updatePreview();
         bgmPlay("menu");
       }
 
@@ -5439,7 +5918,7 @@
       // ============================================
       let bgmCurrent = null; // Current Audio element playing
       let bgmMode = null; // 'menu' | 'game' | null
-      let bgmVolume = 0.3;
+      let bgmVolume = 0.15;
       let bgmFading = false;
       const bgmGameTracks = ["bgm1", "bgm2", "bgm3"];
       let bgmPlayedTracks = []; // tracks already played this cycle
@@ -6007,262 +6486,18 @@
       }
 
       // ============================================
-      // LOCALSTORAGE — Persist teams between sessions
-      // ============================================
-      const LS_KEY = "spellingame_teams_v1";
-
-      function saveTeamsToLS() {
-        try {
-          localStorage.setItem(LS_KEY, JSON.stringify(G.teams.map(t => ({
-            id: t.id,
-            name: t.name,
-            logo: t.logo,
-            members: t.members,
-          }))));
-        } catch(e) {}
-      }
-
-      function loadTeamsFromLS() {
-        try {
-          const raw = localStorage.getItem(LS_KEY);
-          if (!raw) return;
-          const saved = JSON.parse(raw);
-          if (!Array.isArray(saved) || saved.length === 0) return;
-          G.teams = saved.map(t => ({
-            id: t.id,
-            name: t.name || "Team",
-            logo: t.logo || "🏆",
-            members: Array.isArray(t.members) ? t.members : [],
-          }));
-          // Make sure teamCounter is ahead of all saved ids
-          teamCounter = Math.max(...G.teams.map(t => t.id + 1), teamCounter);
-          renderTeams();
-          updatePreview();
-        } catch(e) {}
-      }
-
-
-
-      // ============================================
-      // TIMER SYSTEM
-      // ============================================
-      let timerInterval = null;
-      let timerSecondsLeft = 0;
-      let timerTotal = 0;
-      let timerStarted = false;
-
-      // Synthesized tic-tac via AudioContext — no external file needed
-      let audioCtx = null;
-      function getAudioCtx() {
-        if (!audioCtx) {
-          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
-        }
-        return audioCtx;
-      }
-
-      function playTick(urgency) {
-        // urgency: 0 = normal, 1 = urgent (last 10s)
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        try {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          if (urgency) {
-            osc.frequency.setValueAtTime(880, ctx.currentTime);
-            osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.03);
-            gain.gain.setValueAtTime(0.45, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-            osc.type = "square";
-          } else {
-            osc.frequency.setValueAtTime(600, ctx.currentTime);
-            gain.gain.setValueAtTime(0.25, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-            osc.type = "sine";
-          }
-
-          osc.start(ctx.currentTime);
-          osc.stop(ctx.currentTime + 0.2);
-        } catch(e) {}
-      }
-
-      // Lightning radial burst warning effect
-      function flashLightning() {
-        const canvas = document.getElementById("lightning-canvas");
-        canvas.style.display = "block";
-        const ctx = canvas.getContext("2d");
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        const cx = canvas.width / 2;
-        const cy = canvas.height / 2;
-        const numRays = 18;
-        const maxLen = Math.max(canvas.width, canvas.height) * 0.75;
-
-        let frame = 0;
-        const totalFrames = 18;
-
-        function drawFrame() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          const progress = frame / totalFrames;
-          const alpha = progress < 0.5
-            ? progress * 2
-            : 1 - (progress - 0.5) * 2;
-
-          for (let i = 0; i < numRays; i++) {
-            const angle = (i / numRays) * Math.PI * 2;
-            const jitter = (Math.random() - 0.5) * 0.18;
-            const rayAngle = angle + jitter;
-            const len = maxLen * (0.55 + Math.random() * 0.45);
-
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-
-            let rx = cx, ry = cy;
-            const segments = 5 + Math.floor(Math.random() * 4);
-            for (let s = 1; s <= segments; s++) {
-              const t = s / segments;
-              const baseX = cx + Math.cos(rayAngle) * len * t;
-              const baseY = cy + Math.sin(rayAngle) * len * t;
-              const perpX = -Math.sin(rayAngle);
-              const perpY = Math.cos(rayAngle);
-              const wobble = (Math.random() - 0.5) * 40 * (1 - t);
-              rx = baseX + perpX * wobble;
-              ry = baseY + perpY * wobble;
-              ctx.lineTo(rx, ry);
-            }
-
-            ctx.shadowBlur = 30;
-            ctx.shadowColor = `rgba(255,120,30,${alpha})`;
-            ctx.strokeStyle = `rgba(255,200,80,${alpha * 0.9})`;
-            ctx.lineWidth = 1.5 + Math.random() * 1.5;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(
-              cx + Math.cos(rayAngle) * len * 0.15,
-              cy + Math.sin(rayAngle) * len * 0.15
-            );
-            ctx.strokeStyle = `rgba(255,255,200,${alpha})`;
-            ctx.lineWidth = 3;
-            ctx.shadowBlur = 50;
-            ctx.shadowColor = `rgba(255,200,50,${alpha})`;
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-          }
-
-          // Center radial glow
-          const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 120);
-          grad.addColorStop(0, `rgba(255,220,100,${alpha * 0.7})`);
-          grad.addColorStop(0.4, `rgba(255,120,30,${alpha * 0.3})`);
-          grad.addColorStop(1, `rgba(255,60,0,0)`);
-          ctx.beginPath();
-          ctx.arc(cx, cy, 120, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
-          ctx.fill();
-
-          frame++;
-          if (frame < totalFrames) {
-            requestAnimationFrame(drawFrame);
-          } else {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            canvas.style.display = "none";
-          }
-        }
-        requestAnimationFrame(drawFrame);
-      }
-
-      function updateTimerUI() {
-        const ring = document.getElementById("timer-ring");
-        const num = document.getElementById("timer-number");
-        if (!ring || !num) return;
-
-        const circumference = 238.76;
-        const fraction = timerSecondsLeft / timerTotal;
-        ring.style.strokeDashoffset = circumference * (1 - fraction);
-
-        if (timerSecondsLeft > 10) {
-          ring.style.stroke = "var(--orange)";
-          num.style.color = "var(--white)";
-        } else if (timerSecondsLeft > 5) {
-          ring.style.stroke = "#f2784b";
-          num.style.color = "#f2784b";
-        } else {
-          ring.style.stroke = "#f44336";
-          num.style.color = "#f44336";
-        }
-
-        num.textContent = timerSecondsLeft;
-      }
-
-      function startTimer() {
-        if (timerStarted) return;
-        timerStarted = true;
-
-        // 6 seconds per letter
-        timerTotal = G.currentWord.length * 6;
-        timerSecondsLeft = timerTotal;
-
-        // Swap buttons
-        document.getElementById("start-timer-btn").style.display = "none";
-        document.getElementById("confirm-btn").style.display = "";
-        document.getElementById("confirm-btn").disabled = false;
-        document.getElementById("timer-display").style.display = "flex";
-
-        updateTimerUI();
-
-        // Resume AudioContext if suspended (browser policy)
-        const actx = getAudioCtx();
-        if (actx && actx.state === "suspended") actx.resume().catch(() => {});
-
-        timerInterval = setInterval(() => {
-          timerSecondsLeft--;
-
-          const urgent = timerSecondsLeft <= 10;
-          playTick(urgent ? 1 : 0);
-          if (urgent && timerSecondsLeft >= 0) flashLightning();
-
-          updateTimerUI();
-
-          if (timerSecondsLeft <= 0) {
-            stopTimer();
-            confirmSpelling(); // auto-confirm on timeout
-          }
-        }, 1000);
-      }
-
-      function stopTimer() {
-        timerStarted = false;
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-        const lc = document.getElementById("lightning-canvas");
-        if (lc) {
-          lc.style.display = "none";
-          const lctx = lc.getContext("2d");
-          lctx.clearRect(0, 0, lc.width, lc.height);
-        }
-      }
-
-      // ============================================
       // INIT
       // ============================================
       createParticles();
       renderTeams();
       updatePreview();
 
-      // Load saved teams from localStorage (or add demo teams if none saved)
+      // Load saved data (or create demo teams if nothing saved)
       loadTeamsFromLS();
-      if (G.teams.length === 0) {
-        addTeam();
-        addTeam();
-      }
+      loadFfaFromLS();
+      if (G.teams.length === 0) { addTeam(); addTeam(); }
 
-      // Start menu BGM on first user interaction (browsers require user gesture for audio)
+      // Start menu BGM on first user interaction
       function initMenuBGM() {
         bgmPlay("menu");
         document.removeEventListener("click", initMenuBGM);
